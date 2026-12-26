@@ -13,6 +13,14 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 #ui{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:safe center;overflow-y:auto;align-items:center;gap:10px;padding:env(safe-area-inset-top,0px) 24px env(safe-area-inset-bottom,0px);background:#0c0620d9;text-align:center;touch-action:manipulation}
 #ui>*{flex-shrink:0}
+h2{margin:0;font-size:30px}.gems{color:#7ff6ff;border:1px solid #7ff6ff55;border-radius:20px;padding:4px 16px;font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(260px,100%)}
+.tile{width:100%;background:#8b4dff1f;display:flex;flex-direction:column;align-items:center;gap:2px}.tile span{font-size:26px}.tile small{color:var(--dim)}
+.foot button{font-size:13px;padding:10px 4px;border-color:#6b4cc066;color:var(--dim)}
+.card{width:min(320px,100%);border:1px solid #6b4cc066;border-radius:14px;padding:10px;box-sizing:border-box}.card.full{border-color:#ffd447}
+.head{display:flex;justify-content:space-between;font-weight:700;font-size:14px;color:#ffd447;margin-bottom:8px}
+.slots{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font-size:11px}.slots i{display:block;font-style:normal;font-size:28px}
+.locked{color:var(--dim)}.locked i{filter:grayscale(1);opacity:.25}
 #ui[hidden]{display:none}
 h1{margin:0;font-size:52px;line-height:.95;font-weight:800;font-style:italic;text-shadow:0 0 22px var(--p)}
 p{margin:2px;color:var(--dim)}
@@ -42,6 +50,7 @@ save.st=Object.assign({kills:0,loops:0,chain:0,bosses:0,bombs:0,height:0,runs:0}
 save.goals=save.goals||[];
 function goal(id){const q=GOALS.find(x=>x[0]===id);if(save.goals.includes(id))return;save.goals.push(id);save.coins+=q[2];S.news.push('Goal: '+q[1]+' +'+q[2]);S.pop={loop:[],l:1,text:'Goal! +'+q[2]+' gems'};beep(700,.4,'sine',1400);store()}
 if(!save.ownedT){const old=[0,200,600,1200,1600,2000,2600];save.ownedT=[0,...old.map((h,i)=>i).filter(i=>i&&(save.high||0)>=old[i])]}
+const ICONS=['🌙','🗺️','🪶','☄️','🐺','🧭','🔭','🏹','🗡️','⚙️','🗝️','🔔','🐚','👑','🏮','🪨','⚫','🔥','😇','🌱'];
 const SETS=['Stargazer','Hunter','Clockwork','Temple','Treasure'],SETPAY=300;
 const level=()=>1+Math.floor(Math.sqrt(save.xp/150));
 addEventListener('pagehide',store);if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
@@ -51,7 +60,7 @@ function seeded(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t
 const today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
 const key=()=>'snare-'+(mode==='daily'?'daily'+today():mode);
 function reset(){
- S={t:0,x:180,y:420,tx:180,ty:420,trail:[],foes:[],gems:[],score:0,coins:0,wait:.3,gwait:2,n:0,pop:null,zone:0,banner:3,h:0,ups:[],uwait:10,streak:0,last:-9,rels:[],rwait:12,news:[],used:false,hurt:false,count:0,bossAt:0,max:1100,life:4,speed:520,snap:16,shield:0,safe:0,rnd:seeded(mode==='daily'?today():Math.random()*1e9|0)};parts=[];shake=0;
+ S={t:0,x:180,y:420,tx:180,ty:420,trail:[],foes:[],gems:[],score:0,coins:0,wait:.3,gwait:2,n:0,pop:null,zone:0,banner:0,h:0,ups:[],uwait:10,streak:0,last:-9,rels:[],rwait:12,news:[],used:false,hurt:false,count:0,bossAt:0,max:1100,life:4,speed:520,snap:16,shield:0,safe:0,rnd:seeded(mode==='daily'?today():Math.random()*1e9|0)};parts=[];shake=0;
 }
 function burst(x,y,c,n){for(let i=0;i<n;i++){const a=Math.random()*7,s=50+Math.random()*260;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:.3+Math.random()*.4,c})}}
 // where segment ab meets segment cd, or null
@@ -75,7 +84,7 @@ function snare(loop){
  let found='';
  for(const o of rel){burst(o.x,o.y,'#ffd447',40);const name=RELICS[o.id],z=o.id>>2;
   if(save.relics.includes(o.id)){found=name+' (duplicate)';continue}
-  save.relics.push(o.id);found='New relic: '+name;
+  save.relics.push(o.id);S.news.push('New relic: '+name);found='New relic: '+name;
   if([0,1,2,3].every(i=>save.relics.includes(z*4+i))){save.coins+=SETPAY;S.coins+=SETPAY;found=SETS[z]+' set! +'+SETPAY+' gems'}}
  const n=got.length,st=save.st;if(n){st.loops++;st.kills+=n;st.chain=Math.max(st.chain,n);st.bosses+=got.filter(f=>f.kind==='boss').length;st.bombs+=got.filter(f=>f.kind==='bomb').length}
  if(n){const boss=got.some(f=>f.kind==='boss');if(S.h<200&&(S.count+=n)>=25)goal('rush');if(boss&&S.t-S.bossAt<8)goal('fast');if(boss&&n>=4)goal('crowd');if(n-inLoop>=3)goal('blast')}
@@ -86,8 +95,11 @@ function snare(loop){
 function step(){
  const hard=mode==='hard',r=S.rnd;S.t+=H;
  const Z=S.zone,rise=(48+Math.min(75,Z*9))*H;S.h+=rise/4;for(const o of [...S.trail,...S.foes,...S.gems,...S.ups,...S.rels])o.y+=rise;
- for(const o of S.rels)o.life-=H;S.rels=S.rels.filter(o=>o.life>0);
- if(!S.rels.length&&Math.random()<H/40)S.rels.push({x:30+Math.random()*300,y:130+Math.random()*420,id:Math.random()*20|0,life:7});
+ for(const o of S.rels){o.life-=H;o.x+=o.vx*H;o.y+=o.vy*H;if(o.x<20||o.x>340)o.vx=o.x<20?95:-95}S.rels=S.rels.filter(o=>o.life>0);
+ if(!S.rels.length&&Math.random()<H/120)S.rels.push({x:30+Math.random()*300,y:130+Math.random()*420,id:Math.random()*20|0,life:4.5,vx:Math.random()<.5?-95:95,vy:Math.random()*120-60});
+ S.safe-=H;S.banner-=H;if(S.h>=400&&!S.used)goal('pure');if(S.h>=600&&!S.hurt)goal('clean');
+ const z=Math.floor(S.h/ZM);if(z>S.zone){S.zone=z;S.banner=3;S.bossAt=S.t;S.foes.push({x:180,y:130,kind:'boss',hp:2+Math.min(3,z),born:1.5,vx:0,vy:0,chase:true});beep(520,.5,'sine',1040)}
+ S.uwait-=H;if(S.uwait<=0){S.uwait=18;const k=Object.keys(PERKS);S.ups.push({x:40+r()*280,y:110+r()*200,k:k[r()*k.length|0]})}
  const dx=S.tx-S.x,dy=S.ty-S.y,d=Math.hypot(dx,dy),m=Math.min(d,S.speed*H);
  if(m>.05){
   S.x+=dx/d*m;S.y+=dy/d*m;
@@ -136,15 +148,10 @@ function die(){
 function show(h){ui.innerHTML=h;ui.hidden=false}
 function menu(){
  state='menu';reset();const b=m=>save.best['snare-'+m]||0;
- show(`<h1>SKY<br>SNARE</h1><p>Drag to steer. Loop your trail around enemies.<br>Loop white orbs for power-ups, orange bombs for blasts.</p>
- <button class="main" data-a="endless">Play · best ${b('endless')}</button>
- <p>Level ${level()} · ${save.coins} gems</p><button data-v="shop">Balls and trails</button><button data-v="relics">Relics ${save.relics.length}/20</button><button data-v="help">How to play</button><button data-v="goals">Goals ${save.goals.length}/${GOALS.length}</button><button data-v="stats">Stats</button>
- <div class="row"><button data-t="sound">Sound ${save.sound?'on':'off'}</button>${navigator.vibrate?`<button data-t="buzz">Haptics ${save.buzz?'on':'off'}</button>`:''}</div><p id="note" style="font-size:12px"></p>`);status();
-}
-function status(){
- const n=document.getElementById('note');if(!n)return;let ok=true;try{localStorage.omtTest='1'}catch(e){ok=false}
- const say=off=>n.textContent=(ok?'Saving works':'Saving is blocked on this browser')+' · '+(off?'Ready offline':'Offline not ready yet');
- say(false);if(window.caches)caches.match('index.html',{ignoreSearch:true}).then(h=>say(!!h)).catch(()=>{});
+ show(`<h1>SKY<br>SNARE</h1><p class="gems">◆ ${save.coins}</p>
+ <button class="main" data-a="endless">Play</button><p>Best ${b('endless')}</p>
+ <div class="grid">${[['shop','🎨','Shop',''],['relics','🏺','Relics',save.relics.length+'/20'],['goals','🎯','Goals',save.goals.length+'/'+GOALS.length],['stats','📊','Stats','']].map(([v,i,n,c])=>`<button class="tile" data-v="${v}"><span>${i}</span>${n}<small>${c||'&nbsp;'}</small></button>`).join('')}</div>
+ <div class="row foot"><button data-v="help">Help</button><button data-t="sound">Sound ${save.sound?'on':'off'}</button>${navigator.vibrate?`<button data-t="buzz">Buzz ${save.buzz?'on':'off'}</button>`:''}</div>`);
 }
 function view(v){
  state='menu';let h='';
@@ -152,9 +159,9 @@ function view(v){
  if(v==='help'){const row=(c,i,n,t)=>`<p style="display:flex;gap:12px;text-align:left;width:min(300px,100%);margin:3px 0;font-size:14px"><span style="color:${c};font-size:22px;width:28px;text-align:center">${i}</span><span><span style="color:#f4efff">${n}</span><br>${t}</span></p>`;
   h='<p style="color:#f4efff">Drag anywhere to move. Circle things with your trail and touch your tail to close the loop. Do not bump into enemies.</p>'
   +row('#ff3fa4','●','Pink enemy','Circles hunt you, hexagons drift. Loop them.')+row('#ffe45c','▲','Cutter','Cuts your trail if it touches it.')+row('#5dffb0','◎','Armoured enemy','Needs two loops.')+row('#ff8a1f','⬢','Bomb','Loop it to blast nearby enemies.')+row('#ff3030','■','Mine','Keep it outside your loop, or the loop fails.')+row('#ff3fa4','✹','Boss','The number is how many loops it needs.')
-  +row('#7ff6ff','◆','Blue gem','Worth 1 gem.')+row('#ffd447','⬢','Relic (gold ?)','Rare and random, and fades after 7 seconds. Loop it. A full set of four pays 300 gems.')+row('#fff','◉','White orb','A power-up for this run: longer trail, speed, shield, easier closing or 8 gems.')
+  +row('#7ff6ff','◆','Blue gem','Worth 1 gem.')+row('#ffd447','◯','Relic (picture in a gold ring)','Rare and random, and moves, and fades after 4 seconds. Loop it. A full set of four pays 300 gems.')+row('#fff','◉','White orb','A power-up for this run: longer trail, speed, shield, easier closing or 8 gems.')
   +'<p style="font-size:14px">Catch several at once for more points. Catch again within 4 seconds to build a streak. A new zone starts every 200 m. Spend gems on balls and trails.</p>'}
- if(v==='relics')h=`<p>Loop a gold ? before it fades.<br>Finish a set of four for ${SETPAY} gems.</p>`+SETS.map((n,j)=>`<p style="font-size:14px"><span style="color:#ffd447">${n}</span><br>${[0,1,2,3].map(i=>save.relics.includes(j*4+i)?RELICS[j*4+i]:'???').join(', ')}</p>`).join('');
+ if(v==='relics')h=`<h2>Relics</h2><p>Loop them in play. A full set pays ${SETPAY} gems.</p>`+SETS.map((n,j)=>{const got=[0,1,2,3].filter(i=>save.relics.includes(j*4+i)).length;return `<div class="card${got===4?' full':''}"><div class="head"><span>${n}</span><span>${got===4?'Complete':got+' of 4'}</span></div><div class="slots">${[0,1,2,3].map(i=>{const id=j*4+i,ok=save.relics.includes(id);return `<div class="${ok?'':'locked'}"><i>${ICONS[id]}</i>${RELICS[id]}</div>`}).join('')}</div></div>`}).join('');
  if(v==='goals')h='<p>Each goal must be done in a single run.</p>'+GOALS.map(([id,t,w])=>`<p style="font-size:14px;${save.goals.includes(id)?'color:#5dffb0':''}">${t}<br>${save.goals.includes(id)?'Done':w+' gems'}</p>`).join('');
  if(v==='stats')h=[['Runs',save.st.runs],['Best score',save.best[key()]||0],['Highest climb',(save.high||0)+' m'],['Enemies caught',save.st.kills],['Best chain',save.st.chain],['Bosses beaten',save.st.bosses],['Gems collected',save.st.gems||0],['Level',level()]].map(([a,b])=>`<p>${a}: <span style="color:#f4efff">${b}</span></p>`).join('');
  show(h+'<button data-a="menu">Back</button>');ui.dataset.v=v;
@@ -192,18 +199,18 @@ function draw(){
  g.setTransform(dp,0,0,dp,0,0);g.fillStyle=ZONES[S.zone%5][1];g.fillRect(0,0,W,Hh);
  g.translate((W-360*z)/2+(Math.random()-.5)*shake,(Hh-640*z)/2+(Math.random()-.5)*shake);g.scale(z,z);
  const q=S.h/ZM,zi=Math.floor(q);scene(zi,1);scene(zi+1,Math.max(0,(q-zi-.65)/.35));
- if(state!=='menu'&&S.banner>0){g.textAlign='center';g.fillStyle='#fff';g.font='800 24px sans-serif';g.fillText(ZONES[S.zone%5][0],180,330);g.font='600 14px sans-serif';g.fillText(ZONES[S.zone%5][2],180,354)}
+ if(state!=='menu'&&S.banner>0){g.textAlign='center';g.fillStyle='#fff';g.font='800 24px sans-serif';g.fillText('Zone '+(S.zone+1)+' · '+ZONES[S.zone%5][0],180,330)}
  if(state!=='over'&&(S.shield||S.safe>0)){g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(S.x,S.y,R+6,0,7);g.stroke()}
  const c=SKINS[save.skin][1];
  if(S.trail.length){path([...S.trail,S]);g.strokeStyle=g.shadowColor=c;g.shadowBlur=14;g.lineWidth=5;g.lineCap=g.lineJoin='round';const tr=save.trail||0;if(tr===1)g.setLineDash([10,9]);if(tr===2)g.strokeStyle=g.shadowColor=`hsl(${S.t*120%360},100%,65%)`;if(tr===3)g.lineWidth=10;if(tr>3)g.strokeStyle=g.shadowColor=TRAILS[tr][2];g.stroke();if(tr===3){g.shadowBlur=0;g.strokeStyle=ZONES[S.zone%5][1];g.lineWidth=4;g.stroke()}g.setLineDash([]);g.shadowBlur=0}
- if(S.pop&&S.pop.l>0){path(S.pop.loop);g.globalAlpha=S.pop.l*2;g.fillStyle=c;g.fill();g.globalAlpha=1;g.fillStyle='#fff';g.textAlign='center';g.font='800 24px sans-serif';g.fillText(S.pop.text,180,140)}
+ if(S.pop&&S.pop.l>0){path(S.pop.loop);g.globalAlpha=S.pop.l*2;g.fillStyle=c;g.fill();g.globalAlpha=1;}
  for(const o of S.ups){dot(o.x,o.y,11,'#fff');dot(o.x,o.y,5,c)}
- for(const o of S.rels){if(o.life<2&&o.life*8%2<1)continue;dot(o.x,o.y,14,'#ffd447',6,0);g.fillStyle='#10041f';g.textAlign='center';g.font='800 16px sans-serif';g.fillText('?',o.x,o.y+6)}
+ for(const o of S.rels){if(o.life<2&&o.life*8%2<1)continue;g.strokeStyle=g.shadowColor='#ffd447';g.shadowBlur=18;g.lineWidth=3;g.beginPath();g.arc(o.x,o.y,19,0,7);g.stroke();g.shadowBlur=0;g.fillStyle='#fff';g.textAlign='center';g.font='22px sans-serif';g.fillText(ICONS[o.id],o.x,o.y+8)}
  for(const o of S.gems)dot(o.x,o.y,7,'#7ff6ff',4);
- for(const f of S.foes){if(f.kind==='boss'&&f.born<=0){dot(f.x,f.y,24,'#ff3fa4',8,S.t);g.fillStyle='#fff';g.textAlign='center';g.font='800 18px sans-serif';g.fillText(f.hp,f.x,f.y+6);continue}const col=f.kind==='bomb'?'#ff8a1f':f.cut?'#ffe45c':f.kind==='mine'?'#ff3030':f.kind==='armor'?'#5dffb0':'#ff3fa4';if(f.hp>1&&f.born<=0){g.strokeStyle=col;g.lineWidth=2;g.beginPath();g.arc(f.x,f.y,16,0,7);g.stroke()}if(f.born>0){g.strokeStyle=col;g.beginPath();g.arc(f.x,f.y,8+f.born*22,0,7);g.stroke()}else dot(f.x,f.y,10,col,f.cut?3:f.kind==='mine'?4:f.chase?20:6,S.t*(f.cut?6:1))}
- if(state!=='over')dot(S.x,S.y,R,c,SKINS[save.skin][3],S.t*4);
+ for(const f of S.foes){if(f.kind==='boss'&&f.born<=0){dot(f.x,f.y,24,'#ff3fa4',8,S.t);for(let i=0;i<f.hp;i++){g.fillStyle='#fff';g.beginPath();g.arc(f.x+(i-(f.hp-1)/2)*7,f.y,2.5,0,7);g.fill()}continue}const col=f.kind==='bomb'?'#ff8a1f':f.cut?'#ffe45c':f.kind==='mine'?'#ff3030':f.kind==='armor'?'#5dffb0':'#ff3fa4';if(f.hp>1&&f.born<=0){g.strokeStyle=col;g.lineWidth=2;g.beginPath();g.arc(f.x,f.y,16,0,7);g.stroke()}if(f.born>0){g.strokeStyle=col;g.beginPath();g.arc(f.x,f.y,8+f.born*22,0,7);g.stroke()}else dot(f.x,f.y,10,col,f.cut?3:f.kind==='mine'?4:f.chase?20:6,S.t*(f.cut?6:1))}
+ if(state!=='over'&&state!=='menu')dot(S.x,S.y,R,c,SKINS[save.skin][3],S.t*4);
  for(const p of parts){g.globalAlpha=Math.min(1,p.l*2);g.fillStyle=p.c;g.fillRect(p.x-2,p.y-2,4,4)}g.globalAlpha=1;
- if(state!=='menu'){g.fillStyle='#ffffff22';g.fillRect(100,84,160,4);g.fillStyle='#35f0ff';g.fillRect(100,84,160*(S.h%ZM)/ZM,4);g.fillStyle='#a294c9';g.textAlign='center';g.font='600 12px sans-serif';g.fillText('Zone '+(S.zone+1)+' · '+ZONES[S.zone%5][0],180,102);g.textAlign='center';g.fillStyle='#f4efff';g.font='italic 800 40px "Avenir Next",sans-serif';g.fillText(S.score,180,55);g.font='600 14px sans-serif';g.fillStyle='#a294c9';g.fillText(Math.floor(S.h)+' m · best '+(save.best[key()]||0)+(S.streak>1&&S.t-S.last<4?' · streak ×'+S.streak:''),180,76)}
+ if(state==='play'){g.fillStyle='#ffffff22';g.fillRect(130,60,100,3);g.fillStyle='#35f0ff';g.fillRect(130,60,100*(S.h%ZM)/ZM,3)}
 }
 function loop(t){
  const dt=Math.min(.05,(t-last)/1000||0);last=t;
