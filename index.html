@@ -10,7 +10,7 @@
 <style>
 :root{color-scheme:dark;--bg:#0c0620;--ink:#f4efff;--dim:#a294c9;--c:#35f0ff;--p:#ff3fa4;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:"Avenir Next",system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
 #ui{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:safe center;overflow-y:auto;align-items:center;gap:10px;padding:env(safe-area-inset-top,0px) 24px env(safe-area-inset-bottom,0px);background:#0c0620d9;text-align:center;touch-action:manipulation}
 #ui>*{flex-shrink:0}
 h2{margin:0;font-size:30px}.gems{color:#7ff6ff;border:1px solid #7ff6ff55;border-radius:20px;padding:4px 16px;font-weight:700}
@@ -34,6 +34,9 @@ button.opt{width:100%;display:flex;justify-content:space-between;align-items:cen
 .sw{width:40px;height:22px;border-radius:11px;background:#ffffff26;position:relative}.sw::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:8px;background:#fff}.sw.on{background:#35f0ff}.sw.on::after{left:21px}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}.pair span{text-align:left}.pair b{white-space:nowrap}
 .tile{justify-content:center;min-height:100px}.tile span{display:block;width:100%;line-height:1.2;text-align:center}
+#ui.sub{justify-content:flex-start;padding-top:calc(env(safe-area-inset-top,0px) + 66px);padding-bottom:30px}
+.bar{position:fixed;top:0;left:0;right:0;z-index:2;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 8px;background:#0c0620;text-align:left}.bar button{width:auto;padding:8px 16px}
+.items canvas{width:60px;height:56px}.tier{width:min(320px,100%);text-align:left;font-weight:700;font-size:14px;margin-top:6px}
 #ui[hidden]{display:none}
 h1{margin:0;font-size:52px;line-height:.95;font-weight:800;font-style:italic;text-shadow:0 0 22px var(--p)}
 p{margin:2px;color:var(--dim)}
@@ -44,7 +47,8 @@ button.main{background:var(--c);border-color:var(--c);color:#0c0620;font-size:21
 </style></head><body>
 <canvas id="cv"></canvas><div id="ui"></div><button id="pb" aria-label="Pause" hidden>❚❚</button>
 <script>
-const cv=document.getElementById('cv'),g=cv.getContext('2d'),ui=document.getElementById('ui');
+let g;const cv=document.getElementById('cv'),ui=document.getElementById('ui');
+g=cv.getContext('2d');
 const R=11;
 const SKINS=[['Pulse','#35f0ff',0,0],['Rose','#ff3fa4',50,0],['Prism','#b46bff',150,4],['Solar','#ffe45c',400,3],['Mint','#5dffb0',600,6],['Ember','#ff8a1f',900,5],['Ice','#bfe9ff',1200,8],['Ruby','#ff4060',1600,4],['Void','#7a5cff',2200,7],['Nova','#ffffff',3000,10],['Coral','#ff7f6e',250,3],['Lime','#b6ff3b',350,4],['Sky','#59a8ff',500,5],['Plum','#d45cff',750,6],['Gold','#ffd447',1000,8],['Crimson','#ff2050',1400,3],['Aqua','#2ffff0',1800,7],['Star','#fff2a8',4000,5]];
 let save={best:{},coins:0,owned:[0],skin:0,sound:true,buzz:true};
@@ -57,7 +61,7 @@ const buzz=ms=>{if(save.buzz&&navigator.vibrate)navigator.vibrate(ms)};
 
 const ZONES=[['Drift','#10041f','Draw a circle and touch your tail'],['Hunt','#04142a','Hunters follow you'],['Shear','#1f1604','Yellow triangles cut your trail'],['Armor','#052019','Ringed enemies need two loops'],['Minefield','#240510','Keep red squares outside your loop']];
 const PERKS={long:['Longer trail',15],fast:['Faster ball',15],shield:['Shield',15],snap:['Easy loops',15],gems:['+8 gems',0]};
-const ZM=200,TRAILS=[['Glow',0],['Dashed',60],['Rainbow',300],['Twin',500],['Gold',700,'#ffd447'],['Mint',150,'#5dffb0'],['Comet',900,'#ffffff'],['Rose',100,'#ff3fa4'],['Ember',200,'#ff8a1f'],['Violet',250,'#b46bff'],['Lime',400,'#b6ff3b'],['Sky',600,'#59a8ff'],['Ruby',800,'#ff2050'],['Ice',1200,'#bfe9ff'],['Sun',1600,'#ffe45c'],['Royal',2500,'#5a4dff']];
+const ZM=200,TRAILS=[['Glow',0],['Dashed',60],['Rainbow',2000],['Twin',500],['Gold',700,'#ffd447'],['Mint',150,'#5dffb0'],['Comet',900,'#ffffff'],['Rose',100,'#ff3fa4'],['Ember',200,'#ff8a1f'],['Violet',250,'#b46bff'],['Lime',400,'#b6ff3b'],['Sky',600,'#59a8ff'],['Ruby',800,'#ff2050'],['Ice',1200,'#bfe9ff'],['Sun',1600,'#ffe45c'],['Royal',2500,'#5a4dff']];
 const RELICS=['Moon Shard','Star Map','Glass Feather','Tiny Comet','Wolf Fang','Red Compass','Night Lens','Silver Arrow','Amber Blade','Sun Gear','Old Key','Brass Bell','Jade Shell','Iron Crown','Green Lantern','Stone Heart','Black Pearl','Fire Opal','Broken Halo','Sky Seed'];
 const GOALS=[['c4','Catch 4 in one loop',30],['c7','Catch 7 in one loop',120],['p30','Score 3,000 in one run',100],['p15','Score 1,500 in one run',50],['p60','Score 6,000 in one run',200],['pure','Climb 400 m without a power-up',150],['clean','Climb 600 m without losing a shield',150],['blast','One loop: bombs blast 3 extra enemies',120],['rush','Catch 25 before 200 m',100],['c10','Catch 10 in one loop',250],['q5','Make 5 quick catches in a row',120],['all50','Catch 75 enemies in one run',100],
 ['p100','Score 10,000 in one run',300],['z4','Reach zone 4',60],['z7','Reach zone 7',200],['arm','Destroy 5 armoured enemies in one run',80],['bomb','Set off 5 bombs in one run',100],['g50','Collect 50 blue gems in one run',80],['pw','Grab 3 power-ups in one run',60],['relic','Find a new relic',100]];
@@ -164,7 +168,7 @@ function die(){
  st.gems=(st.gems||0)+S.coins;news.push(...S.news);store();
  setTimeout(()=>{if(state!=='over')return;show(`<b class="big">${n}</b><p>${m} m climbed</p><p class="gems">◆ +${S.coins}</p><button class="main" data-a="go">Restart</button><button data-a="menu">Menu</button>`)},250);
 }
-function show(h){ui.innerHTML=h;ui.hidden=false}
+function show(h){ui.className='';ui.innerHTML=h;ui.hidden=false;ui.scrollTop=0}
 function menu(){
  state='menu';reset();const b=m=>save.best['snare-'+m]||0;
  show(`<h1>SKY<br>SNARE</h1><p class="gems">◆ ${save.coins}</p>
@@ -172,13 +176,13 @@ function menu(){
  <div class="grid">${[['shop','🎨','Shop',''],['relics','🏺','Relics',save.relics.length+'/20'],['goals','🎯','Goals',GOALS.filter(q=>save.goals.includes(q[0])).length+'/'+GOALS.length],['stats','📊','Stats','']].map(([v,i,n,c])=>`<button class="tile" data-v="${v}"><span>${i}</span>${n}${c?`<small>${c}</small>`:''}</button>`).join('')}</div>
  <div class="row foot"><button data-v="help">Help</button><button data-v="settings">Settings</button></div>`);
 }
+let shown='';
 function view(v){
  state='menu';let h='';
- if(v==='shop'){const balls=tab==='balls',list=balls?SKINS:TRAILS,own=balls?save.owned:save.ownedT,cur=balls?save.skin:save.trail||0;
-  const art=(k,i)=>{if(balls){const n=k[3]||24,p=Array.from({length:n},(_,j)=>(30+15*Math.cos(j*6.283/n-1.571))+','+(20+15*Math.sin(j*6.283/n-1.571))).join(' ');return `<svg viewBox="0 0 60 40"><polygon points="${p}" fill="#fff" stroke="${k[1]}" stroke-width="3"/></svg>`}
-   const c=['#35f0ff','#35f0ff','url(#rb)','#35f0ff'][i]||k[2],line=(w,col,d)=>`<path d="M5 30C18 30 18 10 30 10S42 30 55 14" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" ${d?'stroke-dasharray="6 7"':''}/>`;
-   return `<svg viewBox="0 0 60 40">${i===2?'<defs><linearGradient id="rb"><stop stop-color="#ff3fa4"/><stop offset=".5" stop-color="#ffe45c"/><stop offset="1" stop-color="#35f0ff"/></linearGradient></defs>':''}${i===3?line(10,c)+line(4,'#1a0c33'):line(5,c,i===1)}</svg>`};
-  h=`<h2>Shop</h2><p class="gems">◆ ${save.coins}</p><div class="row tabs">${['balls','trails'].map(t=>`<button data-tab="${t}" class="${t===tab?'on':''}">${t==='balls'?'Balls':'Trails'}</button>`).join('')}</div><div class="items">${list.map((k,i)=>[k,i]).sort((a,b)=>a[0][balls?2:1]-b[0][balls?2:1]).map(([k,i])=>{const has=own.includes(i),price=balls?k[2]:k[1];return `<button ${balls?'data-s':'data-r'}="${i}" class="${i===cur?'on':''}${has||save.coins>=price?'':' poor'}">${art(k,i)}${k[0]}<small>${i===cur?'Equipped':has?'Owned':'◆ '+price}</small></button>`}).join('')}</div>`}
+ if(v==='shop'){const balls=tab==='balls',list=balls?SKINS:TRAILS,own=balls?save.owned:save.ownedT,cur=balls?save.skin:save.trail||0,P=balls?2:1;
+  const sorted=list.map((k,i)=>[k,i]).sort((a,b)=>a[0][P]-b[0][P]);
+  h=`<h2>Shop</h2><p class="gems">◆ ${save.coins}</p><div class="row tabs">${['balls','trails'].map(t=>`<button data-tab="${t}" class="${t===tab?'on':''}">${t==='balls'?'Balls':'Trails'}</button>`).join('')}</div>`
+  +TIERS.map(([name,col],q)=>`<div class="tier" style="color:${col}">${name}</div><div class="items">${sorted.filter(([k])=>(balls?ballTier:trailTier)(k[P])===q).map(([k,i])=>{const has=own.includes(i);return `<button ${balls?'data-s':'data-r'}="${i}" style="border-color:${col}" class="${i===cur?'on':''}${has||save.coins>=k[P]?'':' poor'}"><canvas data-p="${balls?'s':'r'}:${i}" width="120" height="112"></canvas>${k[0]}<small>${i===cur?'Equipped':has?'Owned':'◆ '+k[P]}</small></button>`}).join('')}</div>`).join('')}
  if(v==='settings'){const sw=(label,on,attr)=>`<button class="opt" ${attr}><span>${label}</span><i class="sw${on?' on':''}"></i></button>`,o=save.opt;
   h='<h2>Settings</h2><div class="card"><div class="head">Sound and feel</div>'+sw('Sound',save.sound,'data-t="sound"')+(navigator.vibrate?sw('Vibration',save.buzz,'data-t="buzz"'):'<p>Vibration is not supported on this device.</p>')+sw('Screen shake',o.shake,'data-o="shake"')
   +`<button class="opt" data-o="sens"><span>Drag speed</span><b>${o.sens<1.2?'Slow':o.sens>1.6?'Fast':'Normal'}</b></button></div><div class="card"><div class="head">Show during play</div>`
@@ -191,19 +195,19 @@ function view(v){
   +card('Pickups',row('#7ff6ff','◆','Gem','Buys balls and trails.')+row('#fff','●','Power-up','Longer trail, speed, shield, wider loop closing or 8 gems. Each wears off after 15 seconds.')+row('#ffd447','◯','Relic','Rare, from zone 4. Four make a set worth 300 gems.'))}
  if(v==='goals'){const done=id=>save.goals.includes(id);
   h=`<h2>Goals</h2>`+[['Loops',['c4','c7','c10','q5','rush','all50']],['Score',['p15','p30','p60','p100']],['Climbing',['z4','z7','pure','clean']],['Collecting',['pw','g50','relic','arm','bomb','blast']]].map(([name,ids])=>`<div class="card left"><div class="head">${name}</div>${ids.map(id=>{const q=GOALS.find(x=>x[0]===id);return `<div class="goal${done(id)?' done':''}"><div class="pair"><span>${q[1]}</span><b>${done(id)?'✓':'◆ '+q[2]}</b></div></div>`}).join('')}</div>`).join('')}
- if(v==='relics')h=`<h2>Relics</h2><p>They appear from zone 4. A full set pays ${SETPAY} gems.</p>`+SETS.map((n,j)=>{const got=[0,1,2,3].filter(i=>save.relics.includes(j*4+i)).length;return `<div class="card${got===4?' full':''}"><div class="head"><span>${n}</span><span>${got===4?'Complete':got+' of 4'}</span></div><div class="slots">${[0,1,2,3].map(i=>{const id=j*4+i,ok=save.relics.includes(id);return `<div class="${ok?'':'locked'}"><i>${ICONS[id]}</i>${RELICS[id]}</div>`}).join('')}</div></div>`}).join('');
+ if(v==='relics')h=`<h2>Relics</h2>`+SETS.map((n,j)=>{const got=[0,1,2,3].filter(i=>save.relics.includes(j*4+i)).length;return `<div class="card${got===4?' full':''}"><div class="head"><span>${n}</span><span>${got===4?'✓ +'+SETPAY:got+' of 4 · +'+SETPAY}</span></div><div class="slots">${[0,1,2,3].map(i=>{const id=j*4+i,ok=save.relics.includes(id);return `<div class="${ok?'':'locked'}"><i>${ICONS[id]}</i>${RELICS[id]}</div>`}).join('')}</div></div>`}).join('');
  if(v==='stats'){const n=x=>(x||0).toLocaleString(),big=(v,l)=>`<div class="stat"><b>${v}</b>${l}</div>`,bar=(l,a,b)=>`<div class="card left"><div class="head"><span>${l}</span><span>${a} of ${b}</span></div><div class="track"><div style="width:${100*a/b}%"></div></div></div>`;
   h='<h2>Stats</h2><div class="stats hero">'+big(n(save.best[key()]),'Best score')+big(n(save.high)+' m','Highest climb')+'</div><div class="stats">'
   +big(n(save.st.runs),'Runs')+big(1+Math.floor((save.high||0)/ZM),'Furthest zone')+big(n(save.st.kills),'Enemies caught')+big(n(save.st.chain),'Most caught in one loop')+big(n(save.st.gems),'Gems collected')+big(n(save.st.bombs),'Bombs set off')+'</div>'
   +bar('Goals',GOALS.filter(q=>save.goals.includes(q[0])).length,GOALS.length)+bar('Relics',save.relics.length,20)+bar('Balls',save.owned.length,SKINS.length)+bar('Trails',save.ownedT.length,TRAILS.length)}
- show(h+'<button data-a="menu">Back</button>');
+ const at=v===shown?ui.scrollTop:0;shown=v;show('<div class="bar"><button data-a="menu">‹ Back</button></div>'+h);ui.className='sub';ui.scrollTop=at;preview();
 }
 const start=()=>{reset();state='play';ui.hidden=true;beep(440,.1,'square',880)};
 ui.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const{a,s,t,r,v,o,tab:to}=b.dataset;
  if(to){tab=to;view('shop');return}
  if(o){const q=save.opt;if(o==='sens')q.sens=q.sens<1.2?1.4:q.sens>1.6?1:1.8;else q[o]=!q[o];store();view('settings');return}
- if(v){view(v);return}
+ if(v){if(b.classList.contains('tile')||b.parentElement.classList.contains('foot'))shown='';view(v);return}
  if(r){const i=+r;if(!save.ownedT.includes(i)){if(save.coins<TRAILS[i][1])return;save.coins-=TRAILS[i][1];save.ownedT.push(i)}save.trail=i;store();view('shop');return}
  if(a==='resume'){state='play';ui.hidden=true}else if(a==='go')start();else if(a==='menu')menu();else if(a){mode=a;start()}
  else if(t){save[t]=!save[t];store();view('settings')}
@@ -226,6 +230,27 @@ function scene(i,a){
   else{const q=6+n%3*5+Math.sin(S.t*3+n)*3;g.strokeRect(x-q,y-q,q*2,q*2)}}
  g.globalAlpha=1;
 }
+const TIERS=[['Basic','#8b7bb8'],['Rare','#35a0ff'],['Epic','#d45cff'],['Legendary','#ffd447']];
+const ballTier=p=>p<300?0:p<900?1:p<2000?2:3,trailTier=p=>p<300?0:p<800?1:p<1600?2:3;
+function drawBall(x,y,i,t){
+ const k=SKINS[i],c=k[1],q=ballTier(k[2]),ring=(r,w)=>{g.strokeStyle=g.shadowColor=c;g.lineWidth=w;g.shadowBlur=10;g.beginPath();g.arc(x,y,r,0,7);g.stroke();g.shadowBlur=0};
+ if(q===0)dot(x,y,R,c);
+ else if(q===1){dot(x,y,R+2,c,k[3]||6,t*3);dot(x,y,4,'#fff')}
+ else{const n=5+i%3;g.beginPath();for(let j=0;j<n*2;j++){const a=t*3+j*3.1416/n,r=j%2?R*.6:R+3;g.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}g.closePath();g.fillStyle=g.shadowColor=c;g.shadowBlur=20;g.fill();g.shadowBlur=0;dot(x,y,4,'#fff');ring(R+6,1.5);
+  if(q===3){ring(R+10+Math.sin(t*6)*1.5,1);for(let j=0;j<3;j++){const a=t*5+j*2.094;dot(x+Math.cos(a)*(R+10),y+Math.sin(a)*(R+10),3,['#fff','#ff3fa4','#35f0ff'][j])}}}
+}
+function drawTrail(p,i,t,c){
+ if(p.length<2)return;const q=trailTier(TRAILS[i][1]),col=i===2?`hsl(${t*120%360},100%,65%)`:TRAILS[i][2]||c,line=(w,s,glow)=>{path(p);g.strokeStyle=g.shadowColor=s;g.lineWidth=w;g.shadowBlur=glow;g.stroke();g.shadowBlur=0};
+ g.lineCap=g.lineJoin='round';if(i===1)g.setLineDash([10,9]);
+ line([4,7,9,12][q],col,[8,14,20,28][q]);g.setLineDash([]);
+ if(i===3)line(3,'#10041f',0);else if(q>1)line(q===3?4:2.5,'#fff',0);
+ if(q===3)for(let j=2;j<p.length;j+=4){const w=Math.sin(t*9+j)*10;dot(p[j].x+w,p[j].y-w*.6,2.5,j%8?'#fff':col,4,t)}
+}
+function preview(){
+ const main=g;for(const el of ui.querySelectorAll('canvas[data-p]')){const [kind,i]=el.dataset.p.split(':');g=el.getContext('2d');g.setTransform(2,0,0,2,0,0);
+  if(kind==='s')drawBall(30,28,+i,1.2);else drawTrail(Array.from({length:21},(_,j)=>({x:6+j*2.4,y:28+Math.sin(j/3.2)*11})),+i,1.2,SKINS[save.skin][1])}
+ g=main;
+}
 function path(p){g.beginPath();p.forEach(q=>g.lineTo(q.x,q.y))}
 function draw(){
  const W=cv.clientWidth,Hh=cv.clientHeight,dp=Math.min(2,devicePixelRatio||1),z=zoom();
@@ -236,14 +261,14 @@ function draw(){
  if(state!=='menu'&&S.banner>0){g.textAlign='center';g.fillStyle='#fff';g.font='800 24px sans-serif';g.fillText('Zone '+(S.zone+1),180,330)}
  if(state!=='over'&&(S.shield||S.safe>0)){g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(S.x,S.y,R+6,0,7);g.stroke()}
  const c=SKINS[save.skin][1];
- if(S.trail.length){path([...S.trail,S]);g.strokeStyle=g.shadowColor=c;g.shadowBlur=14;g.lineWidth=5;g.lineCap=g.lineJoin='round';const tr=save.trail||0;if(tr===1)g.setLineDash([10,9]);if(tr===2)g.strokeStyle=g.shadowColor=`hsl(${S.t*120%360},100%,65%)`;if(tr===3)g.lineWidth=10;if(tr>3)g.strokeStyle=g.shadowColor=TRAILS[tr][2];g.stroke();if(tr===3){g.shadowBlur=0;g.strokeStyle=ZONES[S.zone%5][1];g.lineWidth=4;g.stroke()}g.setLineDash([]);g.shadowBlur=0}
+ if(S.trail.length)drawTrail([...S.trail,S],save.trail||0,S.t,c);
  if(S.pop&&S.pop.l>0){path(S.pop.loop);g.globalAlpha=S.pop.l*2;g.fillStyle=c;g.fill();g.globalAlpha=1;}
  for(const o of S.ups){if(o.life<2&&o.life*8%2<1)continue;dot(o.x,o.y,12,'#fff');g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(o.x,o.y,17+Math.sin(S.t*8)*2,0,7);g.stroke()}
  if(state==='play'&&save.opt.names&&S.note&&S.note.t>0){g.fillStyle='#fff';g.textAlign='center';g.font='800 16px sans-serif';g.fillText(S.note.text,Math.max(100,Math.min(260,S.note.x)),Math.max(130,S.note.y))}
  for(const o of S.rels){if(o.life<2&&o.life*8%2<1)continue;g.strokeStyle=g.shadowColor='#ffd447';g.shadowBlur=18;g.lineWidth=3;g.beginPath();g.arc(o.x,o.y,19,0,7);g.stroke();g.shadowBlur=0;g.fillStyle='#fff';g.textAlign='center';g.font='22px sans-serif';g.fillText(ICONS[o.id],o.x,o.y+8)}
  for(const o of S.gems)dot(o.x,o.y,7,'#7ff6ff',4);
  for(const f of S.foes){if(f.kind==='boss'&&f.born<=0){dot(f.x,f.y,24,'#ff3fa4',8,S.t);g.fillStyle='#fff';g.textAlign='center';g.font='800 18px sans-serif';g.fillText(f.hp,f.x,f.y+6);continue}const col=f.kind==='bomb'?'#ff8a1f':f.cut?'#ffe45c':f.kind==='mine'?'#ff3030':f.kind==='armor'?'#5dffb0':'#ff3fa4';if(f.hp>1&&f.born<=0){g.strokeStyle=col;g.lineWidth=2;g.beginPath();g.arc(f.x,f.y,16,0,7);g.stroke()}if(f.born>0){g.strokeStyle=col;g.beginPath();g.arc(f.x,f.y,8+f.born*22,0,7);g.stroke()}else dot(f.x,f.y,10,col,f.cut?3:f.kind==='mine'?4:f.chase?20:6,S.t*(f.cut?6:1))}
- if(state!=='over'&&state!=='menu')dot(S.x,S.y,R,c,SKINS[save.skin][3],S.t*4);
+ if(state!=='over'&&state!=='menu')drawBall(S.x,S.y,save.skin,S.t);
  for(const p of parts){g.globalAlpha=Math.min(1,p.l*2);g.fillStyle=p.c;g.fillRect(p.x-2,p.y-2,4,4)}g.globalAlpha=1;
  if(state==='play'){const o=save.opt;g.textAlign='center';
   if(o.bar){g.fillStyle='#ffffff22';g.fillRect(130,60,100,3);g.fillStyle='#35f0ff';g.fillRect(130,60,100*(S.h%ZM)/ZM,3);g.fillStyle='#a294c9';g.font='600 12px sans-serif';g.fillText('Zone '+(S.zone+1)+' · '+Math.ceil(ZM-S.h%ZM)+' m to next',180,80)}
