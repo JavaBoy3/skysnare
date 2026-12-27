@@ -27,6 +27,11 @@ h2{margin:0;font-size:30px}.gems{color:#7ff6ff;border:1px solid #7ff6ff55;border
 .pair{display:flex;justify-content:space-between;border-bottom:1px solid #6b4cc044;padding:4px 0}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(320px,100%)}.stat{background:#8b4dff1f;border-radius:12px;padding:10px;font-size:12px;color:var(--dim)}.stat b{display:block;font-size:22px;color:var(--ink)}.hero .stat b{font-size:30px;color:#35f0ff}
 .track{height:6px;border-radius:3px;background:#ffffff1a;overflow:hidden}.track div{height:100%;background:#35f0ff}
+svg{width:60px;height:40px}.tabs button.on,.items button.on{border-color:#35f0ff;background:#35f0ff1f}
+.items{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(320px,100%)}.items button{width:100%;padding:8px 2px;font-size:13px;display:flex;flex-direction:column;align-items:center}.items small{color:#7ff6ff}.items .poor{opacity:.45}
+.goal{margin-top:6px}.goal .pair{border:0;gap:8px}.goal b{color:#7ff6ff;white-space:nowrap}.goal.done span{color:var(--dim)}.goal.done b{color:#5dffb0}
+button.opt{width:100%;display:flex;justify-content:space-between;align-items:center;border:0;border-radius:0;border-bottom:1px solid #6b4cc044;padding:11px 2px;font-size:15px}
+.sw{width:40px;height:22px;border-radius:11px;background:#ffffff26;position:relative}.sw::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:8px;background:#fff}.sw.on{background:#35f0ff}.sw.on::after{left:21px}
 #ui[hidden]{display:none}
 h1{margin:0;font-size:52px;line-height:.95;font-weight:800;font-style:italic;text-shadow:0 0 22px var(--p)}
 p{margin:2px;color:var(--dim)}
@@ -45,13 +50,14 @@ try{Object.assign(save,JSON.parse(localStorage.omt||'{}'))}catch(e){}
 const store=()=>{try{localStorage.omt=JSON.stringify(save)}catch(e){}};
 let ac;
 function beep(f,t,type,to){if(!save.sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),v=ac.createGain(),n=ac.currentTime;o.type=type||'sine';o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(to||f,n+t);v.gain.setValueAtTime(.09,n);v.gain.exponentialRampToValueAtTime(.001,n+t);o.connect(v).connect(ac.destination);o.start();o.stop(n+t)}catch(e){}}
+save.opt=Object.assign({score:true,gems:true,bar:true,timers:true,names:true,shake:true,sens:1.4},save.opt);let tab='balls';
 const buzz=ms=>{if(save.buzz&&navigator.vibrate)navigator.vibrate(ms)};
 
 const ZONES=[['Drift','#10041f','Draw a circle and touch your tail'],['Hunt','#04142a','Hunters follow you'],['Shear','#1f1604','Yellow triangles cut your trail'],['Armor','#052019','Ringed enemies need two loops'],['Minefield','#240510','Keep red squares outside your loop']];
-const PERKS={long:['Longer trail',S=>{S.max+=300;S.life+=1}],fast:['Faster ball',S=>S.speed+=90],shield:['Shield: survive one hit',S=>S.shield++],snap:['Easier loop closing',S=>S.snap+=8],gems:['8 bonus gems',S=>{S.coins+=8;save.coins+=8;store()}]};
+const PERKS={long:['Longer trail',15],fast:['Faster ball',15],shield:['Shield',20],snap:['Easy loops',15],gems:['+8 gems',0]};
 const ZM=200,TRAILS=[['Glow',0],['Dashed',60],['Rainbow',300],['Twin',500],['Gold',700,'#ffd447'],['Mint',150,'#5dffb0'],['Comet',900,'#ffffff'],['Rose',100,'#ff3fa4'],['Ember',200,'#ff8a1f'],['Violet',250,'#b46bff'],['Lime',400,'#b6ff3b'],['Sky',600,'#59a8ff'],['Ruby',800,'#ff2050'],['Ice',1200,'#bfe9ff'],['Sun',1600,'#ffe45c'],['Royal',2500,'#5a4dff']];
 const RELICS=['Moon Shard','Star Map','Glass Feather','Tiny Comet','Wolf Fang','Red Compass','Night Lens','Silver Arrow','Amber Blade','Sun Gear','Old Key','Brass Bell','Jade Shell','Iron Crown','Green Lantern','Stone Heart','Black Pearl','Fire Opal','Broken Halo','Sky Seed'];
-const GOALS=[['c4','Catch 4 in one loop',30],['c7','Catch 7 in one loop',120],['k5','Reach a ×5 streak',100],['p15','Score 1,500 in one run',50],['p60','Score 6,000 in one run',200],['pure','Climb 400 m without a power-up',150],['clean','Climb 600 m without losing a shield',150],['blast','One loop: bombs blast 3 extra enemies',120],['rush','Catch 25 before 200 m',100]];
+const GOALS=[['c4','Catch 4 in one loop',30],['c7','Catch 7 in one loop',120],['p30','Score 3,000 in one run',100],['p15','Score 1,500 in one run',50],['p60','Score 6,000 in one run',200],['pure','Climb 400 m without a power-up',150],['clean','Climb 600 m without losing a shield',150],['blast','One loop: bombs blast 3 extra enemies',120],['rush','Catch 25 before 200 m',100]];
 save.st=Object.assign({kills:0,loops:0,chain:0,bosses:0,bombs:0,height:0,runs:0},save.st);save.relics=save.relics||[];save.done=save.done||[];save.xp=save.xp||0;
 save.goals=save.goals||[];
 function goal(id){const q=GOALS.find(x=>x[0]===id);if(save.goals.includes(id))return;save.goals.push(id);save.coins+=q[2];S.news.push('Goal: '+q[1]+' +'+q[2]);S.pop={loop:[],l:1,text:'Goal! +'+q[2]+' gems'};beep(700,.4,'sine',1400);store()}
@@ -65,7 +71,7 @@ function seeded(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t
 const today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
 const key=()=>'snare-'+(mode==='daily'?'daily'+today():mode);
 function reset(){
- S={t:0,x:180,y:420,tx:180,ty:420,trail:[],foes:[],gems:[],score:0,coins:0,wait:.3,gwait:2,n:0,pop:null,zone:0,banner:0,h:0,ups:[],uwait:10,streak:0,last:-9,rels:[],rwait:12,news:[],used:false,hurt:false,count:0,bossAt:0,max:1100,life:4,speed:520,snap:16,shield:0,safe:0,rnd:seeded(mode==='daily'?today():Math.random()*1e9|0)};parts=[];shake=0;
+ S={t:0,x:180,y:420,tx:180,ty:420,trail:[],foes:[],gems:[],score:0,coins:0,wait:.3,gwait:2,n:0,pop:null,zone:0,banner:0,h:0,ups:[],uwait:10,streak:0,last:-9,rels:[],rwait:12,fx:{},news:[],used:false,hurt:false,count:0,bossAt:0,max:1100,life:4,speed:520,snap:16,shield:0,safe:0,rnd:seeded(mode==='daily'?today():Math.random()*1e9|0)};parts=[];shake=0;
 }
 function burst(x,y,c,n){for(let i=0;i<n;i++){const a=Math.random()*7,s=50+Math.random()*260;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:.3+Math.random()*.4,c})}}
 // where segment ab meets segment cd, or null
@@ -77,12 +83,11 @@ function snare(loop){
  hit.forEach(f=>f.hp--);const got=hit.filter(f=>f.hp<=0);
  for(let i=0;i<got.length;i++){const b=got[i];if(b.kind!=='bomb')continue;burst(b.x,b.y,'#ff8a1f',40);
   for(const f of S.foes)if(!got.includes(f)&&Math.hypot(f.x-b.x,f.y-b.y)<85){f.hp=f.kind==='boss'?f.hp-1:0;if(f.hp<=0)got.push(f)}}
- if(got.length){S.streak=S.t-S.last<4?Math.min(5,S.streak+1):1;S.last=S.t}
  const gem=S.gems.filter(o=>inside(o,loop));
  S.foes=S.foes.filter(f=>!got.includes(f));S.gems=S.gems.filter(o=>!gem.includes(o));
  got.forEach(f=>burst(f.x,f.y,f.cut?'#ffe45c':'#ff3fa4',22));gem.forEach(o=>burst(o.x,o.y,'#7ff6ff',10));
  S.coins+=gem.length;save.coins+=gem.length;
- const up=S.ups.filter(o=>inside(o,loop));S.ups=S.ups.filter(o=>!up.includes(o));up.forEach(o=>{PERKS[o.k][1](S);burst(o.x,o.y,'#fff',24);S.note={text:PERKS[o.k][0],x:o.x,y:o.y,t:1.5}});
+ const up=S.ups.filter(o=>inside(o,loop));S.ups=S.ups.filter(o=>!up.includes(o));up.forEach(o=>{if(o.k==='gems'){S.coins+=8;save.coins+=8}else S.fx[o.k]=PERKS[o.k][1];burst(o.x,o.y,'#fff',24);S.note={text:PERKS[o.k][0],x:o.x,y:o.y,t:1.5}});
  if(up.length)S.used=true;
  const inLoop=hit.length;
  const rel=S.rels.filter(o=>inside(o,loop));S.rels=S.rels.filter(o=>!rel.includes(o));
@@ -94,8 +99,9 @@ function snare(loop){
  const n=got.length,st=save.st;if(n){st.loops++;st.kills+=n;st.chain=Math.max(st.chain,n);st.bosses+=got.filter(f=>f.kind==='boss').length;st.bombs+=got.filter(f=>f.kind==='bomb').length}
  if(n){const boss=got.some(f=>f.kind==='boss');if(S.h<200&&(S.count+=n)>=25)goal('rush');if(n-inLoop>=3)goal('blast')}
  store();if(!n&&!gem.length&&!up.length&&!rel.length)return;
- const pts=(n*n*10+got.filter(f=>f.kind==='boss').length*200)*Math.max(1,S.streak);S.score+=pts;S.pop={loop,l:.35,text:S.pop&&S.pop.l>.9&&S.pop.text.startsWith('Goal')?S.pop.text:rel.length?found:up.length?PERKS[up[0].k][0]:n?(n>1?n+'× chain  +':'+')+pts:''};
- shake=Math.min(12,3+n*3);if(n>=4)goal('c4');if(n>=7)goal('c7');if(S.streak>=5)goal('k5');if(S.score>=1500)goal('p15');if(S.score>=6000)goal('p60');beep(300+n*120,.22,'triangle',900+n*250);buzz(10+n*10);
+ const quick=n&&S.t-S.last<4;if(n)S.last=S.t;
+ const pts=n*n*10+got.filter(f=>f.kind==='boss').length*200+(quick?50:0);S.score+=pts;S.pop={loop,l:.35,text:S.pop&&S.pop.l>.9&&S.pop.text.startsWith('Goal')?S.pop.text:rel.length?found:up.length?PERKS[up[0].k][0]:n?(n>1?n+'× chain  +':'+')+pts:''};
+ shake=Math.min(12,3+n*3);if(n>=4)goal('c4');if(n>=7)goal('c7');if(S.score>=3000)goal('p30');if(S.score>=1500)goal('p15');if(S.score>=6000)goal('p60');beep(300+n*120,.22,'triangle',900+n*250);buzz(10+n*10);
 }
 function step(){
  const hard=mode==='hard',r=S.rnd;S.t+=H;
@@ -104,6 +110,8 @@ function step(){
  if(S.zone>=3&&!S.rels.length&&Math.random()<H/120)S.rels.push({x:30+Math.random()*300,y:130+Math.random()*420,id:Math.random()*20|0,life:4.5,vx:Math.random()<.5?-95:95,vy:Math.random()*120-60});
  S.safe-=H;S.banner-=H;if(S.h>=400&&!S.used)goal('pure');if(S.h>=600&&!S.hurt)goal('clean');
  const z=Math.floor(S.h/ZM);if(z>S.zone){S.zone=z;S.banner=3;S.bossAt=S.t;S.foes.push({x:180,y:130,kind:'boss',hp:2+Math.min(3,z),born:1.5,vx:0,vy:0,chase:true});beep(520,.5,'sine',1040)}
+ for(const k in S.fx)if((S.fx[k]-=H)<=0)delete S.fx[k];
+ const x=S.fx;S.max=1100+(x.long?300:0);S.life=4+(x.long?1:0);S.speed=520+(x.fast?90:0);S.snap=16+(x.snap?8:0);S.shield=x.shield?1:0;
  for(const o of S.ups)o.life-=H;S.ups=S.ups.filter(o=>o.life>0);if(S.note)S.note.t-=H;
  S.uwait-=H;if(S.uwait<=0){S.uwait=18;const k=Object.keys(PERKS);S.ups.push({life:6,x:40+r()*280,y:110+r()*200,k:k[r()*k.length|0]})}
  const dx=S.tx-S.x,dy=S.ty-S.y,d=Math.hypot(dx,dy),m=Math.min(d,S.speed*H);
@@ -138,7 +146,7 @@ function step(){
   if(f.x<12||f.x>348)f.vx=f.x<12?Math.abs(f.vx):-Math.abs(f.vx);
   if(f.y<98)f.vy=Math.abs(f.vy);
   if(Math.hypot(f.x-S.x,f.y-S.y)<R+(f.kind==='boss'?22:8)&&S.safe<=0){
-   if(!S.shield)return die();S.shield--;S.hurt=true;S.safe=1.2;f.gone=f.kind!=='boss';shake=12;burst(S.x,S.y,'#fff',30);buzz(30)}
+   if(!S.shield)return die();S.shield=0;delete S.fx.shield;S.hurt=true;S.safe=1.2;f.gone=f.kind!=='boss';shake=12;burst(S.x,S.y,'#fff',30);buzz(30)}
   if(f.cut){const i=S.trail.findIndex(p=>Math.hypot(p.x-f.x,p.y-f.y)<11);if(i>=0){S.trail.splice(0,i+1);burst(f.x,f.y,'#ffe45c',3)}}
  }
  S.foes=S.foes.filter(f=>!f.gone&&f.y<660);S.gems=S.gems.filter(o=>o.y<660);S.ups=S.ups.filter(o=>o.y<660);S.rels=S.rels.filter(o=>o.y<660);
@@ -149,7 +157,7 @@ function die(){
  const st=save.st,news=[];st.runs++;st.height=Math.max(st.height,m);
 
  st.gems=(st.gems||0)+S.coins;news.push(...S.news);store();
- setTimeout(()=>{if(state!=='over')return;show(`<b class="big">${n}</b><p>${n>prev?'New record! Previous: '+prev:'Record: '+prev}</p><p>${m} m climbed. +${S.coins} gems</p>${news.slice(0,4).map(t=>`<p>${t}</p>`).join('')}${un.map(t=>`<p>Unlocked: ${t[0]} trail</p>`).join('')}<button class="main" data-a="go">Restart</button><button data-a="menu">Menu</button>`)},250);
+ setTimeout(()=>{if(state!=='over')return;show(`<b class="big">${n}</b><p>${m} m climbed</p><p class="gems">◆ +${S.coins}</p><button class="main" data-a="go">Restart</button><button data-a="menu">Menu</button>`)},250);
 }
 function show(h){ui.innerHTML=h;ui.hidden=false}
 function menu(){
@@ -157,36 +165,50 @@ function menu(){
  show(`<h1>SKY<br>SNARE</h1><p class="gems">◆ ${save.coins}</p>
  <button class="main" data-a="endless">Play</button><p>Best ${b('endless')}</p>
  <div class="grid">${[['shop','🎨','Shop',''],['relics','🏺','Relics',save.relics.length+'/20'],['goals','🎯','Goals',GOALS.filter(q=>save.goals.includes(q[0])).length+'/'+GOALS.length],['stats','📊','Stats','']].map(([v,i,n,c])=>`<button class="tile" data-v="${v}"><span>${i}</span>${n}<small>${c||'&nbsp;'}</small></button>`).join('')}</div>
- <div class="row foot"><button data-v="help">Help</button><button data-t="sound">Sound ${save.sound?'on':'off'}</button>${navigator.vibrate?`<button data-t="buzz">Buzz ${save.buzz?'on':'off'}</button>`:''}</div>`);
+ <div class="row foot"><button data-v="help">Help</button><button data-v="settings">Settings</button></div>`);
 }
 function view(v){
  state='menu';let h='';
- if(v==='shop')h=`<p>${save.coins} gems</p><div class="row" style="flex-wrap:wrap">${SKINS.map((k,i)=>`<button data-s="${i}" style="width:31%;padding:6px 0;font-size:13px;color:${k[1]};${i===save.skin?'border-color:'+k[1]:''}">${k[0]}<br>${save.owned.includes(i)?'●':k[2]}</button>`).join('')}</div><p>Trails</p><div class="row" style="flex-wrap:wrap">${TRAILS.map((t,i)=>`<button data-r="${i}" style="width:31%;padding:6px 0;font-size:13px;${i===(save.trail||0)?'border-color:#35f0ff':''}">${t[0]}<br>${save.ownedT.includes(i)?'●':t[1]}</button>`).join('')}</div>`;
+ if(v==='shop'){const balls=tab==='balls',list=balls?SKINS:TRAILS,own=balls?save.owned:save.ownedT,cur=balls?save.skin:save.trail||0;
+  const art=(k,i)=>{if(balls){const n=k[3]||24,p=Array.from({length:n},(_,j)=>(30+15*Math.cos(j*6.283/n-1.571))+','+(20+15*Math.sin(j*6.283/n-1.571))).join(' ');return `<svg viewBox="0 0 60 40"><polygon points="${p}" fill="#fff" stroke="${k[1]}" stroke-width="3"/></svg>`}
+   const c=['#35f0ff','#35f0ff','url(#rb)','#35f0ff'][i]||k[2],line=(w,col,d)=>`<path d="M5 30C18 30 18 10 30 10S42 30 55 14" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" ${d?'stroke-dasharray="6 7"':''}/>`;
+   return `<svg viewBox="0 0 60 40">${i===2?'<defs><linearGradient id="rb"><stop stop-color="#ff3fa4"/><stop offset=".5" stop-color="#ffe45c"/><stop offset="1" stop-color="#35f0ff"/></linearGradient></defs>':''}${i===3?line(10,c)+line(4,'#1a0c33'):line(5,c,i===1)}</svg>`};
+  h=`<h2>Shop</h2><p class="gems">◆ ${save.coins}</p><div class="row tabs">${['balls','trails'].map(t=>`<button data-tab="${t}" class="${t===tab?'on':''}">${t==='balls'?'Balls':'Trails'}</button>`).join('')}</div><div class="items">${list.map((k,i)=>{const has=own.includes(i),price=balls?k[2]:k[1];return `<button ${balls?'data-s':'data-r'}="${i}" class="${i===cur?'on':''}${has||save.coins>=price?'':' poor'}">${art(k,i)}${k[0]}<small>${i===cur?'Equipped':has?'Owned':'◆ '+price}</small></button>`}).join('')}</div>`}
+ if(v==='settings'){const sw=(label,on,attr)=>`<button class="opt" ${attr}><span>${label}</span><i class="sw${on?' on':''}"></i></button>`,o=save.opt;
+  h='<h2>Settings</h2><div class="card"><div class="head">Sound and feel</div>'+sw('Sound',save.sound,'data-t="sound"')+(navigator.vibrate?sw('Vibration',save.buzz,'data-t="buzz"'):'<p>Vibration is not supported on this device.</p>')+sw('Screen shake',o.shake,'data-o="shake"')
+  +`<button class="opt" data-o="sens"><span>Drag speed</span><b>${o.sens<1.2?'Slow':o.sens>1.6?'Fast':'Normal'}</b></button></div><div class="card"><div class="head">Show during play</div>`
+  +[['score','Score'],['gems','Gems'],['bar','Zone progress'],['timers','Power-up timers'],['names','Power-up names']].map(([k,l])=>sw(l,o[k],`data-o="${k}"`)).join('')+'</div><button data-v="wipe">Reset all progress</button>'}
+ if(v==='wipe')h='<h2>Reset all progress?</h2><p>This erases gems, unlocks, relics, goals and stats. It cannot be undone.</p><button data-a="wipe">Yes, erase everything</button><button data-v="settings">Cancel</button>';
  if(v==='help'){const row=(c,i,n,t)=>`<div class="line"><i style="color:${c}">${i}</i><span><b>${n}</b><br>${t}</span></div>`,card=(t,x)=>`<div class="card left"><div class="head">${t}</div>${x}</div>`,pts=(a,b)=>`<div class="pair"><span>${a}</span><b>${b}</b></div>`;
   h='<h2>How to play</h2>'
   +card('Controls','Drag anywhere to move. Circle enemies and touch your trail to close the loop. Do not bump into them.')
-  +card('Scoring','Catching more in one loop is worth far more.'+pts('1 enemy','10')+pts('2 enemies','40')+pts('3 enemies','90')+pts('5 enemies','250')+pts('Boss, on top','+200')+'<p>Streak: catch again within 4 seconds and the loop scores ×2, then ×3, up to ×5. Gems do not add score.</p>')
+  +card('Scoring','Each enemy is worth 10, times the number caught in that loop.'+pts('1 enemy','10')+pts('2 enemies','40')+pts('3 enemies','90')+pts('5 enemies','250')+pts('Boss, on top','+200')+pts('Quick catch, within 4 seconds','+50')+'<p>Gems do not add to your score.</p>')
   +card('Enemies',row('#ff3fa4','●','Pink','Circles hunt you, hexagons drift.')+row('#ffe45c','▲','Cutter','Cuts your trail.')+row('#5dffb0','◎','Armoured','Needs two loops.')+row('#ff8a1f','⬢','Bomb','Loop it to blast its neighbours.')+row('#ff3030','◆','Mine','Keep it outside your loop.')+row('#ff3fa4','✹','Boss','Its number is the loops it needs.'))
-  +card('Pickups',row('#7ff6ff','◆','Gem','Buys balls and trails.')+row('#fff','●','Power-up','Longer trail, speed, shield, wider loop closing or 8 gems. Lasts for the run.')+row('#ffd447','◯','Relic','Rare, from zone 4. Four make a set worth 300 gems.'))}
- if(v==='goals')h='<p>Each goal must be done in a single run.</p>'+GOALS.map(([id,t,w])=>`<p style="font-size:14px;${save.goals.includes(id)?'color:#5dffb0':''}">${t}<br>${save.goals.includes(id)?'Done':w+' gems'}</p>`).join('');
+  +card('Pickups',row('#7ff6ff','◆','Gem','Buys balls and trails.')+row('#fff','●','Power-up','Longer trail, speed, shield, wider loop closing or 8 gems. Wears off after 15 seconds (shield 20).')+row('#ffd447','◯','Relic','Rare, from zone 4. Four make a set worth 300 gems.'))}
+ if(v==='goals'){const best=save.best[key()]||0,prog={c4:[save.st.chain,4],c7:[save.st.chain,7],p15:[best,1500],p30:[best,3000],p60:[best,6000]},done=id=>save.goals.includes(id);
+  h=`<h2>Goals</h2><p>${GOALS.filter(q=>done(q[0])).length} of ${GOALS.length} done. Each must be done in one run.</p>`+[['Loops',['c4','c7','blast','rush']],['Score',['p15','p30','p60']],['Climbing',['pure','clean']]].map(([name,ids])=>`<div class="card left"><div class="head">${name}</div>${ids.map(id=>{const q=GOALS.find(x=>x[0]===id),p=prog[id];return `<div class="goal${done(id)?' done':''}"><div class="pair"><span>${q[1]}</span><b>${done(id)?'✓':'◆ '+q[2]}</b></div>${p&&!done(id)?`<div class="track"><div style="width:${Math.min(100,100*p[0]/p[1])}%"></div></div>`:''}</div>`}).join('')}</div>`).join('')}
+ if(v==='relics')h=`<h2>Relics</h2><p>They appear from zone 4. A full set pays ${SETPAY} gems.</p>`+SETS.map((n,j)=>{const got=[0,1,2,3].filter(i=>save.relics.includes(j*4+i)).length;return `<div class="card${got===4?' full':''}"><div class="head"><span>${n}</span><span>${got===4?'Complete':got+' of 4'}</span></div><div class="slots">${[0,1,2,3].map(i=>{const id=j*4+i,ok=save.relics.includes(id);return `<div class="${ok?'':'locked'}"><i>${ICONS[id]}</i>${RELICS[id]}</div>`}).join('')}</div></div>`}).join('');
  if(v==='stats'){const n=x=>(x||0).toLocaleString(),big=(v,l)=>`<div class="stat"><b>${v}</b>${l}</div>`,bar=(l,a,b)=>`<div class="card left"><div class="head"><span>${l}</span><span>${a} of ${b}</span></div><div class="track"><div style="width:${100*a/b}%"></div></div></div>`;
   h='<h2>Stats</h2><div class="stats hero">'+big(n(save.best[key()]),'Best score')+big(n(save.high)+' m','Highest climb')+'</div><div class="stats">'
-  +big(n(save.st.runs),'Runs')+big(1+Math.floor((save.high||0)/ZM),'Furthest zone')+big(n(save.st.kills),'Enemies caught')+big(n(save.st.chain),'Best chain')+big(n(save.st.gems),'Gems collected')+big(n(save.st.bombs),'Bombs set off')+'</div>'
+  +big(n(save.st.runs),'Runs')+big(1+Math.floor((save.high||0)/ZM),'Furthest zone')+big(n(save.st.kills),'Enemies caught')+big(n(save.st.chain),'Most caught in one loop')+big(n(save.st.gems),'Gems collected')+big(n(save.st.bombs),'Bombs set off')+'</div>'
   +bar('Goals',GOALS.filter(q=>save.goals.includes(q[0])).length,GOALS.length)+bar('Relics',save.relics.length,20)+bar('Balls',save.owned.length,SKINS.length)+bar('Trails',save.ownedT.length,TRAILS.length)}
- show(h+'<button data-a="menu">Back</button>');ui.dataset.v=v;
+ show(h+'<button data-a="menu">Back</button>');
 }
 const start=()=>{reset();state='play';ui.hidden=true;beep(440,.1,'square',880)};
 ui.addEventListener('click',e=>{
- const b=e.target.closest('button');if(!b)return;const{a,s,t,r,v}=b.dataset;
+ const b=e.target.closest('button');if(!b)return;const{a,s,t,r,v,o,tab:to}=b.dataset;
+ if(to){tab=to;view('shop');return}
+ if(o){const q=save.opt;if(o==='sens')q.sens=q.sens<1.2?1.4:q.sens>1.6?1:1.8;else q[o]=!q[o];store();view('settings');return}
+ if(a==='wipe'){removeEventListener('pagehide',store);try{localStorage.removeItem('omt')}catch(e){}location.reload();return}
  if(v){view(v);return}
  if(r){const i=+r;if(!save.ownedT.includes(i)){if(save.coins<TRAILS[i][1])return;save.coins-=TRAILS[i][1];save.ownedT.push(i)}save.trail=i;store();view('shop');return}
  if(a==='resume'){state='play';ui.hidden=true}else if(a==='go')start();else if(a==='menu')menu();else if(a){mode=a;start()}
- else if(t){save[t]=!save[t];store();menu()}
+ else if(t){save[t]=!save[t];store();view('settings')}
  else if(s){const i=+s;if(!save.owned.includes(i)){if(save.coins<SKINS[i][2])return;save.coins-=SKINS[i][2];save.owned.push(i)}save.skin=i;store();view('shop')}
 });
 const zoom=()=>Math.min(cv.clientWidth/360,cv.clientHeight/640);
 cv.addEventListener('pointerdown',e=>{ptr={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId)});
-cv.addEventListener('pointermove',e=>{if(!ptr||state!=='play')return;const z=zoom();S.tx=Math.max(12,Math.min(348,S.tx+(e.clientX-ptr.x)/z*1.4));S.ty=Math.max(98,Math.min(628,S.ty+(e.clientY-ptr.y)/z*1.4));ptr={x:e.clientX,y:e.clientY}});
+cv.addEventListener('pointermove',e=>{if(!ptr||state!=='play')return;const z=zoom();S.tx=Math.max(12,Math.min(348,S.tx+(e.clientX-ptr.x)/z*save.opt.sens));S.ty=Math.max(98,Math.min(628,S.ty+(e.clientY-ptr.y)/z*save.opt.sens));ptr={x:e.clientX,y:e.clientY}});
 cv.addEventListener('pointerup',()=>ptr=null);cv.addEventListener('pointercancel',()=>ptr=null);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 function dot(x,y,r,c,n,a){g.beginPath();for(let i=0;i<(n||20);i++){const q=(a||0)+i*6.283/(n||20);g.lineTo(x+Math.cos(q)*r,y+Math.sin(q)*r)}g.closePath();g.shadowColor=g.fillStyle=c;g.shadowBlur=14;g.fill();g.shadowBlur=0}
@@ -206,7 +228,7 @@ function draw(){
  const W=cv.clientWidth,Hh=cv.clientHeight,dp=Math.min(2,devicePixelRatio||1),z=zoom();
  if(cv.width!==Math.round(W*dp)||cv.height!==Math.round(Hh*dp)){cv.width=Math.round(W*dp);cv.height=Math.round(Hh*dp)}
  g.setTransform(dp,0,0,dp,0,0);g.fillStyle=ZONES[S.zone%5][1];g.fillRect(0,0,W,Hh);
- g.translate((W-360*z)/2+(Math.random()-.5)*shake,(Hh-640*z)/2+(Math.random()-.5)*shake);g.scale(z,z);
+ g.translate((W-360*z)/2+(Math.random()-.5)*(save.opt.shake?shake:0),(Hh-640*z)/2+(Math.random()-.5)*(save.opt.shake?shake:0));g.scale(z,z);
  const q=S.h/ZM,zi=Math.floor(q);scene(zi,1);scene(zi+1,Math.max(0,(q-zi-.65)/.35));
  if(state!=='menu'&&S.banner>0){g.textAlign='center';g.fillStyle='#fff';g.font='800 24px sans-serif';g.fillText('Zone '+(S.zone+1),180,330)}
  if(state!=='over'&&(S.shield||S.safe>0)){g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(S.x,S.y,R+6,0,7);g.stroke()}
@@ -214,13 +236,17 @@ function draw(){
  if(S.trail.length){path([...S.trail,S]);g.strokeStyle=g.shadowColor=c;g.shadowBlur=14;g.lineWidth=5;g.lineCap=g.lineJoin='round';const tr=save.trail||0;if(tr===1)g.setLineDash([10,9]);if(tr===2)g.strokeStyle=g.shadowColor=`hsl(${S.t*120%360},100%,65%)`;if(tr===3)g.lineWidth=10;if(tr>3)g.strokeStyle=g.shadowColor=TRAILS[tr][2];g.stroke();if(tr===3){g.shadowBlur=0;g.strokeStyle=ZONES[S.zone%5][1];g.lineWidth=4;g.stroke()}g.setLineDash([]);g.shadowBlur=0}
  if(S.pop&&S.pop.l>0){path(S.pop.loop);g.globalAlpha=S.pop.l*2;g.fillStyle=c;g.fill();g.globalAlpha=1;}
  for(const o of S.ups){if(o.life<2&&o.life*8%2<1)continue;dot(o.x,o.y,12,'#fff');g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(o.x,o.y,17+Math.sin(S.t*8)*2,0,7);g.stroke()}
- if(state==='play'&&S.note&&S.note.t>0){g.fillStyle='#fff';g.textAlign='center';g.font='800 16px sans-serif';g.fillText(S.note.text,Math.max(100,Math.min(260,S.note.x)),Math.max(130,S.note.y))}
+ if(state==='play'&&save.opt.names&&S.note&&S.note.t>0){g.fillStyle='#fff';g.textAlign='center';g.font='800 16px sans-serif';g.fillText(S.note.text,Math.max(100,Math.min(260,S.note.x)),Math.max(130,S.note.y))}
  for(const o of S.rels){if(o.life<2&&o.life*8%2<1)continue;g.strokeStyle=g.shadowColor='#ffd447';g.shadowBlur=18;g.lineWidth=3;g.beginPath();g.arc(o.x,o.y,19,0,7);g.stroke();g.shadowBlur=0;g.fillStyle='#fff';g.textAlign='center';g.font='22px sans-serif';g.fillText(ICONS[o.id],o.x,o.y+8)}
  for(const o of S.gems)dot(o.x,o.y,7,'#7ff6ff',4);
  for(const f of S.foes){if(f.kind==='boss'&&f.born<=0){dot(f.x,f.y,24,'#ff3fa4',8,S.t);g.fillStyle='#fff';g.textAlign='center';g.font='800 18px sans-serif';g.fillText(f.hp,f.x,f.y+6);continue}const col=f.kind==='bomb'?'#ff8a1f':f.cut?'#ffe45c':f.kind==='mine'?'#ff3030':f.kind==='armor'?'#5dffb0':'#ff3fa4';if(f.hp>1&&f.born<=0){g.strokeStyle=col;g.lineWidth=2;g.beginPath();g.arc(f.x,f.y,16,0,7);g.stroke()}if(f.born>0){g.strokeStyle=col;g.beginPath();g.arc(f.x,f.y,8+f.born*22,0,7);g.stroke()}else dot(f.x,f.y,10,col,f.cut?3:f.kind==='mine'?4:f.chase?20:6,S.t*(f.cut?6:1))}
  if(state!=='over'&&state!=='menu')dot(S.x,S.y,R,c,SKINS[save.skin][3],S.t*4);
  for(const p of parts){g.globalAlpha=Math.min(1,p.l*2);g.fillStyle=p.c;g.fillRect(p.x-2,p.y-2,4,4)}g.globalAlpha=1;
- if(state==='play'){g.fillStyle='#ffffff22';g.fillRect(130,60,100,3);g.fillStyle='#35f0ff';g.fillRect(130,60,100*(S.h%ZM)/ZM,3);g.fillStyle='#a294c9';g.textAlign='center';g.font='600 12px sans-serif';g.fillText('Zone '+(S.zone+1)+' · '+Math.ceil(ZM-S.h%ZM)+' m to next',180,80);g.fillStyle='#fff';g.font='800 34px sans-serif';g.fillText(S.score,180,40);g.fillStyle='#7ff6ff';g.font='700 14px sans-serif';g.fillText('◆ '+S.coins,338,34)}
+ if(state==='play'){const o=save.opt;g.textAlign='center';
+  if(o.bar){g.fillStyle='#ffffff22';g.fillRect(130,60,100,3);g.fillStyle='#35f0ff';g.fillRect(130,60,100*(S.h%ZM)/ZM,3);g.fillStyle='#a294c9';g.font='600 12px sans-serif';g.fillText('Zone '+(S.zone+1)+' · '+Math.ceil(ZM-S.h%ZM)+' m to next',180,80)}
+  if(o.score){g.fillStyle='#fff';g.font='800 34px sans-serif';g.fillText(S.score,180,40)}
+  if(o.gems){g.fillStyle='#7ff6ff';g.font='700 14px sans-serif';g.fillText('◆ '+S.coins,338,34)}
+  if(o.timers)Object.keys(S.fx).forEach((k,i)=>{const y=624-i*18;g.textAlign='left';g.fillStyle='#fff';g.font='600 11px sans-serif';g.fillText(PERKS[k][0],14,y+4);g.fillRect(100,y,60*S.fx[k]/PERKS[k][1],3)})}
 }
 const pb=document.getElementById('pb');
 function pause(){if(state!=='play')return;state='pause';ptr=null;store();show('<h2>Paused</h2><button class="main" data-a="resume">Resume</button><button data-a="go">Restart</button><button data-a="menu">Menu</button>')}
