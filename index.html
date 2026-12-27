@@ -38,6 +38,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}.pair span{text-align:l
 .bar{position:fixed;top:0;left:0;right:0;z-index:2;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 8px;background:#0c0620;text-align:left}.bar button{width:auto;padding:8px 16px}
 .items canvas{width:60px;height:56px}.tier{width:min(320px,100%);text-align:left;font-weight:700;font-size:14px;margin-top:6px}
 .win{color:#ffd447;font-weight:700}.tile.dot{position:relative}.tile.dot::after{content:'';position:absolute;top:8px;right:8px;width:10px;height:10px;border-radius:5px;background:#ff3fa4}
+.modal{position:fixed;inset:0;z-index:3;background:#0c0620e6;display:flex;align-items:center;justify-content:center}.modal .card{display:flex;flex-direction:column;align-items:center;gap:10px;background:#160a30;width:260px}.modal canvas{width:60px;height:56px}
 #ui[hidden]{display:none}
 h1{margin:0;font-size:52px;line-height:.95;font-weight:800;font-style:italic;text-shadow:0 0 22px var(--p)}
 p{margin:2px;color:var(--dim)}
@@ -212,13 +213,16 @@ function view(v){
 const start=()=>{reset();state='play';ui.hidden=true;beep(440,.1,'square',880)};
 ui.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const{a,s,t,r,v,o,tab:to}=b.dataset;
+ if(a==='cancel'){b.closest('.modal').remove();return}
+ if(a==='buy'){const{balls,i}=buy,price=balls?SKINS[i][2]:TRAILS[i][1],own=balls?save.owned:save.ownedT;
+  if(!own.includes(i)&&save.coins>=price){save.coins-=price;own.push(i);if(balls)save.skin=i;else save.trail=i;store()}view('shop');return}
  if(to){tab=to;view('shop');return}
  if(o){const q=save.opt;if(o==='sens')q.sens=q.sens<1.2?1.4:q.sens>1.6?1:1.8;else q[o]=!q[o];store();view('settings');return}
  if(v){if(b.classList.contains('tile')||b.parentElement.classList.contains('foot'))shown='';view(v);return}
- if(r){const i=+r;if(!save.ownedT.includes(i)){if(save.coins<TRAILS[i][1])return;save.coins-=TRAILS[i][1];save.ownedT.push(i)}save.trail=i;store();view('shop');return}
+ if(r){const i=+r;if(!save.ownedT.includes(i)){if(save.coins>=TRAILS[i][1])ask(false,i);return}save.trail=i;store();view('shop');return}
  if(a==='resume'){S.hold=.8;state='play';ui.hidden=true}else if(a==='go')start();else if(a==='menu')menu();else if(a){mode=a;start()}
  else if(t){save[t]=!save[t];store();view('settings')}
- else if(s){const i=+s;if(!save.owned.includes(i)){if(save.coins<SKINS[i][2])return;save.coins-=SKINS[i][2];save.owned.push(i)}save.skin=i;store();view('shop')}
+ else if(s){const i=+s;if(!save.owned.includes(i)){if(save.coins>=SKINS[i][2])ask(true,i);return}save.skin=i;store();view('shop')}
 });
 const zoom=()=>Math.min(cv.clientWidth/360,cv.clientHeight/640);
 cv.addEventListener('pointerdown',e=>{ptr={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId)});
@@ -242,19 +246,25 @@ const ballTier=p=>p<150?0:p<450?1:p<1100?2:3,trailTier=p=>p<150?0:p<400?1:p<900?
 function drawBall(x,y,i,t){
  const k=SKINS[i],c=k[1],q=ballTier(k[2]),ring=(r,w)=>{g.strokeStyle=g.shadowColor=c;g.lineWidth=w;g.shadowBlur=10;g.beginPath();g.arc(x,y,r,0,7);g.stroke();g.shadowBlur=0};
  if(q===0)dot(x,y,R,c);
- else if(q===1){dot(x,y,R+2,c,k[3]||6,t*3);dot(x,y,4,'#fff')}
- else{const n=5+i%3;g.beginPath();for(let j=0;j<n*2;j++){const a=t*3+j*3.1416/n,r=j%2?R*.6:R+3;g.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}g.closePath();g.fillStyle=g.shadowColor=c;g.shadowBlur=20;g.fill();g.shadowBlur=0;dot(x,y,4,'#fff');ring(R+6,1.5);
-  if(q===3){ring(R+10+Math.sin(t*6)*1.5,1);for(let j=0;j<3;j++){const a=t*5+j*2.094;dot(x+Math.cos(a)*(R+10),y+Math.sin(a)*(R+10),3,['#fff','#ff3fa4','#35f0ff'][j])}}}
+ else if(q===1){dot(x,y,R+1,c,k[3]||6,t*3);dot(x,y,4,'#fff')}
+ else{const n=5+i%3;ring(R,2);g.beginPath();for(let j=0;j<n*2;j++){const a=t*3+j*3.1416/n,r=j%2?R*.42:R-1.5;g.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r)}g.closePath();g.fillStyle=c;g.fill();dot(x,y,3,'#fff');
+  if(q===3){ring(R*.62+Math.sin(t*6),1);for(let j=0;j<3;j++){const a=t*5+j*2.094;dot(x+Math.cos(a)*R,y+Math.sin(a)*R,2.2,['#fff','#ff3fa4','#35f0ff'][j])}}}
 }
 function drawTrail(p,i,t,c){
  if(p.length<2)return;const q=trailTier(TRAILS[i][1]),col=i===2?`hsl(${t*120%360},100%,65%)`:TRAILS[i][2]||c,line=(w,s,glow)=>{path(p);g.strokeStyle=g.shadowColor=s;g.lineWidth=w;g.shadowBlur=glow;g.stroke();g.shadowBlur=0};
  g.lineCap=g.lineJoin='round';if(i===1)g.setLineDash([10,9]);
- line([4,7,9,12][q],col,[8,14,20,28][q]);g.setLineDash([]);
- if(i===3)line(3,'#10041f',0);else if(q>1)line(q===3?4:2.5,'#fff',0);
- if(q===3)for(let j=2;j<p.length;j+=4){const w=Math.sin(t*9+j)*10;dot(p[j].x+w,p[j].y-w*.6,2.5,j%8?'#fff':col,4,t)}
+ line(5,col,[8,11,15,18][q]);g.setLineDash([]);
+ if(i===3)line(2.2,'#10041f',0);else if(q)line([0,1,2.2,2.2][q],'#fff',0);
+ if(q===3)for(let j=2;j<p.length;j+=4){const w=Math.sin(t*9+j)*6;dot(p[j].x+w,p[j].y-w*.6,1.6,j%8?'#fff':col,4,t)}
 }
-function preview(){
- const main=g;for(const el of ui.querySelectorAll('canvas[data-p]')){const [kind,i]=el.dataset.p.split(':');g=el.getContext('2d');g.setTransform(2,0,0,2,0,0);
+let buy=null;
+function ask(balls,i){
+ buy={balls,i};const k=(balls?SKINS:TRAILS)[i],m=document.createElement('div');m.className='modal';
+ m.innerHTML=`<div class="card"><canvas data-p="${balls?'s':'r'}:${i}" width="120" height="112"></canvas><p>Buy ${k[0]} ${balls?'ball':'trail'}?</p><p class="gems">◆ ${k[balls?2:1]}</p><button class="main" data-a="buy">Buy</button><button data-a="cancel">Cancel</button></div>`;
+ ui.appendChild(m);preview(m);
+}
+function preview(root){
+ const main=g;for(const el of (root||ui).querySelectorAll('canvas[data-p]')){const [kind,i]=el.dataset.p.split(':');g=el.getContext('2d');g.setTransform(2,0,0,2,0,0);
   if(kind==='s')drawBall(30,28,+i,1.2);else drawTrail(Array.from({length:21},(_,j)=>({x:6+j*2.4,y:28+Math.sin(j/3.2)*11})),+i,1.2,SKINS[save.skin][1])}
  g=main;
 }
