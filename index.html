@@ -21,6 +21,12 @@ h2{margin:0;font-size:30px}.gems{color:#7ff6ff;border:1px solid #7ff6ff55;border
 .head{display:flex;justify-content:space-between;font-weight:700;font-size:14px;color:#ffd447;margin-bottom:8px}
 .slots{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font-size:11px}.slots i{display:block;font-style:normal;font-size:28px}
 .locked{color:var(--dim)}.locked i{filter:grayscale(1);opacity:.25}
+#pb{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:12px;width:44px;height:44px;padding:0;font-size:14px;background:#ffffff14;border-color:#ffffff33}#pb[hidden]{display:none}
+.left{text-align:left;font-size:14px;line-height:1.4}.left p{font-size:13px;margin:8px 0 0}
+.line{display:flex;gap:10px;margin-top:8px}.line i{font-style:normal;font-size:20px;width:24px;text-align:center}.line span{color:var(--dim)}.line b{color:var(--ink)}
+.pair{display:flex;justify-content:space-between;border-bottom:1px solid #6b4cc044;padding:4px 0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(320px,100%)}.stat{background:#8b4dff1f;border-radius:12px;padding:10px;font-size:12px;color:var(--dim)}.stat b{display:block;font-size:22px;color:var(--ink)}.hero .stat b{font-size:30px;color:#35f0ff}
+.track{height:6px;border-radius:3px;background:#ffffff1a;overflow:hidden}.track div{height:100%;background:#35f0ff}
 #ui[hidden]{display:none}
 h1{margin:0;font-size:52px;line-height:.95;font-weight:800;font-style:italic;text-shadow:0 0 22px var(--p)}
 p{margin:2px;color:var(--dim)}
@@ -29,7 +35,7 @@ button{font-family:inherit;font-weight:600;font-size:16px;color:var(--ink);backg
 button.main{background:var(--c);border-color:var(--c);color:#0c0620;font-size:21px;box-shadow:0 0 24px #35f0ff88;padding:16px}
 .row{display:flex;gap:8px;width:min(260px,100%)}
 </style></head><body>
-<canvas id="cv"></canvas><div id="ui"></div>
+<canvas id="cv"></canvas><div id="ui"></div><button id="pb" aria-label="Pause" hidden>❚❚</button>
 <script>
 const cv=document.getElementById('cv'),g=cv.getContext('2d'),ui=document.getElementById('ui');
 const R=11;
@@ -45,14 +51,13 @@ const ZONES=[['Drift','#10041f','Draw a circle and touch your tail'],['Hunt','#0
 const PERKS={long:['Longer trail',S=>{S.max+=300;S.life+=1}],fast:['Faster ball',S=>S.speed+=90],shield:['Shield: survive one hit',S=>S.shield++],snap:['Easier loop closing',S=>S.snap+=8],gems:['8 bonus gems',S=>{S.coins+=8;save.coins+=8;store()}]};
 const ZM=200,TRAILS=[['Glow',0],['Dashed',60],['Rainbow',300],['Twin',500],['Gold',700,'#ffd447'],['Mint',150,'#5dffb0'],['Comet',900,'#ffffff'],['Rose',100,'#ff3fa4'],['Ember',200,'#ff8a1f'],['Violet',250,'#b46bff'],['Lime',400,'#b6ff3b'],['Sky',600,'#59a8ff'],['Ruby',800,'#ff2050'],['Ice',1200,'#bfe9ff'],['Sun',1600,'#ffe45c'],['Royal',2500,'#5a4dff']];
 const RELICS=['Moon Shard','Star Map','Glass Feather','Tiny Comet','Wolf Fang','Red Compass','Night Lens','Silver Arrow','Amber Blade','Sun Gear','Old Key','Brass Bell','Jade Shell','Iron Crown','Green Lantern','Stone Heart','Black Pearl','Fire Opal','Broken Halo','Sky Seed'];
-const GOALS=[['c4','Catch 4 in one loop',30],['c7','Catch 7 in one loop',120],['k5','Reach a ×5 streak',100],['p15','Score 1,500 in one run',50],['p60','Score 6,000 in one run',200],['pure','Climb 400 m without a power-up',150],['clean','Climb 600 m without losing a shield',150],['fast','Beat a boss within 8 seconds',120],['crowd','Catch a boss and 3 others in one loop',200],['blast','One loop: bombs blast 3 extra enemies',120],['rush','Catch 25 before 200 m',100]];
+const GOALS=[['c4','Catch 4 in one loop',30],['c7','Catch 7 in one loop',120],['k5','Reach a ×5 streak',100],['p15','Score 1,500 in one run',50],['p60','Score 6,000 in one run',200],['pure','Climb 400 m without a power-up',150],['clean','Climb 600 m without losing a shield',150],['blast','One loop: bombs blast 3 extra enemies',120],['rush','Catch 25 before 200 m',100]];
 save.st=Object.assign({kills:0,loops:0,chain:0,bosses:0,bombs:0,height:0,runs:0},save.st);save.relics=save.relics||[];save.done=save.done||[];save.xp=save.xp||0;
 save.goals=save.goals||[];
 function goal(id){const q=GOALS.find(x=>x[0]===id);if(save.goals.includes(id))return;save.goals.push(id);save.coins+=q[2];S.news.push('Goal: '+q[1]+' +'+q[2]);S.pop={loop:[],l:1,text:'Goal! +'+q[2]+' gems'};beep(700,.4,'sine',1400);store()}
 if(!save.ownedT){const old=[0,200,600,1200,1600,2000,2600];save.ownedT=[0,...old.map((h,i)=>i).filter(i=>i&&(save.high||0)>=old[i])]}
 const ICONS=['🌙','🗺️','🪶','☄️','🐺','🧭','🔭','🏹','🗡️','⚙️','🗝️','🔔','🐚','👑','🏮','🪨','⚫','🔥','😇','🌱'];
 const SETS=['Stargazer','Hunter','Clockwork','Temple','Treasure'],SETPAY=300;
-const level=()=>1+Math.floor(Math.sqrt(save.xp/150));
 addEventListener('pagehide',store);if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 let mode='endless',state='menu',S,parts=[],shake=0,overAt=0,last=0,acc=0,ptr=null;
 const H=1/120;
@@ -87,7 +92,7 @@ function snare(loop){
   save.relics.push(o.id);S.news.push('New relic: '+name);found='New relic: '+name;
   if([0,1,2,3].every(i=>save.relics.includes(z*4+i))){save.coins+=SETPAY;S.coins+=SETPAY;found=SETS[z]+' set! +'+SETPAY+' gems'}}
  const n=got.length,st=save.st;if(n){st.loops++;st.kills+=n;st.chain=Math.max(st.chain,n);st.bosses+=got.filter(f=>f.kind==='boss').length;st.bombs+=got.filter(f=>f.kind==='bomb').length}
- if(n){const boss=got.some(f=>f.kind==='boss');if(S.h<200&&(S.count+=n)>=25)goal('rush');if(boss&&S.t-S.bossAt<8)goal('fast');if(boss&&n>=4)goal('crowd');if(n-inLoop>=3)goal('blast')}
+ if(n){const boss=got.some(f=>f.kind==='boss');if(S.h<200&&(S.count+=n)>=25)goal('rush');if(n-inLoop>=3)goal('blast')}
  store();if(!n&&!gem.length&&!up.length&&!rel.length)return;
  const pts=(n*n*10+got.filter(f=>f.kind==='boss').length*200)*Math.max(1,S.streak);S.score+=pts;S.pop={loop,l:.35,text:S.pop&&S.pop.l>.9&&S.pop.text.startsWith('Goal')?S.pop.text:rel.length?found:up.length?PERKS[up[0].k][0]:n?(n>1?n+'× chain  +':'+')+pts:''};
  shake=Math.min(12,3+n*3);if(n>=4)goal('c4');if(n>=7)goal('c7');if(S.streak>=5)goal('k5');if(S.score>=1500)goal('p15');if(S.score>=6000)goal('p60');beep(300+n*120,.22,'triangle',900+n*250);buzz(10+n*10);
@@ -141,8 +146,8 @@ function step(){
 function die(){
  state='over';overAt=performance.now();shake=14;burst(S.x,S.y,SKINS[save.skin][1],45);beep(200,.35,'sawtooth',40);buzz([30,30,60]);
  const k=key(),prev=save.best[k]||0,n=S.score;save.best[k]=Math.max(prev,n);const m=Math.floor(S.h),old=save.high||0,un=[];save.high=Math.max(old,m);
- const st=save.st,news=[],was=level();st.runs++;st.height=Math.max(st.height,m);save.xp+=n+m;
- if(level()>was){save.coins+=level()*15;news.push('Level '+level()+'! +'+level()*15+' gems')}
+ const st=save.st,news=[];st.runs++;st.height=Math.max(st.height,m);
+
  st.gems=(st.gems||0)+S.coins;news.push(...S.news);store();
  setTimeout(()=>{if(state!=='over')return;show(`<b class="big">${n}</b><p>${n>prev?'New record! Previous: '+prev:'Record: '+prev}</p><p>${m} m climbed. +${S.coins} gems</p>${news.slice(0,4).map(t=>`<p>${t}</p>`).join('')}${un.map(t=>`<p>Unlocked: ${t[0]} trail</p>`).join('')}<button class="main" data-a="go">Restart</button><button data-a="menu">Menu</button>`)},250);
 }
@@ -151,20 +156,23 @@ function menu(){
  state='menu';reset();const b=m=>save.best['snare-'+m]||0;
  show(`<h1>SKY<br>SNARE</h1><p class="gems">◆ ${save.coins}</p>
  <button class="main" data-a="endless">Play</button><p>Best ${b('endless')}</p>
- <div class="grid">${[['shop','🎨','Shop',''],['relics','🏺','Relics',save.relics.length+'/20'],['goals','🎯','Goals',save.goals.length+'/'+GOALS.length],['stats','📊','Stats','']].map(([v,i,n,c])=>`<button class="tile" data-v="${v}"><span>${i}</span>${n}<small>${c||'&nbsp;'}</small></button>`).join('')}</div>
+ <div class="grid">${[['shop','🎨','Shop',''],['relics','🏺','Relics',save.relics.length+'/20'],['goals','🎯','Goals',GOALS.filter(q=>save.goals.includes(q[0])).length+'/'+GOALS.length],['stats','📊','Stats','']].map(([v,i,n,c])=>`<button class="tile" data-v="${v}"><span>${i}</span>${n}<small>${c||'&nbsp;'}</small></button>`).join('')}</div>
  <div class="row foot"><button data-v="help">Help</button><button data-t="sound">Sound ${save.sound?'on':'off'}</button>${navigator.vibrate?`<button data-t="buzz">Buzz ${save.buzz?'on':'off'}</button>`:''}</div>`);
 }
 function view(v){
  state='menu';let h='';
  if(v==='shop')h=`<p>${save.coins} gems</p><div class="row" style="flex-wrap:wrap">${SKINS.map((k,i)=>`<button data-s="${i}" style="width:31%;padding:6px 0;font-size:13px;color:${k[1]};${i===save.skin?'border-color:'+k[1]:''}">${k[0]}<br>${save.owned.includes(i)?'●':k[2]}</button>`).join('')}</div><p>Trails</p><div class="row" style="flex-wrap:wrap">${TRAILS.map((t,i)=>`<button data-r="${i}" style="width:31%;padding:6px 0;font-size:13px;${i===(save.trail||0)?'border-color:#35f0ff':''}">${t[0]}<br>${save.ownedT.includes(i)?'●':t[1]}</button>`).join('')}</div>`;
- if(v==='help'){const row=(c,i,n,t)=>`<p style="display:flex;gap:12px;text-align:left;width:min(300px,100%);margin:3px 0;font-size:14px"><span style="color:${c};font-size:22px;width:28px;text-align:center">${i}</span><span><span style="color:#f4efff">${n}</span><br>${t}</span></p>`;
-  h='<p style="color:#f4efff">Drag anywhere to move. Circle things with your trail and touch your tail to close the loop. Do not bump into enemies.</p>'
-  +row('#ff3fa4','●','Pink enemy','Circles hunt you, hexagons drift. Loop them.')+row('#ffe45c','▲','Cutter','Cuts your trail if it touches it.')+row('#5dffb0','◎','Armoured enemy','Needs two loops.')+row('#ff8a1f','⬢','Bomb','Loop it to blast nearby enemies.')+row('#ff3030','■','Mine','Keep it outside your loop, or the loop fails.')+row('#ff3fa4','✹','Boss','The number is how many loops it needs.')
-  +row('#7ff6ff','◆','Blue gem','Worth 1 gem.')+row('#ffd447','◯','Relic (picture in a gold ring)','From zone 4 on. Rare and random, and moves, and fades after 4 seconds. Loop it. A full set of four pays 300 gems.')+row('#fff','●','White power-up','A power-up for this run: longer trail, speed, shield, easier closing or 8 gems.')
-  +'<p style="font-size:14px">Catch several at once for more points. Catch again within 4 seconds to build a streak. A new zone starts every 200 m. Spend gems on balls and trails.</p>'}
- if(v==='relics')h=`<h2>Relics</h2><p>They appear from zone 4. A full set pays ${SETPAY} gems.</p>`+SETS.map((n,j)=>{const got=[0,1,2,3].filter(i=>save.relics.includes(j*4+i)).length;return `<div class="card${got===4?' full':''}"><div class="head"><span>${n}</span><span>${got===4?'Complete':got+' of 4'}</span></div><div class="slots">${[0,1,2,3].map(i=>{const id=j*4+i,ok=save.relics.includes(id);return `<div class="${ok?'':'locked'}"><i>${ICONS[id]}</i>${RELICS[id]}</div>`}).join('')}</div></div>`}).join('');
+ if(v==='help'){const row=(c,i,n,t)=>`<div class="line"><i style="color:${c}">${i}</i><span><b>${n}</b><br>${t}</span></div>`,card=(t,x)=>`<div class="card left"><div class="head">${t}</div>${x}</div>`,pts=(a,b)=>`<div class="pair"><span>${a}</span><b>${b}</b></div>`;
+  h='<h2>How to play</h2>'
+  +card('Controls','Drag anywhere to move. Circle enemies and touch your trail to close the loop. Do not bump into them.')
+  +card('Scoring','Catching more in one loop is worth far more.'+pts('1 enemy','10')+pts('2 enemies','40')+pts('3 enemies','90')+pts('5 enemies','250')+pts('Boss, on top','+200')+'<p>Streak: catch again within 4 seconds and the loop scores ×2, then ×3, up to ×5. Gems do not add score.</p>')
+  +card('Enemies',row('#ff3fa4','●','Pink','Circles hunt you, hexagons drift.')+row('#ffe45c','▲','Cutter','Cuts your trail.')+row('#5dffb0','◎','Armoured','Needs two loops.')+row('#ff8a1f','⬢','Bomb','Loop it to blast its neighbours.')+row('#ff3030','◆','Mine','Keep it outside your loop.')+row('#ff3fa4','✹','Boss','Its number is the loops it needs.'))
+  +card('Pickups',row('#7ff6ff','◆','Gem','Buys balls and trails.')+row('#fff','●','Power-up','Longer trail, speed, shield, wider loop closing or 8 gems. Lasts for the run.')+row('#ffd447','◯','Relic','Rare, from zone 4. Four make a set worth 300 gems.'))}
  if(v==='goals')h='<p>Each goal must be done in a single run.</p>'+GOALS.map(([id,t,w])=>`<p style="font-size:14px;${save.goals.includes(id)?'color:#5dffb0':''}">${t}<br>${save.goals.includes(id)?'Done':w+' gems'}</p>`).join('');
- if(v==='stats')h=[['Runs',save.st.runs],['Best score',save.best[key()]||0],['Highest climb',(save.high||0)+' m'],['Enemies caught',save.st.kills],['Best chain',save.st.chain],['Bosses beaten',save.st.bosses],['Gems collected',save.st.gems||0],['Level',level()]].map(([a,b])=>`<p>${a}: <span style="color:#f4efff">${b}</span></p>`).join('');
+ if(v==='stats'){const n=x=>(x||0).toLocaleString(),big=(v,l)=>`<div class="stat"><b>${v}</b>${l}</div>`,bar=(l,a,b)=>`<div class="card left"><div class="head"><span>${l}</span><span>${a} of ${b}</span></div><div class="track"><div style="width:${100*a/b}%"></div></div></div>`;
+  h='<h2>Stats</h2><div class="stats hero">'+big(n(save.best[key()]),'Best score')+big(n(save.high)+' m','Highest climb')+'</div><div class="stats">'
+  +big(n(save.st.runs),'Runs')+big(1+Math.floor((save.high||0)/ZM),'Furthest zone')+big(n(save.st.kills),'Enemies caught')+big(n(save.st.chain),'Best chain')+big(n(save.st.gems),'Gems collected')+big(n(save.st.bombs),'Bombs set off')+'</div>'
+  +bar('Goals',GOALS.filter(q=>save.goals.includes(q[0])).length,GOALS.length)+bar('Relics',save.relics.length,20)+bar('Balls',save.owned.length,SKINS.length)+bar('Trails',save.ownedT.length,TRAILS.length)}
  show(h+'<button data-a="menu">Back</button>');ui.dataset.v=v;
 }
 const start=()=>{reset();state='play';ui.hidden=true;beep(440,.1,'square',880)};
@@ -180,7 +188,7 @@ const zoom=()=>Math.min(cv.clientWidth/360,cv.clientHeight/640);
 cv.addEventListener('pointerdown',e=>{ptr={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(!ptr||state!=='play')return;const z=zoom();S.tx=Math.max(12,Math.min(348,S.tx+(e.clientX-ptr.x)/z*1.4));S.ty=Math.max(98,Math.min(628,S.ty+(e.clientY-ptr.y)/z*1.4));ptr={x:e.clientX,y:e.clientY}});
 cv.addEventListener('pointerup',()=>ptr=null);cv.addEventListener('pointercancel',()=>ptr=null);
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play'){state='pause';show('<p>Paused</p><button class="main" data-a="resume">Resume</button>')}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 function dot(x,y,r,c,n,a){g.beginPath();for(let i=0;i<(n||20);i++){const q=(a||0)+i*6.283/(n||20);g.lineTo(x+Math.cos(q)*r,y+Math.sin(q)*r)}g.closePath();g.shadowColor=g.fillStyle=c;g.shadowBlur=14;g.fill();g.shadowBlur=0}
 function scene(i,a){
  if(a<=0)return;const t=S.t*40,k=i%5;g.globalAlpha=a;g.fillStyle=ZONES[k][1];g.fillRect(-400,-400,1160,1440);
@@ -212,9 +220,13 @@ function draw(){
  for(const f of S.foes){if(f.kind==='boss'&&f.born<=0){dot(f.x,f.y,24,'#ff3fa4',8,S.t);g.fillStyle='#fff';g.textAlign='center';g.font='800 18px sans-serif';g.fillText(f.hp,f.x,f.y+6);continue}const col=f.kind==='bomb'?'#ff8a1f':f.cut?'#ffe45c':f.kind==='mine'?'#ff3030':f.kind==='armor'?'#5dffb0':'#ff3fa4';if(f.hp>1&&f.born<=0){g.strokeStyle=col;g.lineWidth=2;g.beginPath();g.arc(f.x,f.y,16,0,7);g.stroke()}if(f.born>0){g.strokeStyle=col;g.beginPath();g.arc(f.x,f.y,8+f.born*22,0,7);g.stroke()}else dot(f.x,f.y,10,col,f.cut?3:f.kind==='mine'?4:f.chase?20:6,S.t*(f.cut?6:1))}
  if(state!=='over'&&state!=='menu')dot(S.x,S.y,R,c,SKINS[save.skin][3],S.t*4);
  for(const p of parts){g.globalAlpha=Math.min(1,p.l*2);g.fillStyle=p.c;g.fillRect(p.x-2,p.y-2,4,4)}g.globalAlpha=1;
- if(state==='play'){g.fillStyle='#ffffff22';g.fillRect(130,60,100,3);g.fillStyle='#35f0ff';g.fillRect(130,60,100*(S.h%ZM)/ZM,3);g.fillStyle='#a294c9';g.textAlign='center';g.font='600 12px sans-serif';g.fillText('Zone '+(S.zone+1)+' · '+Math.ceil(ZM-S.h%ZM)+' m to next',180,80);g.fillStyle='#7ff6ff';g.font='700 18px sans-serif';g.fillText('◆ '+S.coins,180,44)}
+ if(state==='play'){g.fillStyle='#ffffff22';g.fillRect(130,60,100,3);g.fillStyle='#35f0ff';g.fillRect(130,60,100*(S.h%ZM)/ZM,3);g.fillStyle='#a294c9';g.textAlign='center';g.font='600 12px sans-serif';g.fillText('Zone '+(S.zone+1)+' · '+Math.ceil(ZM-S.h%ZM)+' m to next',180,80);g.fillStyle='#fff';g.font='800 34px sans-serif';g.fillText(S.score,180,40);g.fillStyle='#7ff6ff';g.font='700 14px sans-serif';g.fillText('◆ '+S.coins,338,34)}
 }
+const pb=document.getElementById('pb');
+function pause(){if(state!=='play')return;state='pause';ptr=null;store();show('<h2>Paused</h2><button class="main" data-a="resume">Resume</button><button data-a="go">Restart</button><button data-a="menu">Menu</button>')}
+pb.addEventListener('click',pause);
 function loop(t){
+ pb.hidden=state!=='play';
  const dt=Math.min(.05,(t-last)/1000||0);last=t;
  if(state==='play'){acc+=dt;while(acc>=H&&state==='play'){step();acc-=H}}else acc=0;
  if(state!=='pause'&&state!=='pick'){for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt}parts=parts.filter(p=>p.l>0);shake*=Math.pow(.002,dt);if(S.pop)S.pop.l-=dt}
