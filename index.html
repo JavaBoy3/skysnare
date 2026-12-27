@@ -58,8 +58,8 @@ let save={best:{},coins:0,owned:[0],skin:0,sound:true,buzz:true};
 try{Object.assign(save,JSON.parse(localStorage.omt||'{}'))}catch(e){}
 const store=()=>{try{localStorage.omt=JSON.stringify(save)}catch(e){}};
 let ac;
-function beep(f,t,type,to){if(!save.sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),v=ac.createGain(),n=ac.currentTime;o.type=type||'sine';o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(to||f,n+t);v.gain.setValueAtTime(.09,n);v.gain.exponentialRampToValueAtTime(.001,n+t);o.connect(v).connect(ac.destination);o.start();o.stop(n+t)}catch(e){}}
-save.opt=Object.assign({score:true,gems:true,bar:true,timers:true,names:true,shake:true,sens:1.4,popGoal:true,popBest:true,popRelic:true,popScore:true,popGem:true},save.opt);let tab='balls';
+function beep(f,t,type,to){if(!save.sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();const o=ac.createOscillator(),v=ac.createGain(),n=ac.currentTime;o.type=type||'sine';o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(to||f,n+t);v.gain.setValueAtTime(.2,n);v.gain.exponentialRampToValueAtTime(.001,n+t);o.connect(v).connect(ac.destination);o.start();o.stop(n+t)}catch(e){}}
+save.opt=Object.assign({score:true,gems:true,bar:true,timers:true,names:true,shake:true,sens:1.4,popGoal:true,popBest:true,popRelic:true,popScore:true,popGem:true,music:true,wave:true},save.opt);let tab='balls';
 const buzz=ms=>{if(save.buzz&&navigator.vibrate)navigator.vibrate(ms)};
 
 const ZONES=[['Drift','#10041f','Draw a circle and touch your tail'],['Hunt','#04142a','Hunters follow you'],['Shear','#1f1604','Yellow triangles cut your trail'],['Armor','#052019','Ringed enemies need two loops'],['Minefield','#240510','Keep red squares outside your loop']];
@@ -82,7 +82,7 @@ function seeded(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t
 const today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
 const key=()=>'snare-'+(mode==='daily'?'daily'+today():mode);
 function reset(){
- S={t:0,x:180,y:420,tx:180,ty:420,trail:[],foes:[],gems:[],score:0,coins:0,wait:.3,gwait:2,n:0,pop:null,zone:0,banner:0,h:0,ups:[],uwait:10,streak:0,last:-9,rels:[],rwait:12,still:0,high:0,ax:180,ay:420,floats:[],toasts:[],hold:0,beat:false,fx:{},tally:{q:0,n:0,arm:0,bomb:0,gem:0,pw:0},news:[],used:false,hurt:false,count:0,bossAt:0,max:1100,life:4,speed:520,snap:16,shield:0,safe:0,rnd:seeded(mode==='daily'?today():Math.random()*1e9|0)};parts=[];shake=0;
+ S={t:0,x:180,y:420,tx:180,ty:420,trail:[],foes:[],gems:[],score:0,coins:0,wait:.3,gwait:2,n:0,pop:null,zone:0,banner:0,h:0,ups:[],uwait:10,streak:0,last:-9,rels:[],rwait:12,waves:[],still:0,high:0,ax:180,ay:420,floats:[],toasts:[],hold:0,beat:false,fx:{},tally:{q:0,n:0,arm:0,bomb:0,gem:0,pw:0},news:[],used:false,hurt:false,count:0,bossAt:0,max:1100,life:4,speed:520,snap:16,shield:0,safe:0,rnd:seeded(mode==='daily'?today():Math.random()*1e9|0)};parts=[];shake=0;
 }
 function burst(x,y,c,n){for(let i=0;i<n;i++){const a=Math.random()*7,s=50+Math.random()*260;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:.3+Math.random()*.4,c})}}
 // where segment ab meets segment cd, or null
@@ -92,18 +92,18 @@ function snare(loop){
  const hit=S.foes.filter(f=>f.born<=0&&inside(f,loop));
  if(hit.some(f=>f.kind==='mine')){S.foes=S.foes.filter(f=>!(f.kind==='mine'&&hit.includes(f)));S.pop={loop,l:.5,text:'Mine! Loop fizzled'};shake=10;beep(120,.3,'sawtooth',60);return}
  hit.forEach(f=>f.hp--);const got=hit.filter(f=>f.hp<=0);
- for(let i=0;i<got.length;i++){const b=got[i];if(b.kind!=='bomb')continue;burst(b.x,b.y,'#ff8a1f',40);
+ for(let i=0;i<got.length;i++){const b=got[i];if(b.kind!=='bomb')continue;burst(b.x,b.y,'#ff8a1f',40);boom();S.waves.push({x:b.x,y:b.y,t:.4});
   for(const f of S.foes)if(!got.includes(f)&&Math.hypot(f.x-b.x,f.y-b.y)<85){f.hp=f.kind==='boss'?f.hp-1:0;if(f.hp<=0)got.push(f)}}
  const gem=S.gems.filter(o=>inside(o,loop));
  S.foes=S.foes.filter(f=>!got.includes(f));S.gems=S.gems.filter(o=>!gem.includes(o));
  got.forEach(f=>burst(f.x,f.y,f.cut?'#ffe45c':'#ff3fa4',22));gem.forEach(o=>burst(o.x,o.y,'#7ff6ff',10));
  S.coins+=gem.length;save.coins+=gem.length;
- const up=S.ups.filter(o=>inside(o,loop));S.ups=S.ups.filter(o=>!up.includes(o));up.forEach(o=>{if(o.k==='gems'){S.coins+=8;save.coins+=8}else S.fx[o.k]=PERKS[o.k][1];burst(o.x,o.y,'#fff',24);S.note={text:PERKS[o.k][0],x:o.x,y:o.y,t:1.5}});
+ const up=S.ups.filter(o=>inside(o,loop));S.ups=S.ups.filter(o=>!up.includes(o));up.forEach(o=>{if(o.k==='gems'){S.coins+=8;save.coins+=8}else S.fx[o.k]=PERKS[o.k][1];burst(o.x,o.y,'#fff',24);beep(520,.25,'square',1560);S.note={text:PERKS[o.k][0],x:o.x,y:o.y,t:1.5}});
  if(up.length)S.used=true;
  const inLoop=hit.length;
  const rel=S.rels.filter(o=>inside(o,loop));S.rels=S.rels.filter(o=>!rel.includes(o));
  let found='';
- for(const o of rel){burst(o.x,o.y,'#ffd447',40);const name=RELICS[o.id],z=o.id>>2;
+ for(const o of rel){burst(o.x,o.y,'#ffd447',40);beep(1320,.5,'triangle',2640);const name=RELICS[o.id],z=o.id>>2;
   if(save.relics.includes(o.id)){found=name+' (duplicate)';continue}
   save.relics.push(o.id);goal('relic');S.news.push('New relic: '+name);toast('popRelic',name+' found');found='New relic: '+name;
   if([0,1,2,3].every(i=>save.relics.includes(z*4+i))){save.coins+=SETPAY;S.coins+=SETPAY;found=SETS[z]+' set! +'+SETPAY+' gems'}}
@@ -123,10 +123,10 @@ function step(){
  for(const o of S.rels){o.life-=H;o.x+=o.vx*H;o.y+=o.vy*H;if(o.x<20||o.x>340)o.vx=o.x<20?95:-95}S.rels=S.rels.filter(o=>o.life>0);
  if(S.zone>=2&&!S.rels.length&&Math.random()<H/120)S.rels.push({x:30+Math.random()*300,y:130+Math.random()*420,id:Math.random()*20|0,life:4.5,vx:Math.random()<.5?-95:95,vy:Math.random()*120-60});
  S.safe-=H;S.banner-=H;if(S.h>=400&&!S.used)goal('pure');if(S.h>=1000&&!S.used)goal('pure2');if(S.h>=600&&!S.hurt)goal('clean');
- const z=Math.floor(S.h/ZM);if(z>S.zone){if(z>=3)goal('z4');if(z>=6)goal('z7');if(z>=9)goal('z10');S.zone=z;S.banner=3;S.bossAt=S.t;S.foes.push({x:180,y:130,kind:'boss',hp:2+Math.min(3,z),born:1.5,vx:0,vy:0,chase:true});beep(520,.5,'sine',1040)}
+ const z=Math.floor(S.h/ZM);if(z>S.zone){if(z>=3)goal('z4');if(z>=6)goal('z7');if(z>=9)goal('z10');S.zone=z;S.banner=3;S.bossAt=S.t;beep(90,.7,'sawtooth',55);S.foes.push({x:180,y:130,kind:'boss',hp:2+Math.min(3,z),born:1.5,vx:0,vy:0,chase:true});beep(520,.5,'sine',1040)}
  for(const k in S.fx)if((S.fx[k]-=H)<=0)delete S.fx[k];
  const x=S.fx;S.max=1100+(x.long?300:0);S.life=4+(x.long?1:0);S.speed=520+(x.fast?90:0);S.snap=16+(x.snap?8:0);S.shield=x.shield?1:0;
- for(const o of S.ups)o.life-=H;S.ups=S.ups.filter(o=>o.life>0);if(S.note)S.note.t-=H;for(const o of S.floats){o.t-=H;o.y-=30*H}S.floats=S.floats.filter(o=>o.t>0);for(const o of S.toasts)o.t-=H;S.toasts=S.toasts.filter(o=>o.t>0);
+ for(const o of S.ups)o.life-=H;S.ups=S.ups.filter(o=>o.life>0);if(S.note)S.note.t-=H;for(const o of S.waves)o.t-=H;S.waves=S.waves.filter(o=>o.t>0);for(const o of S.floats){o.t-=H;o.y-=30*H}S.floats=S.floats.filter(o=>o.t>0);for(const o of S.toasts)o.t-=H;S.toasts=S.toasts.filter(o=>o.t>0);
  S.uwait-=H;if(S.uwait<=0){S.uwait=18;const k=Object.keys(PERKS);S.ups.push({life:6,x:40+r()*280,y:110+r()*200,k:k[r()*k.length|0]})}
  const dx=S.tx-S.x,dy=S.ty-S.y,d=Math.hypot(dx,dy),m=Math.min(d,S.speed*H);
  if(m>.05){
@@ -194,7 +194,7 @@ function view(v){
   h=`<h2>Shop</h2><p class="gems">◆ ${save.coins}</p><div class="row tabs">${['balls','trails'].map(t=>`<button data-tab="${t}" class="${t===tab?'on':''}">${t==='balls'?'Balls':'Trails'}</button>`).join('')}</div>`
   +TIERS.map(([name,col],q)=>`<div class="tier" style="color:${col}">${name}</div><div class="items">${sorted.filter(([k])=>(balls?ballTier:trailTier)(k[P])===q).map(([k,i])=>{const has=own.includes(i);return `<button ${balls?'data-s':'data-r'}="${i}" style="border-color:${col}" class="${i===cur?'on':''}${has||save.coins>=k[P]?'':' poor'}"><canvas data-p="${balls?'s':'r'}:${i}" width="120" height="112"></canvas>${k[0]}<small>${i===cur?'Equipped':has?'Owned':'◆ '+k[P]}</small></button>`}).join('')}</div>`).join('')}
  if(v==='settings'){const sw=(label,on,attr)=>`<button class="opt" ${attr}><span>${label}</span><i class="sw${on?' on':''}"></i></button>`,o=save.opt;
-  h='<h2>Settings</h2><div class="card"><div class="head">Sound and feel</div>'+sw('Sound',save.sound,'data-t="sound"')+(navigator.vibrate?sw('Vibration',save.buzz,'data-t="buzz"'):'<p>Vibration is not supported on this device.</p>')+sw('Screen shake',o.shake,'data-o="shake"')
+  h='<h2>Settings</h2><div class="card"><div class="head">Sound and feel</div>'+sw('Sound effects',save.sound,'data-t="sound"')+sw('Music',o.music,'data-o="music"')+(navigator.vibrate?sw('Vibration',save.buzz,'data-t="buzz"'):'<p>Vibration is not supported on this device.</p>')+sw('Screen shake',o.shake,'data-o="shake"')+sw('Bomb shockwave',o.wave,'data-o="wave"')
   +`<button class="opt" data-o="sens"><span>Drag speed</span><b>${o.sens<1.2?'Slow':o.sens>1.6?'Fast':'Normal'}</b></button></div><div class="card"><div class="head">Show during play</div>`
   +[['score','Score'],['gems','Gems'],['bar','Zone progress'],['timers','Power-up timers'],['names','Power-up names']].map(([k,l])=>sw(l,o[k],`data-o="${k}"`)).join('')+'</div><div class="card"><div class="head">Pop-ups</div>'+[['popGoal','Goal completed'],['popBest','New high score'],['popRelic','Relic found'],['popScore','Points earned'],['popGem','Gems picked up']].map(([k,l])=>sw(l,o[k],`data-o="${k}"`)).join('')+'</div>'}
  if(v==='help'){const row=(c,i,n,t)=>`<div class="line"><i style="color:${c}">${i}</i><span><b>${n}</b><br>${t}</span></div>`,card=(t,x)=>`<div class="card left"><div class="head">${t}</div>${x}</div>`,pts=(a,b)=>`<div class="pair"><span>${a}</span><b>${b}</b></div>`;
@@ -284,6 +284,7 @@ function draw(){
  for(const o of S.ups){if(o.life<2&&o.life*8%2<1)continue;dot(o.x,o.y,12,'#fff');g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.arc(o.x,o.y,17+Math.sin(S.t*8)*2,0,7);g.stroke()}
  if(state==='play'&&save.opt.names&&S.note&&S.note.t>0){g.fillStyle='#fff';g.textAlign='center';g.font='800 16px sans-serif';g.fillText(S.note.text,Math.max(100,Math.min(260,S.note.x)),Math.max(130,S.note.y))}
  for(const o of S.rels){if(o.life<2&&o.life*8%2<1)continue;g.strokeStyle=g.shadowColor='#ffd447';g.shadowBlur=18;g.lineWidth=3;g.beginPath();g.arc(o.x,o.y,19,0,7);g.stroke();g.shadowBlur=0;g.fillStyle='#fff';g.textAlign='center';g.font='22px sans-serif';g.fillText(ICONS[o.id],o.x,o.y+8)}
+ if(save.opt.wave)for(const o of S.waves){g.strokeStyle='#ff8a1f';g.lineWidth=1.5;g.globalAlpha=Math.min(.42,o.t*1.6);g.beginPath();g.arc(o.x,o.y,85*Math.min(1,(.4-o.t)/.25),0,7);g.stroke();g.globalAlpha=1}
  for(const o of S.gems)dot(o.x,o.y,7,'#7ff6ff',4);
  for(const f of S.foes){if(f.kind==='boss'&&f.born<=0){dot(f.x,f.y,24,'#ff3fa4',8,S.t);g.fillStyle='#fff';g.textAlign='center';g.font='800 18px sans-serif';g.fillText(f.hp,f.x,f.y+6);continue}const col=f.kind==='bomb'?'#ff8a1f':f.cut?'#ffe45c':f.kind==='mine'?'#ff3030':f.kind==='armor'?'#5dffb0':'#ff3fa4';if(f.hp>1&&f.born<=0){g.strokeStyle=col;g.lineWidth=2;g.beginPath();g.arc(f.x,f.y,16,0,7);g.stroke()}if(f.born>0){g.strokeStyle=col;g.beginPath();g.arc(f.x,f.y,8+f.born*22,0,7);g.stroke()}else dot(f.x,f.y,10,col,f.cut?3:f.kind==='mine'?4:f.chase?20:6,S.t*(f.cut?6:1))}
  if(state!=='over'&&state!=='menu')drawBall(S.x,S.y,save.skin,S.t);
@@ -299,7 +300,23 @@ function draw(){
 const pb=document.getElementById('pb');
 function pause(){if(state!=='play')return;state='pause';ptr=null;store();show('<h2>Paused</h2><button class="main" data-a="resume">Resume</button><button data-a="go">Restart</button><button data-a="menu">Menu</button>')}
 pb.addEventListener('click',pause);
+// iPhone only starts audio from a touch, and 'playback' lets it be heard with the silent switch on
+function wake(){if(!save.sound&&!save.opt.music)return;try{if(navigator.audioSession)navigator.audioSession.type='playback';ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch(e){}}
+for(const e of ['pointerdown','touchend','click'])addEventListener(e,wake,true);
+function tone(f,at,len,type,vol){const o=ac.createOscillator(),v=ac.createGain();o.type=type;o.frequency.value=f;v.gain.setValueAtTime(vol,at);v.gain.exponentialRampToValueAtTime(.001,at+len);o.connect(v).connect(ac.destination);o.start(at);o.stop(at+len)}
+function boom(){if(!save.sound||!ac)return;const len=ac.sampleRate*.45|0,buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2);const q=ac.createBufferSource(),f=ac.createBiquadFilter(),v=ac.createGain();q.buffer=buf;f.type='lowpass';f.frequency.value=900;v.gain.value=.5;q.connect(f).connect(v).connect(ac.destination);q.start();beep(120,.4,'sine',35)}
+let beat=0,due=0;
+function music(){
+ if(!ac||ac.state!=='running'||!save.opt.music||state!=='play'){due=0;return}
+ const z=Math.min(S.zone,8),len=15/(104+z*5),now=ac.currentTime;if(due<now)due=now+.05;
+ while(due<now+.15){const root=[220,174.6,261.6,196][(beat>>4)%4],i=beat%16;
+  if(i%8===0||i===6)tone(root/2,due,len*3,'triangle',.14);
+  if(i%2===0)tone(root*[1,1.5,2,1.5,1.2,1.5,2,2.4][i/2]*(z>3?2:1),due,len*1.6,'sine',.055);
+  if(z>1&&i%4===2)tone(root*4,due,.04,'square',.018);
+  beat++;due+=len}
+}
 function loop(t){
+ music();
  pb.hidden=state!=='play';
  const dt=Math.min(.05,(t-last)/1000||0);last=t;
  if(state==='play'&&S.hold>0){S.hold-=dt;acc=0}else if(state==='play'){acc+=dt;while(acc>=H&&state==='play'){step();acc-=H}}else acc=0;
