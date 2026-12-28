@@ -68,43 +68,42 @@ const ZONES=[['Drift','#10041f','Draw a circle and touch your tail'],['Hunt','#0
 const PERKS={long:['Longer trail',10],fast:['Faster ball',10],shield:['Shield',10],boom:['Explosion',0],slow:['Slow enemies',10],gems:['+8 gems',0]};
 const ZM=200,TRAILS=[['Glow',0],['Dashed',30],['Rainbow',1500],['Twin',250],['Gold',350,'#ffd447'],['Mint',70,'#5dffb0'],['Comet',650,'#ffffff'],['Rose',50,'#ff3fa4'],['Ember',90,'#ff8a1f'],['Violet',110,'#b46bff'],['Lime',200,'#b6ff3b'],['Sky',300,'#59a8ff'],['Ruby',500,'#ff2050'],['Ice',800,'#bfe9ff'],['Sun',1200,'#ffe45c'],['Royal',1800,'#5a4dff'],['Dots',140,'#7dffea','dots'],['Beads',420,'#ff9ad5','dots'],['Sparkle',750,'#fff2a8','spark'],['Laser',1000,'#ff3030','twin'],['Stardust',1600,'#b9a6ff','spark'],['Aurora',2400,'#4dffc3','twin']];
 const RELICS=['Moon Shard','Star Map','Tiny Comet','Night Lens','Wolf Fang','Silver Arrow','Amber Blade','Hunting Horn','Sun Gear','Old Key','Brass Bell','Pocket Watch','Powder Keg','Firecracker','Lava Rock','Fire Opal'];
-const GOALS=[['boss1','Defeat a boss',20,c=>S.tally.boss>=1],
-['c6','Catch 6 in one loop',20,c=>c.n>=6],
-['s2k','Score 2,000 in one run',20,c=>S.score>=2000],
-['z5','Reach zone 5',20,c=>Math.floor(S.h/ZM)>=4],
-['rush40','Catch 40 before 400 m',20,c=>S.count>=40],
-['pure800','Climb 800 m without a power-up',20,c=>S.h>=800&&!S.used],
-['c9','Catch 9 in one loop',60,c=>c.n>=9],
-['l500','Score 500 in one loop',60,c=>c.pts>=500],
-['q8','Make 8 quick catches in a row',60,c=>S.tally.q>=8],
-['by3','Score 3,000 by zone 3',60,c=>S.score>=3000&&Math.floor(S.h/ZM)<3],
-['s8k','Score 8,000 in one run',60,c=>S.score>=8000],
-['z8','Reach zone 8',60,c=>Math.floor(S.h/ZM)>=7],
-['clean1k','Climb 1,000 m without losing a shield',60,c=>S.h>=1000&&!S.hurt],
-['arm8','Destroy 8 armoured enemies in one run',60,c=>S.tally.arm>=8],
-['flawless','Defeat a boss before losing any shield',60,c=>S.tally.boss&&!S.hurt],
-['c12','Catch 12 in one loop',150,c=>c.n>=12],
-['l1200','Score 1,200 in one loop',150,c=>c.pts>=1200],
-['gem3','Collect 3 blue gems in one loop',150,c=>c.gem>=3],
-['q12','Make 12 quick catches in a row',150,c=>S.tally.q>=12],
-['by5','Score 8,000 by zone 5',150,c=>S.score>=8000&&Math.floor(S.h/ZM)<5],
-['s20k','Score 20,000 in one run',150,c=>S.score>=20000],
+const GOALS=[['boss1','Defeat a boss',30,c=>S.tally.boss>=1],
+['rush40','Catch 40 before 400 m',40,c=>S.count>=40],
+['pure800','Climb 800 m without a power-up',50,c=>S.h>=800&&!S.used],
+['c10','Catch 10 in one loop',60,c=>c.n>=10],
+['z9','Reach zone 9',70,c=>Math.floor(S.h/ZM)>=8],
+['l1000','Score 1,000 in one loop',75,c=>c.pts>=1000],
+['q10','Make 10 quick catches in a row',80,c=>S.tally.q>=10],
+['by3b','Score 5,000 by zone 3',90,c=>S.score>=5000&&Math.floor(S.h/ZM)<3],
+['arm10','Destroy 10 armoured enemies in one run',90,c=>S.tally.arm>=10],
+['s12k','Score 12,000 in one run',100,c=>S.score>=12000],
+['boss3','Defeat 3 bosses in one run',110,c=>S.tally.boss>=3],
+['clean1400','Climb 1,400 m without losing a shield',120,c=>S.h>=1400&&!S.hurt],
+['pure1200','Climb 1,200 m without a power-up',130,c=>S.h>=1200&&!S.used],
+['c12','Catch 12 in one loop',140,c=>c.n>=12],
 ['z12','Reach zone 12',150,c=>Math.floor(S.h/ZM)>=11],
-['pure1600','Climb 1,600 m without a power-up',150,c=>S.h>=1600&&!S.used],
-['boss4','Defeat 4 bosses in one run',150,c=>S.tally.boss>=4],
-['bossc','Catch a boss and 5 others in one loop',150,c=>c.boss&&c.n>=6],
-['blast5','One loop: bombs blast 5 extra enemies',150,c=>c.blast>=5],
+['gem3','Collect 3 blue gems in one loop',160,c=>c.gem>=3],
+['all200','Catch 200 enemies in one run',170,c=>S.tally.n>=200],
+['l1600','Score 1,600 in one loop',180,c=>c.pts>=1600],
+['q14','Make 14 quick catches in a row',190,c=>S.tally.q>=14],
+['bossc','Catch a boss and 5 others in one loop',200,c=>c.boss&&c.n>=6],
+['by5b','Score 12,000 by zone 5',220,c=>S.score>=12000&&Math.floor(S.h/ZM)<5],
+['s25k','Score 25,000 in one run',240,c=>S.score>=25000],
+['blast5','One loop: bombs blast 5 extra enemies',250,c=>c.blast>=5],
+['flaw2','Defeat 2 bosses before losing any shield',260,c=>S.tally.boss>=2&&!S.hurt],
+['pure1800','Climb 1,800 m without a power-up',275,c=>S.h>=1800&&!S.used],
 ['c15','Catch 15 in one loop',300,c=>c.n>=15],
-['l2500','Score 2,500 in one loop',300,c=>c.pts>=2500],
-['gem4','Collect 4 blue gems in one loop',300,c=>c.gem>=4],
-['q18','Make 18 quick catches in a row',300,c=>S.tally.q>=18],
-['by8','Score 20,000 by zone 8',300,c=>S.score>=20000&&Math.floor(S.h/ZM)<8],
-['s50k','Score 50,000 in one run',300,c=>S.score>=50000],
-['z16','Reach zone 16',300,c=>Math.floor(S.h/ZM)>=15],
-['pure2400','Climb 2,400 m without a power-up',300,c=>S.h>=2400&&!S.used],
-['clean2k','Climb 2,000 m without losing a shield',300,c=>S.h>=2000&&!S.hurt],
-['boss6','Defeat 6 bosses in one run',300,c=>S.tally.boss>=6]];
-const LEVELS=[['Easy',['boss1','c6','s2k','z5','rush40','pure800']],['Medium',['c9','l500','q8','by3','s8k','z8','clean1k','arm8','flawless']],['Hard',['c12','l1200','gem3','q12','by5','s20k','z12','pure1600','boss4','bossc','blast5']],['Expert',['c15','l2500','gem4','q18','by8','s50k','z16','pure2400','clean2k','boss6']]];
+['gem4','Collect 4 blue gems in one loop',320,c=>c.gem>=4],
+['z16','Reach zone 16',350,c=>Math.floor(S.h/ZM)>=15],
+['l2500','Score 2,500 in one loop',375,c=>c.pts>=2500],
+['q18','Make 18 quick catches in a row',400,c=>S.tally.q>=18],
+['by8','Score 20,000 by zone 8',425,c=>S.score>=20000&&Math.floor(S.h/ZM)<8],
+['boss6','Defeat 6 bosses in one run',450,c=>S.tally.boss>=6],
+['clean2200','Climb 2,200 m without losing a shield',475,c=>S.h>=2200&&!S.hurt],
+['pure2400','Climb 2,400 m without a power-up',500,c=>S.h>=2400&&!S.used],
+['s50k','Score 50,000 in one run',600,c=>S.score>=50000]];
+const LEVELS=[['Easy',['boss1','rush40','pure800','c10','z9','l1000','q10','by3b','arm10','s12k','boss3','clean1400','pure1200']],['Medium',['c12','z12','gem3','all200','l1600','q14','bossc','by5b','s25k','blast5','flaw2','pure1800']],['Hard',['c15','gem4','z16','l2500','q18','by8','boss6','clean2200','pure2400','s50k']]];
 function check(c={}){for(const q of GOALS)if(q[3](c))goal(q[0])}
 save.st=Object.assign({kills:0,loops:0,chain:0,bosses:0,bombs:0,height:0,runs:0},save.st);save.relics=save.relics||[];save.done=save.done||[];save.xp=save.xp||0;
 save.goals=save.goals||[];
@@ -117,7 +116,6 @@ save.ownedB=save.ownedB||[0];
 if(!save.ownedT){const old=[0,200,600,1200,1600,2000,2600];save.ownedT=[0,...old.map((h,i)=>i).filter(i=>i&&(save.high||0)>=old[i])]}
 const ICONS=['🌙','🗺️','☄️','🔭','🐺','🏹','🗡️','📯','⚙️','🗝️','🔔','⌚','🛢️','🧨','🌋','🔥'];
 const SETPERK=['Relics stay 2 seconds longer','Quick catch window is 4 seconds','Timed power-ups last 3 seconds longer','Bombs and explosions reach further'];
-const SETWHY=['Star charts help you track a falling relic.','A hunter’s gear sharpens your reflexes.','Well-wound springs keep power-ups ticking.','More firepower means a wider blast.'];
 const hasSet=j=>[0,1,2,3].every(i=>save.relics.includes(j*4+i));
 const relicFloor=()=>B.t+(B.b-B.t)*.65;
 function bossDown(f){S.tally.boss=(S.tally.boss||0)+1;save.st.bossRun=Math.max(save.st.bossRun||0,S.tally.boss);S.coins+=100;save.coins+=100;burst(f.x,f.y,'#4d7cff',60);beep(220,.8,'triangle',1760);dropRelic(f)}
@@ -258,14 +256,14 @@ function view(v){
  if(v==='help'){const row=(c,i,n,t)=>`<div class="line"><i style="color:${c}">${i}</i><span><b>${n}</b><br>${t}</span></div>`,card=(t,x)=>`<div class="card left"><div class="head">${t}</div>${x}</div>`,pts=(a,b)=>`<div class="pair"><span>${a}</span><b>${b}</b></div>`;
   h='<h2>How to play</h2>'
   +card('Controls','Drag anywhere to move. Circle enemies and touch your trail to close the loop. Do not bump into them.')
-  +card('Scoring','<p style="margin:0 0 4px">The more you catch in one loop, the more each enemy is worth.</p>'+pts('1 enemy × 20','20')+pts('2 enemies × 40','80')+pts('3 enemies × 60','180')+pts('5 enemies × 100','500')+pts('Boss bonus','+300')+pts('1st quick catch','+25')+pts('2nd in a row','+50')+pts('4th and later','+100')+'<p>A quick catch is within 3 seconds of your last one. Each one in a row adds 25 more, up to 100. Cracking a ringed enemy keeps the streak alive. Gems add no score.</p>')
-  +card('Enemies',row('#ff3fa4','●','Pink','Circles hunt you, hexagons drift.')+row('#ffe45c','▲','Cutter','Cuts your trail.')+row('#5dffb0','◎','Armoured','Needs two loops.')+row('#ff8a1f','⬢','Bomb','Loop it to blast its neighbours.')+row('#ff3030','◆','Mine','Keep it outside. Loop one and you catch nothing, but the mine is removed.')+row('#4d7cff','✹','Boss','Turns up every few zones, from zone 3 or 4. Calls minions. Its number is the loops it needs. Beat it for 100 gems and a relic.'))
+  +card('Scoring','<p style="margin:0 0 4px">The more you catch in one loop, the more each enemy is worth.</p>'+pts('1 enemy × 20','20')+pts('2 enemies × 40','80')+pts('3 enemies × 60','180')+pts('5 enemies × 100','500')+pts('Boss bonus','+300')+pts('1st quick catch','+25')+pts('2nd in a row','+50')+pts('4th and later','+100')+'<p>A quick catch is within 3 seconds of your last one. Each one in a row adds 25 more, up to 100.</p>')
+  +card('Enemies',row('#ff3fa4','●','Pink','Circles hunt you, hexagons drift.')+row('#ffe45c','▲','Cutter','Cuts your trail.')+row('#5dffb0','◎','Armoured','Needs two loops.')+row('#ff8a1f','⬢','Bomb','Loop it to blast its neighbours.')+row('#ff3030','◆','Mine','Loop one and you catch nothing, but the mine is removed.')+row('#4d7cff','✹','Boss','Turns up every few zones, from zone 3 or 4. Calls minions. Its number is the loops it needs. Beat it for 100 gems and a relic.'))
   +card('Pickups',row('#7ff6ff','◆','Gem','Buys balls and trails.')+row('#fff','●','Power-up','Longer trail, speed, shield, slower enemies, an instant explosion or 8 gems. Timed ones last 10 seconds.')+row('#ffd447','◯','Relic','From zone 3. Only bosses drop them, about every other kill. Later sets need deeper bosses. A full set pays 300 gems and gives a permanent bonus.'))}
  if(v==='goals'){const done=id=>save.goals.includes(id);
   h=`<h2>Goals</h2>`+LEVELS.map(([name,ids])=>`<div class="card left"><div class="head">${name}</div>${ids.map(id=>{const q=GOALS.find(x=>x[0]===id);return `<div class="goal${done(id)?' done':''}"><div class="pair"><span>${q[1]}</span><b>${done(id)?'✓':'◆ '+q[2]}</b></div></div>`}).join('')}</div>`).join('')}
- if(v==='relics')h=`<h2>Relics</h2><p>Defeat bosses to get relics. Collect all 4 in a set to unlock its bonus.</p>`+[0,1,3,2].map(j=>{const n=SETS[j],got=[0,1,2,3].filter(i=>save.relics.includes(j*4+i)).length;return `<div class="card${got===4?' full':''}"><div class="head"><span>${n}</span><span>${got===4?'✓ +'+SETPAY:got+' of 4 · +'+SETPAY}</span></div><div class="slots">${[0,1,2,3].map(i=>{const id=j*4+i,ok=save.relics.includes(id);return `<div class="${ok?'':'locked'}"><i>${ICONS[id]}</i>${RELICS[id]}</div>`}).join('')}</div><div class="perk${got===4?' on':''}"><b>${got===4?'✓ Active':'🔒 Bonus'}</b><span>${SETPERK[j]}</span></div><p>${SETWHY[j]}</p>${got<4?`<p>Drops from bosses in zone ${SETZONE[j]}+</p>`:''}</div>`}).join('');
+ if(v==='relics')h=`<h2>Relics</h2>`+[0,1,3,2].map(j=>{const n=SETS[j],got=[0,1,2,3].filter(i=>save.relics.includes(j*4+i)).length;return `<div class="card${got===4?' full':''}"><div class="head"><span>${n}${got<4?` <small style="font-weight:400;opacity:.75">· bosses, zone ${SETZONE[j]}+</small>`:''}</span><span>${got===4?'✓ +'+SETPAY:got+' of 4 · +'+SETPAY}</span></div><div class="slots">${[0,1,2,3].map(i=>{const id=j*4+i,ok=save.relics.includes(id);return `<div class="${ok?'':'locked'}"><i>${ICONS[id]}</i>${RELICS[id]}</div>`}).join('')}</div><div class="perk${got===4?' on':''}"><b>${got===4?'✓ Active':'🔒 Bonus'}</b><span>${SETPERK[j]}</span></div></div>`}).join('');
  if(v==='stats'){const n=x=>(x||0).toLocaleString();
-  h='<h2>Stats</h2><div class="stats">'+[[n(save.best[key()]),'Best score'],[n(save.high)+' m','Highest climb'],[n(save.st.runs),'Runs'],[n(save.st.kills),'Enemies caught'],[n(save.st.chain),'Most caught in one loop'],[1+Math.floor((save.high||0)/ZM),'Furthest zone']].map(([v,l])=>`<div class="stat"><b>${v}</b>${l}</div>`).join('')+'</div>'+[['Goals',GOALS.filter(q=>save.goals.includes(q[0])).length,GOALS.length],['Relics',save.relics.length,16],['Balls',save.owned.length,SKINS.length],['Trails',save.ownedT.length,TRAILS.length],['Catch effects',save.ownedB.length,BURSTS.length]].map(([l,a,b])=>`<div class="card left"><div class="head"><span>${l}</span><span>${a} of ${b}</span></div><div class="track"><div style="width:${100*a/b}%"></div></div></div>`).join('')}
+  h='<h2>Stats</h2><div class="stats">'+[[n(save.best[key()]),'Best score'],[n(save.high)+' m','Highest climb · zone '+(1+Math.floor((save.high||0)/ZM))],[n(save.st.runs),'Runs'],[n(save.st.gems),'Gems collected'],[n(save.st.kills),'Enemies caught'],[n(save.st.chain),'Most caught in one loop']].map(([v,l])=>`<div class="stat"><b>${v}</b>${l}</div>`).join('')+'</div>'+[['Goals',GOALS.filter(q=>save.goals.includes(q[0])).length,GOALS.length],['Relics',save.relics.length,16],['Balls',save.owned.length,SKINS.length],['Trails',save.ownedT.length,TRAILS.length],['Catch effects',save.ownedB.length,BURSTS.length]].map(([l,a,b])=>`<div class="card left"><div class="head"><span>${l}</span><span>${a} of ${b}</span></div><div class="track"><div style="width:${100*a/b}%"></div></div></div>`).join('')}
  const at=v===shown?ui.scrollTop:0;shown=v;show('<div class="bar"><button data-a="menu">‹ Back</button></div>'+h);ui.className='sub';ui.scrollTop=at;preview();
 }
 const start=()=>{reset();state='play';ui.hidden=true;beep(440,.1,'square',880)};
