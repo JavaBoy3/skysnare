@@ -68,7 +68,21 @@ const ZONES=[['Drift','#10041f','Draw a circle and touch your tail'],['Hunt','#0
 const PERKS={long:['Longer trail',10],fast:['Faster ball',10],shield:['Shield',10],boom:['Explosion',0],slow:['Slow enemies',10],gems:['+8 gems',0]};
 const ZM=200,TRAILS=[['Glow',0],['Dashed',30],['Rainbow',1500],['Twin',250],['Gold',350,'#ffd447'],['Mint',70,'#5dffb0'],['Comet',650,'#ffffff'],['Rose',50,'#ff3fa4'],['Ember',90,'#ff8a1f'],['Violet',110,'#b46bff'],['Lime',200,'#b6ff3b'],['Sky',300,'#59a8ff'],['Ruby',500,'#ff2050'],['Ice',800,'#bfe9ff'],['Sun',1200,'#ffe45c'],['Royal',1800,'#5a4dff'],['Dots',140,'#7dffea','dots'],['Beads',420,'#ff9ad5','dots'],['Sparkle',750,'#fff2a8','spark'],['Laser',1000,'#ff3030','twin'],['Stardust',1600,'#b9a6ff','spark'],['Aurora',2400,'#4dffc3','twin']];
 const RELICS=['Moon Shard','Star Map','Tiny Comet','Night Lens','Wolf Fang','Silver Arrow','Amber Blade','Hunting Horn','Sun Gear','Old Key','Brass Bell','Pocket Watch','Powder Keg','Firecracker','Lava Rock','Fire Opal'];
-const GOALS=[['boss1','Defeat a boss',30,c=>S.tally.boss>=1],
+const GOALS=[['c6','Catch 6 in one loop',35,c=>c.n>=6],
+['s2k','Score 2,000 in one run',40,c=>S.score>=2000],
+['z5','Reach zone 5',45,c=>Math.floor(S.h/ZM)>=4],
+['c17','Catch 17 in one loop',650,c=>c.n>=17],
+['z20','Reach zone 20',700,c=>Math.floor(S.h/ZM)>=19],
+['l4000','Score 4,000 in one loop',700,c=>c.pts>=4000],
+['q25','Make 25 quick catches in a row',750,c=>S.tally.q>=25],
+['all350','Catch 350 enemies in one run',750,c=>S.tally.n>=350],
+['by10','Score 40,000 by zone 10',800,c=>S.score>=40000&&Math.floor(S.h/ZM)<10],
+['boss8','Defeat 8 bosses in one run',800,c=>S.tally.boss>=8],
+['flaw4','Defeat 4 bosses before losing any shield',850,c=>S.tally.boss>=4&&!S.hurt],
+['clean3000','Climb 3,000 m without losing a shield',900,c=>S.h>=3000&&!S.hurt],
+['pure3200','Climb 3,200 m without a power-up',900,c=>S.h>=3200&&!S.used],
+['s80k','Score 80,000 in one run',1000,c=>S.score>=80000],
+['boss1','Defeat a boss',30,c=>S.tally.boss>=1],
 ['rush40','Catch 40 before 400 m',40,c=>S.count>=40],
 ['pure800','Climb 800 m without a power-up',50,c=>S.h>=800&&!S.used],
 ['c10','Catch 10 in one loop',60,c=>c.n>=10],
@@ -103,7 +117,7 @@ const GOALS=[['boss1','Defeat a boss',30,c=>S.tally.boss>=1],
 ['clean2200','Climb 2,200 m without losing a shield',475,c=>S.h>=2200&&!S.hurt],
 ['pure2400','Climb 2,400 m without a power-up',500,c=>S.h>=2400&&!S.used],
 ['s50k','Score 50,000 in one run',600,c=>S.score>=50000]];
-const LEVELS=[['Easy',['boss1','rush40','pure800','c10','z9','l1000','q10','by3b','arm10','s12k','boss3','clean1400','pure1200']],['Medium',['c12','z12','gem3','all200','l1600','q14','bossc','by5b','s25k','blast5','flaw2','pure1800']],['Hard',['c15','gem4','z16','l2500','q18','by8','boss6','clean2200','pure2400','s50k']]];
+const LEVELS=[['Easy',['boss1','c6','s2k','z5','rush40','pure800','c10','z9','l1000','q10','by3b','arm10','s12k','boss3','clean1400','pure1200']],['Medium',['c12','z12','gem3','all200','l1600','q14','bossc','by5b','s25k','blast5','flaw2','pure1800']],['Hard',['c15','gem4','z16','l2500','q18','by8','boss6','clean2200','pure2400','s50k']],['Expert',['c17','z20','l4000','q25','all350','by10','boss8','flaw4','clean3000','pure3200','s80k']]];
 function check(c={}){for(const q of GOALS)if(q[3](c))goal(q[0])}
 save.st=Object.assign({kills:0,loops:0,chain:0,bosses:0,bombs:0,height:0,runs:0},save.st);save.relics=save.relics||[];save.done=save.done||[];save.xp=save.xp||0;
 save.goals=save.goals||[];
