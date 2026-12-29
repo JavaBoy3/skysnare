@@ -167,7 +167,8 @@ const H=1/120;
 function seeded(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
 // puzzles: [name, loops allowed, enemies as x,y,type (d plain, a armored, m mine)]
-const PZ=[['Round up',1,'80,160 280,170 180,260 90,360 270,350'],['Horseshoe',1,'180,190 260,230 260,320 180,360 100,320 100,230 180,275m'],['Two knots',1,'80,180 120,220 70,240 280,330 240,370 290,390 260,190m 100,360m'],['Double tap',2,'120,200a 240,200a 120,320a 240,320a'],['The wall',2,'80,160 80,270 80,380 280,160 280,270 280,380 180,160m 180,270m 180,380m'],['Checkers',2,'90,180 270,180 180,270 90,360 270,360 180,180m 90,270m 270,270m 180,360m'],['Shell',2,'180,270a 180,150 290,270 180,390 70,270 130,220m 230,220m 130,320m 230,320m'],['Crown',3,'60,200a 180,160a 300,200a 110,340 180,400 250,340 180,300m']];
+// m mine, p patrolling mine, a armored
+const PZ=[['Horseshoe',1,'180,170 260,220 260,320 180,370 100,320 100,220 180,270m'],['Pinwheel',1,'180,140 180,200 180,340 180,400 70,270 120,270 240,270 290,270 120,200m 240,200m 120,340m 240,340m'],['Switchback',1,'90,150 180,150 270,150 90,270 180,270 270,270 90,390 180,390 270,390 90,210m 180,210m 180,330m 270,330m'],['Trident',1,'70,150 180,150 290,150 70,260 180,260 290,260 70,380 180,380 290,380 125,160m 125,260m 235,160m 235,260m'],['Revolving door',1,'90,160 270,160 90,380 270,380 180,140 180,400 180,235p 180,305p'],['Crossroads',2,'70,160a 290,160a 70,380a 290,380a 180,270 180,160m 180,380m 70,270m 290,270m'],['Eye of the storm',2,'180,140a 180,400a 70,270a 290,270a 100,180 260,360 260,180m 100,360m 180,270m'],['Gauntlet',2,'70,150a 180,150 290,150a 125,270 235,270 70,390a 180,390 290,390a 180,215p 180,325p 180,270m']];
 let pzl=0,loops=0;
 // score that completes each day's challenge, in the same order as TWISTS
 const TARGET=[800,2500,1000,1500,1000,1000,1000,1500],target=()=>TARGET[dayN()%TARGET.length];
@@ -175,13 +176,13 @@ function dailyDone(){
  const y=new Date(Date.now()-864e5),yd=y.getFullYear()*10000+(y.getMonth()+1)*100+y.getDate();
  save.dstreak=save.dlast===yd?(save.dstreak||0)+1:1;save.dlast=today();save.dcount=(save.dcount||0)+1;save.dbest=Math.max(save.dbest||0,save.dstreak);
  const pay=50+10*Math.min(10,save.dstreak);save.coins+=pay;S.coins+=pay;store();S.toasts.push({text:'Daily challenge complete! +'+pay+' gems',t:4});
-}save.pz=save.pz||[];
+}save.pz=save.pz||[];if(!save.pzv){save.pz=[];save.pzv=2}
 const TWISTS=[['Armor day','Plain enemies are armored'],['Double rush','Faster enemies, double loop points'],['Bare hands','No power-ups'],['Splitfest','Splitters from the start'],['Minefield','More mines'],['Boss rush','A boss can arrive every zone'],['Short leash','Your trail is much shorter'],['Bomb party','Bombs everywhere']];
 const dayN=()=>{const d=new Date();return Math.floor((d-d.getTimezoneOffset()*6e4)/864e5)},tw=()=>mode==='daily'?dayN()%TWISTS.length:-1;
-function puzzleStart(i){mode='puzzle';pzl=i;start();loops=PZ[i][1];S.foes=PZ[i][2].split(' ').map(q=>{const[x,y]=q.split(',').map(parseFloat),t=q.slice(-1);return{x,y,kind:t==='m'?'mine':t==='a'?'armor':'drift',hp:t==='a'?2:1,born:0,vx:0,vy:0}})}
+function puzzleStart(i){mode='puzzle';pzl=i;start();loops=PZ[i][1];S.foes=PZ[i][2].split(' ').map(q=>{const[x,y]=q.split(',').map(parseFloat),t=q.slice(-1);return{x,y,px:t==='p'?x:undefined,kind:t==='m'||t==='p'?'mine':t==='a'?'armor':'drift',hp:t==='a'?2:1,born:0,vx:0,vy:0}})}
 function puzzleLoop(){loops--;const won=!S.foes.some(f=>f.kind!=='mine');if(!won&&loops>0)return;
  state='over';overAt=performance.now();const pay=won&&!save.pz[pzl]?60:0;if(won)save.pz[pzl]=1;save.coins+=pay;store();
- setTimeout(()=>{if(state!=='over')return;show(`<h2>${won?'Solved!':'Out of loops'}</h2><p>${PZ[pzl][0]}</p>${pay?`<p class="gems">◆ +${pay}</p>`:''}${won&&pzl<PZ.length-1?`<button class="main" data-pz="${pzl+1}">Next puzzle</button>`:''}<button data-pz="${pzl}">${won?'Replay':'Try again'}</button><button data-v="puzzles">Puzzles</button><button data-a="menu">Menu</button>`)},450);
+ setTimeout(()=>{if(state!=='over')return;show(`<h2>${won?'Solved!':loops<0?'They got away':'Out of loops'}</h2><p>${PZ[pzl][0]}</p>${pay?`<p class="gems">◆ +${pay}</p>`:''}${won&&pzl<PZ.length-1?`<button class="main" data-pz="${pzl+1}">Next puzzle</button>`:''}<button data-pz="${pzl}">${won?'Replay':'Try again'}</button><button data-v="puzzles">Puzzles</button><button data-a="menu">Menu</button>`)},450);
 }
 const key=()=>'snare-'+(mode==='daily'?'daily'+today():mode);
 function reset(){
@@ -225,12 +226,13 @@ function snare(loop){
 }
 function step(){
  const hard=mode==='hard',r=S.rnd;S.t+=H;
- const Z=S.zone,D=S.h/ZM,rise=(56+Math.min(44,D*5)+Math.max(0,D-8.8)*2.5)*H;S.h+=rise/4;for(const o of [...S.trail,...S.foes,...S.gems,...S.ups,...S.rels])o.y+=rise;
+ const Z=S.zone,D=S.h/ZM,rise=(56+Math.min(44,D*5)+Math.max(0,D-8.8)*2.5)*H;const pz=mode==='puzzle';if(!pz)S.h+=rise/4;else if(Math.hypot(S.tx-S.x,S.ty-S.y)>2)S.go=true;
+ for(const o of [...S.trail,...S.foes,...S.gems,...S.ups,...S.rels])o.y+=pz?(S.go?38*H:0):rise;
  for(const o of S.rels){o.life-=H;o.x+=o.vx*H;o.y+=o.vy*H;if(o.vx&&(o.x<20||o.x>340))o.vx=o.x<20?Math.abs(o.vx):-Math.abs(o.vx);if(o.y>relicFloor()){o.y=relicFloor();o.vy=-Math.abs(o.vy)}if(o.y<B.t+60)o.vy=Math.abs(o.vy)}S.rels=S.rels.filter(o=>o.life>0);
  S.safe-=H;S.banner-=H;check();if(mode==='daily'&&save.dlast!==today()&&S.score>=target())dailyDone();
  const z=Math.floor(S.h/ZM);if(z>S.zone){S.zone=z;S.banner=3;if(mode==='endless'&&z===7)S.toasts.push({text:'New: splitters break in two',t:4});if(mode==='endless'&&z===9)S.toasts.push({text:'New: stalkers dash at you',t:4});const bossNow=z>=S.nextBoss||(tw()===5&&!S.foes.some(f=>f.kind==='boss'));if(bossNow)S.nextBoss=z+2+(Math.random()*3|0);if(bossNow)beep(90,1.2,'sawtooth',40);if(bossNow)S.foes.push({x:180,y:130,kind:'boss',hp:2+(Math.random()*3|0)+(z/5|0),born:2,vx:0,vy:0,chase:true});beep(520,.5,'sine',1040)}
  for(const k in S.fx)if((S.fx[k]-=H)<=0)delete S.fx[k];
- const x=S.fx;S.max=(1100+(x.long?300:0))*(tw()===6?.6:1);S.life=4+(x.long?1:0);S.speed=520+(x.fast?90:0);S.shield=x.shield?1:0;
+ const x=S.fx;S.max=(1100+(x.long?300:0))*(tw()===6?.6:1);if(mode==='puzzle'){S.max=2000;S.life=8}S.life=4+(x.long?1:0);S.speed=520+(x.fast?90:0);S.shield=x.shield?1:0;
  for(const o of S.ups)o.life-=H;S.ups=S.ups.filter(o=>o.life>0);if(S.note)S.note.t-=H;for(const o of S.waves)o.t-=H;S.waves=S.waves.filter(o=>o.t>0);for(const o of S.floats){o.t-=H;o.y-=30*H}S.floats=S.floats.filter(o=>o.t>0);for(const o of S.toasts)o.t-=H;S.toasts=S.toasts.filter(o=>o.t>0);S.hi-=H;
  S.uwait-=H;if(S.uwait<=0){S.uwait=18;const k=Object.keys(PERKS);S.ups.push({life:6,x:40+r()*280,y:110+r()*200,k:k[r()*k.length|0]})}
  const dx=S.tx-S.x,dy=S.ty-S.y,d=Math.hypot(dx,dy),m=Math.min(d,S.speed*H);
@@ -249,7 +251,8 @@ function step(){
  }
  let len=0;for(let i=S.trail.length-1;i>0;i--){len+=Math.hypot(S.trail[i].x-S.trail[i-1].x,S.trail[i].y-S.trail[i-1].y);if(len>S.max){S.trail.splice(0,i);break}}
  while(S.trail.length&&S.t-S.trail[0].t>S.life)S.trail.shift();
- if(mode==='puzzle')return;
+ if(mode==='puzzle'){for(const f of S.foes)if(f.px!==undefined)f.x=f.px+Math.sin(S.t*1.6+f.y)*70;
+  const left=S.foes.filter(f=>f.kind!=='mine');if(state==='play'&&left.length&&left.every(f=>f.y>B.b+20)){loops=0;puzzleLoop()}return}
  if(tw()===0)for(const f of S.foes)if(f.kind!=='armor'&&f.kind!=='boss'){f.kind='armor';f.hp=2;f.cut=false}
  S.wait-=H;
  if(S.wait<=0){
@@ -315,7 +318,7 @@ function view(v){
  if(v==='help'){const row=(c,i,n,t)=>`<div class="line"><i style="color:${c}">${i}</i><span><b>${n}</b><br>${t}</span></div>`,card=(t,x)=>`<div class="card left"><div class="head">${t}</div>${x}</div>`,pts=(a,b)=>`<div class="pair"><span>${a}</span><b>${b}</b></div>`;
   h='<h2>How to play</h2>'
   +card('Controls','Drag anywhere to move. Circle enemies and touch your trail to close the loop. Do not bump into them.')
-  +card('Game modes',row('#35f0ff','▲','Endless','Climb as far as you can. Goals only count here.')+row('#ffd447','★','Daily challenge','A different twist each day. Reach the target score for gems. Bosses drop no relics here. Finishing on back-to-back days builds a streak worth more, up to 150.')+row('#b46bff','■','Puzzles','Enemies stay still. Catch them all within the loop limit. A loop around a mine is wasted. The first solve pays 60 gems.'))
+  +card('Game modes',row('#35f0ff','▲','Endless','Climb as far as you can. Goals only count here.')+row('#ffd447','★','Daily challenge','A different twist each day. Reach the target score for gems. Bosses drop no relics here. Finishing on back-to-back days builds a streak worth more, up to 150.')+row('#b46bff','■','Puzzles','The board holds still until you move, then drifts down. Catch everything within the loop limit before it leaves the screen. A loop around a mine is wasted. The first solve pays 60 gems.'))
   +card('Staying alive',row('#ff3fa4','!','One hit ends the run','Unless you have a shield, which absorbs one hit.')+row('#35f0ff','〜','Your trail','It fades after a few seconds and only stretches so far, so keep loops tight.')+row('#ff8a1f','➤','Keep moving','Sitting still or hugging the top brings a fast diver.'))
   +card('Scoring','<p style="margin:0 0 4px">The more you catch in one loop, the more each enemy is worth.</p>'+pts('1 enemy × 20','20')+pts('2 enemies × 40','80')+pts('3 enemies × 60','180')+pts('5 enemies × 100','500')+pts('Boss bonus','+300')+pts('1st quick catch','+25')+pts('2nd in a row','+50')+pts('4th and later','+100')+'<p>A quick catch is within 3 seconds of your last one. Each one in a row adds 25 more, up to 100.</p>')
   +card('Enemies',[['#ff3fa4','●','Pink','Circles hunt, hexagons drift.',1],['#ff8a1f','⬢','Bomb','Loop it to blast neighbors.',1],['#ffe45c','▲','Cutter','Cuts your trail.',2],['#4d7cff','✹','Boss','Number is loops needed. Pays 100 gems.','3+'],['#5dffb0','◎','Armored','Needs two loops.',4],['#ff3030','◆','Mine','Looping it wastes the loop.',6],['#b46bff','●●','Splitter','Breaks into two when caught.',8],['#c9895a','➤','Stalker','Flashes, then dashes at you.',10]].map(([c,i,n,t,z])=>`<div class="foe"><i style="color:${c};${i.length>1?'font-size:9px':''}">${i}</i><span><b>${n}</b>${t}</span><em>Zone ${z}</em></div>`).join(''))
@@ -326,7 +329,7 @@ function view(v){
   const q=id=>GOALS.find(x=>x[0]===id),[,ids]=LEVELS.find(l=>l[0]===gtab),
    kind=t=>/boss/i.test(t)?'Bosses':/gem/.test(t)?'Gems':/quick/.test(t)?'Streaks':/loop/.test(t)?'Loops':/^Score/.test(t)?'Score':/zone|^Climb/.test(t)?'Climbing':'Hunting';
   h=`<h2>Goals</h2><div class="sub4">${LEVELS.map(([n,l])=>`<button data-gt="${n}" class="${n===gtab?'on':''}">${n}<small>${l.filter(done).length}/${l.length}</small></button>`).join('')}</div>`+['Loops','Streaks','Score','Climbing','Hunting','Gems','Bosses'].map(c=>{const l=ids.map(q).filter(x=>kind(x[1])===c).sort((a,b)=>a[2]-b[2]);return l.length?`<div class="card left"><div class="head">${c}</div>${l.map(x=>`<div class="goal${done(x[0])?' done':''}"><div class="pair"><span>${x[1]}</span><b>${done(x[0])?'✓':'◆ '+x[2]}</b></div></div>`).join('')}</div>`:''}).join('')}
- if(v==='puzzles')h='<h2>Puzzles</h2><p>Catch every enemy within the loop limit. A mine inside a loop wastes it.</p>'+PZ.map((p,i)=>`<button data-pz="${i}" ${!i||save.pz[i-1]?'':'disabled style="opacity:.4"'}>${save.pz[i]?'✓ ':''}${i+1}. ${p[0]} <small>${p[1]} loop${p[1]>1?'s':''}</small></button>`).join('');
+ if(v==='puzzles')h='<h2>Puzzles</h2><p>Plan first: nothing drifts until you move. A mine inside a loop wastes it.</p>'+PZ.map((p,i)=>`<button data-pz="${i}" ${!i||save.pz[i-1]?'':'disabled style="opacity:.4"'}>${save.pz[i]?'✓ ':''}${i+1}. ${p[0]} <small>${p[1]} loop${p[1]>1?'s':''}</small></button>`).join('');
  if(v==='relics')h=`<h2>Relics</h2>`+[0,1,3,2].map(j=>{const n=SETS[j],got=[0,1,2,3].filter(i=>save.relics.includes(j*4+i)).length;return `<div class="card${got===4?' full':''}"><div class="head"><span>${n}${got<4?` <small class="zn">Zone ${SETZONE[j]}+</small>`:''}</span><span>${got===4?'✓ +'+SETPAY:got+' of 4 · +'+SETPAY}</span></div><div class="slots">${[0,1,2,3].map(i=>{const id=j*4+i,ok=save.relics.includes(id);return `<div class="${ok?'':'locked'}"><i>${ICONS[id]}</i>${RELICS[id]}</div>`}).join('')}</div><div class="perk${got===4?' on':''}"><b>${got===4?'✓ Active':'🔒 Bonus'}</b><span>${SETPERK[j]}</span></div></div>`}).join('');
  if(v==='stats'){const n=x=>(x||0).toLocaleString();
   const st=save.st,box=(t,l)=>`<div class="sec">${t}</div><div class="stats">${l.map(([v,k])=>`<div class="stat"><b>${v}</b>${k}</div>`).join('')}</div>`;
