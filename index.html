@@ -28,7 +28,7 @@ h2{margin:0;font-size:30px}.gems{color:#7ff6ff;border:1px solid #7ff6ff55;border
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:min(320px,100%)}.stat{background:#8b4dff1f;border-radius:12px;padding:10px;font-size:12px;color:var(--dim)}.stat b{display:block;font-size:22px;color:var(--ink)}.hero .stat b{font-size:30px;color:#35f0ff}
 .track{height:6px;border-radius:3px;background:#ffffff1a;overflow:hidden}.track div{height:100%;background:#35f0ff}
 svg{width:60px;height:40px}.tabs button.on,.items button.on{border-color:#35f0ff;background:#35f0ff1f}
-.items{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:min(320px,100%)}.items button{width:100%;padding:8px 2px;font-size:13px;display:flex;flex-direction:column;align-items:center}.items small{color:#7ff6ff}.items .poor{opacity:.45}
+.items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:min(320px,100%)}.items button{width:100%;padding:8px 2px;font-size:13px;display:flex;flex-direction:column;align-items:center}.items small{color:#7ff6ff}.items .poor{opacity:.45}
 .goal{margin-top:6px}.goal .pair{border:0;gap:8px}.goal b{color:#7ff6ff;white-space:nowrap}.goal.done span{color:var(--dim)}.goal.done b{color:#5dffb0}
 button.opt{width:100%;display:flex;justify-content:space-between;align-items:center;border:0;border-radius:0;border-bottom:1px solid #6b4cc044;padding:11px 2px;font-size:15px}
 .sw{width:40px;height:22px;border-radius:11px;background:#ffffff26;position:relative}.sw::after{content:'';position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:8px;background:#fff}.sw.on{background:#35f0ff}.sw.on::after{left:21px}
@@ -48,7 +48,7 @@ button{font-family:inherit;font-weight:600;font-size:16px;color:var(--ink);backg
 button.main{background:var(--c);border-color:var(--c);color:#0c0620;font-size:21px;box-shadow:0 0 24px #35f0ff88;padding:16px}
 .row{display:flex;gap:8px;width:min(260px,100%)}
 .zn{margin-left:8px;padding:2px 8px;border-radius:20px;border:1px solid #35f0ff66;background:#35f0ff1a;color:#7ff6ff;font-size:11px;white-space:nowrap}
-.items button{height:128px;justify-content:space-between;line-height:1.2}.items canvas{flex:none}
+.items button{box-sizing:border-box;width:100%;height:128px;overflow:hidden;justify-content:space-between;line-height:1.2}.items canvas{flex:none}
 .sub4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:min(320px,100%)}.sub4 button{width:100%;padding:8px 0;font-size:13px}.sub4 small{display:block;opacity:.7}.sub4 .on{border-color:#35f0ff;background:#35f0ff1f}
 </style></head><body>
 <canvas id="cv"></canvas><div id="ui"></div><button id="pb" aria-label="Pause" hidden>❚❚</button>
@@ -72,55 +72,58 @@ const PERKS={long:['Longer trail',10],fast:['Faster ball',10],shield:['Shield',1
 const ZM=200,TRAILS=[['Glow',0],['Dashed',30],['Rainbow',1500],['Twin',250],['Gold',350,'#ffd447'],['Mint',70,'#5dffb0'],['Comet',650,'#ffffff'],['Rose',50,'#ff3fa4'],['Ember',90,'#ff8a1f'],['Violet',110,'#b46bff'],['Lime',200,'#b6ff3b'],['Sky',300,'#59a8ff'],['Ruby',500,'#ff2050'],['Ice',800,'#bfe9ff'],['Sun',1200,'#ffe45c'],['Royal',1800,'#5a4dff'],['Dots',140,'#7dffea','dots'],['Beads',420,'#ff9ad5','dots'],['Sparkle',750,'#fff2a8','spark'],['Laser',1000,'#ff3030','twin'],['Stardust',1600,'#b9a6ff','spark'],['Aurora',2400,'#4dffc3','twin']];
 const RELICS=['Moon Shard','Star Map','Tiny Comet','Night Lens','Wolf Fang','Silver Arrow','Amber Blade','Hunting Horn','Sun Gear','Old Key','Brass Bell','Pocket Watch','Powder Keg','Firecracker','Lava Rock','Fire Opal'];
 const GOALS=[['c6','Catch 6 in one loop',35,c=>c.n>=6],
-['s2k','Score 2,000 in one run',40,c=>S.score>=2000],
-['z5','Reach zone 5',45,c=>Math.floor(S.h/ZM)>=4],
-['c17','Catch 17 in one loop',650,c=>c.n>=17],
-['z20','Reach zone 20',700,c=>Math.floor(S.h/ZM)>=19],
-['l4000','Score 4,000 in one loop',700,c=>c.pts>=4000],
-['q25','Make 25 quick catches in a row',750,c=>S.tally.q>=25],
-['all350','Catch 350 enemies in one run',750,c=>S.tally.n>=350],
-['by10','Score 40,000 by zone 10',800,c=>S.score>=40000&&Math.floor(S.h/ZM)<10],
-['boss8','Defeat 8 bosses in one run',800,c=>S.tally.boss>=8],
-['flaw4','Defeat 4 bosses before losing any shield',850,c=>S.tally.boss>=4&&!S.hurt],
-['clean3000','Climb 3,000 m without losing a shield',900,c=>S.h>=3000&&!S.hurt],
-['pure3200','Climb 3,200 m without a power-up',900,c=>S.h>=3200&&!S.used],
-['s80k','Score 80,000 in one run',1000,c=>S.score>=80000],
-['boss1','Defeat a boss',30,c=>S.tally.boss>=1],
-['rush40','Catch 40 before 400 m',40,c=>S.count>=40],
-['pure800','Climb 800 m without a power-up',50,c=>S.h>=800&&!S.used],
-['c10','Catch 10 in one loop',60,c=>c.n>=10],
-['z9','Reach zone 9',70,c=>Math.floor(S.h/ZM)>=8],
-['l1000','Score 1,000 in one loop',75,c=>c.pts>=1000],
-['q10','Make 10 quick catches in a row',80,c=>S.tally.q>=10],
-['by3b','Score 5,000 by zone 3',90,c=>S.score>=5000&&Math.floor(S.h/ZM)<3],
-['arm10','Destroy 10 armoured enemies in one run',90,c=>S.tally.arm>=10],
-['s12k','Score 12,000 in one run',100,c=>S.score>=12000],
-['boss3','Defeat 3 bosses in one run',110,c=>S.tally.boss>=3],
-['clean1400','Climb 1,400 m without losing a shield',120,c=>S.h>=1400&&!S.hurt],
-['pure1200','Climb 1,200 m without a power-up',130,c=>S.h>=1200&&!S.used],
-['c12','Catch 12 in one loop',140,c=>c.n>=12],
-['z12','Reach zone 12',150,c=>Math.floor(S.h/ZM)>=11],
-['gem3','Collect 3 blue gems in one loop',160,c=>c.gem>=3],
-['all200','Catch 200 enemies in one run',170,c=>S.tally.n>=200],
-['l1600','Score 1,600 in one loop',180,c=>c.pts>=1600],
-['q14','Make 14 quick catches in a row',190,c=>S.tally.q>=14],
-['bossc','Catch a boss and 5 others in one loop',200,c=>c.boss&&c.n>=6],
-['by5b','Score 12,000 by zone 5',220,c=>S.score>=12000&&Math.floor(S.h/ZM)<5],
-['s25k','Score 25,000 in one run',240,c=>S.score>=25000],
-['blast5','One loop: bombs blast 5 extra enemies',250,c=>c.blast>=5],
-['flaw2','Defeat 2 bosses before losing any shield',260,c=>S.tally.boss>=2&&!S.hurt],
-['pure1800','Climb 1,800 m without a power-up',275,c=>S.h>=1800&&!S.used],
-['c15','Catch 15 in one loop',300,c=>c.n>=15],
-['gem4','Collect 4 blue gems in one loop',320,c=>c.gem>=4],
-['z16','Reach zone 16',350,c=>Math.floor(S.h/ZM)>=15],
-['l2500','Score 2,500 in one loop',375,c=>c.pts>=2500],
-['q18','Make 18 quick catches in a row',400,c=>S.tally.q>=18],
-['by8','Score 20,000 by zone 8',425,c=>S.score>=20000&&Math.floor(S.h/ZM)<8],
-['boss6','Defeat 6 bosses in one run',450,c=>S.tally.boss>=6],
-['clean2200','Climb 2,200 m without losing a shield',475,c=>S.h>=2200&&!S.hurt],
-['pure2400','Climb 2,400 m without a power-up',500,c=>S.h>=2400&&!S.used],
-['s50k','Score 50,000 in one run',600,c=>S.score>=50000]];
-const LEVELS=[['Easy',['boss1','c6','s2k','z5','rush40','pure800','c10','z9','l1000','q10','by3b','arm10','s12k','boss3','clean1400','pure1200']],['Medium',['c12','z12','gem3','all200','l1600','q14','bossc','by5b','s25k','blast5','flaw2','pure1800']],['Hard',['c15','gem4','z16','l2500','q18','by8','boss6','clean2200','pure2400','s50k']],['Expert',['c17','z20','l4000','q25','all350','by10','boss8','flaw4','clean3000','pure3200','s80k']]];
+['l800g','Score 800 in one loop',40,c=>c.pts>=800],
+['q5','Make 5 quick catches in a row',40,c=>S.tally.q>=5],
+['s3000','Score 3,000 in one run',40,c=>S.score>=3000],
+['by2500_3','Score 2,500 by zone 3',45,c=>S.score>=2500&&Math.floor(S.h/ZM)<3],
+['z5','Reach zone 5',35,c=>Math.floor(S.h/ZM)>=4],
+['pure800','Climb 800 m without a power-up',45,c=>S.h>=800&&!S.used],
+['all60','Catch 60 enemies in one run',35,c=>S.tally.n>=60],
+['arm3','Destroy 3 armoured enemies in one run',40,c=>S.tally.arm>=3],
+['rush30','Catch 30 before 400 m',40,c=>S.count>=30],
+['gem2_0','Collect 2 blue gems in one loop',40,c=>c.gem>=2&&c.n>=0],
+['boss2','Defeat 2 bosses in one run',45,c=>S.tally.boss>=2],
+['bc2','Catch a boss and 2 others in one loop',50,c=>c.boss&&c.n>=3],
+['c10','Catch 10 in one loop',100,c=>c.n>=10],
+['l1500g','Score 1,500 in one loop',120,c=>c.pts>=1500],
+['q10','Make 10 quick catches in a row',110,c=>S.tally.q>=10],
+['s10000','Score 10,000 in one run',110,c=>S.score>=10000],
+['by6000_4','Score 6,000 by zone 4',130,c=>S.score>=6000&&Math.floor(S.h/ZM)<4],
+['z9','Reach zone 9',100,c=>Math.floor(S.h/ZM)>=8],
+['pure1400','Climb 1,400 m without a power-up',130,c=>S.h>=1400&&!S.used],
+['all150','Catch 150 enemies in one run',100,c=>S.tally.n>=150],
+['arm8','Destroy 8 armoured enemies in one run',110,c=>S.tally.arm>=8],
+['rush40','Catch 40 before 400 m',120,c=>S.count>=40],
+['gem3_0','Collect 3 blue gems in one loop',120,c=>c.gem>=3&&c.n>=0],
+['boss3','Defeat 3 bosses in one run',130,c=>S.tally.boss>=3],
+['bc4','Catch a boss and 4 others in one loop',140,c=>c.boss&&c.n>=5],
+['c13','Catch 13 in one loop',220,c=>c.n>=13],
+['l2500g','Score 2,500 in one loop',265,c=>c.pts>=2500],
+['q16','Make 16 quick catches in a row',240,c=>S.tally.q>=16],
+['s25000','Score 25,000 in one run',240,c=>S.score>=25000],
+['by12000_5','Score 12,000 by zone 5',285,c=>S.score>=12000&&Math.floor(S.h/ZM)<5],
+['z13','Reach zone 13',220,c=>Math.floor(S.h/ZM)>=12],
+['pure2000','Climb 2,000 m without a power-up',285,c=>S.h>=2000&&!S.used],
+['all250','Catch 250 enemies in one run',220,c=>S.tally.n>=250],
+['arm14','Destroy 14 armoured enemies in one run',240,c=>S.tally.arm>=14],
+['rush50','Catch 50 before 400 m',265,c=>S.count>=50],
+['gem4_0','Collect 4 blue gems in one loop',265,c=>c.gem>=4&&c.n>=0],
+['boss5','Defeat 5 bosses in one run',285,c=>S.tally.boss>=5],
+['bc6','Catch a boss and 6 others in one loop',310,c=>c.boss&&c.n>=7],
+['c17','Catch 17 in one loop',600,c=>c.n>=17],
+['l4000g','Score 4,000 in one loop',720,c=>c.pts>=4000],
+['q25','Make 25 quick catches in a row',660,c=>S.tally.q>=25],
+['s60000','Score 60,000 in one run',660,c=>S.score>=60000],
+['by30000_8','Score 30,000 by zone 8',780,c=>S.score>=30000&&Math.floor(S.h/ZM)<8],
+['z18','Reach zone 18',600,c=>Math.floor(S.h/ZM)>=17],
+['pure3000','Climb 3,000 m without a power-up',780,c=>S.h>=3000&&!S.used],
+['all350','Catch 350 enemies in one run',600,c=>S.tally.n>=350],
+['arm20','Destroy 20 armoured enemies in one run',660,c=>S.tally.arm>=20],
+['rush60','Catch 60 before 400 m',720,c=>S.count>=60],
+['gem4_5','Catch 5 enemies and 4 blue gems in one loop',720,c=>c.gem>=4&&c.n>=5],
+['boss8','Defeat 8 bosses in one run',780,c=>S.tally.boss>=8],
+['bc9','Catch a boss and 9 others in one loop',840,c=>c.boss&&c.n>=10]];
+const LEVELS=[['Easy',['c6', 'l800g', 'q5', 's3000', 'by2500_3', 'z5', 'pure800', 'all60', 'arm3', 'rush30', 'gem2_0', 'boss2', 'bc2']],['Medium',['c10', 'l1500g', 'q10', 's10000', 'by6000_4', 'z9', 'pure1400', 'all150', 'arm8', 'rush40', 'gem3_0', 'boss3', 'bc4']],['Hard',['c13', 'l2500g', 'q16', 's25000', 'by12000_5', 'z13', 'pure2000', 'all250', 'arm14', 'rush50', 'gem4_0', 'boss5', 'bc6']],['Expert',['c17', 'l4000g', 'q25', 's60000', 'by30000_8', 'z18', 'pure3000', 'all350', 'arm20', 'rush60', 'gem4_5', 'boss8', 'bc9']]];
 function check(c={}){for(const q of GOALS)if(q[3](c))goal(q[0])}
 save.st=Object.assign({kills:0,loops:0,chain:0,bosses:0,bombs:0,height:0,runs:0},save.st);save.relics=save.relics||[];save.done=save.done||[];save.xp=save.xp||0;
 save.goals=save.goals||[];
@@ -152,7 +155,7 @@ const key=()=>'snare-'+(mode==='daily'?'daily'+today():mode);
 function reset(){
  S={t:0,x:180,y:420,tx:180,ty:420,trail:[],foes:[],gems:[],score:0,coins:0,wait:.3,gwait:2,n:0,pop:null,zone:0,banner:0,h:0,ups:[],uwait:10,streak:0,last:-9,rels:[],rwait:12,nextBoss:2+(Math.random()*2|0),waves:[],still:0,high:0,ax:180,ay:420,floats:[],toasts:[],hold:0,beat:false,fx:{},tally:{q:0,n:0,arm:0,bomb:0,gem:0,pw:0},news:[],used:false,hurt:false,count:0,bossAt:0,max:1100,life:4,speed:520,snap:16,shield:0,safe:0,rnd:seeded(mode==='daily'?today():Math.random()*1e9|0)};parts=[];shake=0;
 }
-function burst(x,y,c,n){for(let i=0,m=Math.round(n*[1,1.2,1.5,2][trailTier(BURSTS[save.burst||0][1])]);i<m;i++){const a=Math.random()*7,s=50+Math.random()*260;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:.3+Math.random()*.4,c,k:save.burst||0})}}
+function burst(x,y,c,n){for(let i=0,m=Math.round(n*[1,1,1.15,1.3][trailTier(BURSTS[save.burst||0][1])]);i<m;i++){const a=Math.random()*7,s=50+Math.random()*260;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:.3+Math.random()*.4,c,k:save.burst||0})}}
 // where segment ab meets segment cd, or null
 function cross(a,b,c,d){const rx=b.x-a.x,ry=b.y-a.y,sx=d.x-c.x,sy=d.y-c.y,q=rx*sy-ry*sx;if(!q)return null;const t=((c.x-a.x)*sy-(c.y-a.y)*sx)/q,u=((c.x-a.x)*ry-(c.y-a.y)*rx)/q;return t>=0&&t<=1&&u>=0&&u<=1?{x:a.x+t*rx,y:a.y+t*ry}:null}
 function inside(p,poly){let h=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a.y>p.y)!==(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)h=!h}return h}
@@ -278,8 +281,8 @@ function view(v){
   +card('Pickups',row('#7ff6ff','◆','Gem','Buys balls and trails.')+row('#fff','●','Power-up','Longer trail, speed, shield, slower enemies, an instant explosion or 8 gems. Timed ones last 10 seconds.')+row('#ffd447','◯','Relic','From zone 3. Only bosses drop them, about every other kill. Later sets need deeper bosses. A full set pays 500 gems and gives a permanent bonus.'))}
  if(v==='goals'){const done=id=>save.goals.includes(id);
   const q=id=>GOALS.find(x=>x[0]===id),[,ids]=LEVELS.find(l=>l[0]===gtab),
-   kind=t=>/boss/i.test(t)?'Bosses':/^Score/.test(t)?'Score':/quick/.test(t)?'Streaks':/loop/.test(t)?'Loops':/zone|^Climb/.test(t)?'Climbing':'Hunting';
-  h=`<h2>Goals</h2><div class="sub4">${LEVELS.map(([n,l])=>`<button data-gt="${n}" class="${n===gtab?'on':''}">${n}<small>${l.filter(done).length}/${l.length}</small></button>`).join('')}</div>`+['Loops','Streaks','Score','Climbing','Hunting','Bosses'].map(c=>{const l=ids.map(q).filter(x=>kind(x[1])===c).sort((a,b)=>a[2]-b[2]);return l.length?`<div class="card left"><div class="head">${c}</div>${l.map(x=>`<div class="goal${done(x[0])?' done':''}"><div class="pair"><span>${x[1]}</span><b>${done(x[0])?'✓':'◆ '+x[2]}</b></div></div>`).join('')}</div>`:''}).join('')}
+   kind=t=>/boss/i.test(t)?'Bosses':/gem/.test(t)?'Gems':/quick/.test(t)?'Streaks':/loop/.test(t)?'Loops':/^Score/.test(t)?'Score':/zone|^Climb/.test(t)?'Climbing':'Hunting';
+  h=`<h2>Goals</h2><div class="sub4">${LEVELS.map(([n,l])=>`<button data-gt="${n}" class="${n===gtab?'on':''}">${n}<small>${l.filter(done).length}/${l.length}</small></button>`).join('')}</div>`+['Loops','Streaks','Score','Climbing','Hunting','Gems','Bosses'].map(c=>{const l=ids.map(q).filter(x=>kind(x[1])===c).sort((a,b)=>a[2]-b[2]);return l.length?`<div class="card left"><div class="head">${c}</div>${l.map(x=>`<div class="goal${done(x[0])?' done':''}"><div class="pair"><span>${x[1]}</span><b>${done(x[0])?'✓':'◆ '+x[2]}</b></div></div>`).join('')}</div>`:''}).join('')}
  if(v==='relics')h=`<h2>Relics</h2>`+[0,1,3,2].map(j=>{const n=SETS[j],got=[0,1,2,3].filter(i=>save.relics.includes(j*4+i)).length;return `<div class="card${got===4?' full':''}"><div class="head"><span>${n}${got<4?` <small class="zn">Zone ${SETZONE[j]}+</small>`:''}</span><span>${got===4?'✓ +'+SETPAY:got+' of 4 · +'+SETPAY}</span></div><div class="slots">${[0,1,2,3].map(i=>{const id=j*4+i,ok=save.relics.includes(id);return `<div class="${ok?'':'locked'}"><i>${ICONS[id]}</i>${RELICS[id]}</div>`}).join('')}</div><div class="perk${got===4?' on':''}"><b>${got===4?'✓ Active':'🔒 Bonus'}</b><span>${SETPERK[j]}</span></div></div>`}).join('');
  if(v==='stats'){const n=x=>(x||0).toLocaleString();
   h='<h2>Stats</h2><div class="stats">'+[[n(save.best[key()]),'Best score'],[n(save.high)+' m','Highest climb · zone '+(1+Math.floor((save.high||0)/ZM))],[n(save.st.runs),'Runs'],[n(save.st.gems),'Gems collected'],[n(save.st.kills),'Enemies caught'],[n(save.st.chain),'Most caught in one loop']].map(([v,l])=>`<div class="stat"><b>${v}</b>${l}</div>`).join('')+'</div>'+[['Goals',GOALS.filter(q=>save.goals.includes(q[0])).length,GOALS.length],['Relics',save.relics.length,16],['Balls',save.owned.length,SKINS.length],['Trails',save.ownedT.length,TRAILS.length],['Catch effects',save.ownedB.length,BURSTS.length]].map(([l,a,b])=>`<div class="card left"><div class="head"><span>${l}</span><span>${a} of ${b}</span></div><div class="track"><div style="width:${100*a/b}%"></div></div></div>`).join('')}
@@ -322,31 +325,29 @@ const TIERS=[['Basic','#8b7bb8'],['Rare','#35a0ff'],['Epic','#d45cff'],['Legenda
 const ballTier=p=>p<150?0:p<450?1:p<1100?2:3,trailTier=p=>p<150?0:p<400?1:p<900?2:3;
 function drawBall(x,y,i,t){
  const k=SKINS[i],c=k[1],q=ballTier(k[2]),ring=(r,w)=>{g.strokeStyle=g.shadowColor=c;g.lineWidth=w;g.shadowBlur=10;g.beginPath();g.arc(x,y,r,0,7);g.stroke();g.shadowBlur=0};
- // Legendary rays sit behind the body
- if(q===3){g.strokeStyle=c;g.lineWidth=1.5;for(let j=0;j<8;j++){const a=t*1.5+j*.785;g.beginPath();g.moveTo(x+Math.cos(a)*(R+4),y+Math.sin(a)*(R+4));g.lineTo(x+Math.cos(a)*(R+11),y+Math.sin(a)*(R+11));g.stroke()}}
- if(k[4]){const a=t*3,o=(d,p)=>[x+Math.cos(p)*d,y+Math.sin(p)*d];
-  if(k[4]==='moon'){dot(x,y,R,c);dot(...o(5,a/3),R-3,'#10041f')}
-  else if(k[4]==='orbit'){dot(x,y,R*.55,c);ring(R,1);dot(...o(R,a*2),3,'#fff');dot(...o(R,a*2+3.14),2,c)}
-  else if(k[4]==='eye'){dot(x,y,R,c);dot(x,y,R*.6,'#fff');dot(...o(2,a/2),3,'#10041f')}
-  else if(k[4]==='yin'){dot(x,y,R,c);g.fillStyle='#222';g.beginPath();g.arc(x,y,R,a,a+3.14159);g.fill();dot(...o(R/2,a),R/2,'#222');dot(...o(R/2,a+3.14159),R/2,c)}
-  else{dot(x,y,R+1,c,6,a/3);dot(x,y,R*.6,'#fff',4,-a)}}
- else if(q===0)dot(x,y,R-1,c);
- else if(q===1){dot(x,y,R,c,k[3]||6,t*3);dot(x,y,4,'#fff')}
- else{const n=5+i%3;g.beginPath();for(let j=0;j<n*2;j++){const a=t*3+j*3.1416/n,d=j%2?R*.42:R;g.lineTo(x+Math.cos(a)*d,y+Math.sin(a)*d)}g.closePath();g.fillStyle=c;g.fill();dot(x,y,3,'#fff')}
- if(q>=1)ring(R+3,1);
- if(q>=2)for(let j=0;j<(q===3?3:2);j++){const a=t*4+j*6.283/(q===3?3:2);dot(x+Math.cos(a)*(R+6),y+Math.sin(a)*(R+6),q===3?3:2.2,q===3?['#fff','#ff3fa4','#35f0ff'][j]:'#fff')}
- if(q===3)ring(R+9+Math.sin(t*6)*2,1.5);
+ const b=R-2,a=t*3,o=(d,p)=>[x+Math.cos(p)*d,y+Math.sin(p)*d];
+ if(k[4]==='moon'){dot(x,y,b,c);dot(...o(4,a/3),b-3,'#10041f')}
+ else if(k[4]==='orbit'){dot(x,y,b*.5,c);dot(...o(b-2,a),2,'#fff')}
+ else if(k[4]==='eye'){dot(x,y,b,c);dot(x,y,b*.55,'#fff');dot(...o(1.5,a/2),2,'#10041f')}
+ else if(k[4]==='yin'){dot(x,y,b,c);g.fillStyle='#222';g.beginPath();g.arc(x,y,b,a,a+3.14159);g.fill()}
+ else if(k[4])dot(x,y,b,c,6,a/3);
+ else if(k[3])dot(x,y,b,c,k[3],a);
+ else dot(x,y,b,c);
+ // Basic: no ring. Rare: thin ring. Epic: two turning arcs. Legendary: gold ring and one spark
+ g.lineWidth=1.5;g.strokeStyle=q===3?'#ffd447':c;
+ if(q===1||q===3){g.beginPath();g.arc(x,y,R+1,0,7);g.stroke()}
+ if(q===2)for(const d of [0,3.14159]){g.beginPath();g.arc(x,y,R+1,a+d,a+d+1.9);g.stroke()}
+ if(q===3)dot(...o(R+1,a*1.5),2.2,'#fff');
 }
 function drawTrail(p,i,t,c){
  if(p.length<2)return;const q=trailTier(TRAILS[i][1]),col=i===2?`hsl(${t*120%360},100%,65%)`:TRAILS[i][2]||c,line=(w,s,glow)=>{path(p);g.strokeStyle=g.shadowColor=s;g.lineWidth=w;g.shadowBlur=glow;g.stroke();g.shadowBlur=0};
- g.lineCap=g.lineJoin='round'; const st=TRAILS[i][3];
- if(st==='dots'){for(let j=0;j<p.length;j+=3)dot(p[j].x,p[j].y,q?3.5:2.5,col,8)}
- else if(st==='twin'){line(9,col,q?14:0);line(5,'#10041f',0);line(1.5,'#fff',0)}
- else if(st==='spark'){line(2,col,q?10:0);for(let j=1;j<p.length;j+=2){const w=Math.sin(t*11+j*2)*7;dot(p[j].x+w,p[j].y+Math.cos(j+t*7)*6,1.8,j%4?col:'#fff',4,t)}}
- else{if(i===1)g.setLineDash([10,9]);line([3,6,6,8][q],col,[0,12,14,20][q]);g.setLineDash([]);if(i===3)line(2.2,'#10041f',0);else if(q)line(1.6,'#fff',0)}
- // Epic adds two weaving ribbons; Legendary makes them gold and white and sheds sparks
- if(q>=2)for(const side of [1,-1]){g.beginPath();p.forEach((o,j)=>{const a=p[Math.max(0,j-1)],b=p[Math.min(p.length-1,j+1)],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,w=side*Math.sin(j*.7-t*10)*9;g.lineTo(o.x-dy/d*w,o.y+dx/d*w)});g.strokeStyle=q===3?(side>0?'#ffd447':'#fff'):col;g.lineWidth=2;g.stroke()}
- if(q===3)for(let j=2;j<p.length;j+=3){const w=Math.sin(t*9+j)*13;dot(p[j].x+w,p[j].y-w*.6,2.4,j%2?'#fff':'#ffd447',4,t)}
+ g.lineCap=g.lineJoin='round'; const st=TRAILS[i][3],W=[2.5,3.5,4,4][q],G=[0,6,9,12][q];
+ if(st==='dots'){for(let j=0;j<p.length;j+=3)dot(p[j].x,p[j].y,W*.6,col,8)}
+ else if(st==='twin'){line(W+2,col,G);line(W-1,'#10041f',0)}
+ else if(st==='spark'){line(1.5,col,G);for(let j=2;j<p.length;j+=4)dot(p[j].x,p[j].y+Math.sin(t*9+j)*4,1.5,'#fff',4,t)}
+ else{if(i===1)g.setLineDash([8,7]);line(W,col,G);g.setLineDash([]);if(i===3)line(1.5,'#10041f',0)}
+ if(q>=2&&st!=='twin')line(1.2,'#fff',0);
+ if(q===3)for(let j=3;j<p.length;j+=5)dot(p[j].x+Math.sin(t*9+j)*6,p[j].y+Math.cos(t*7+j)*6,1.6,'#ffd447',4,t)
 }
 const SHOP=()=>({balls:[SKINS,'owned','skin','s','ball',2,ballTier],trails:[TRAILS,'ownedT','trail','r','trail',1,trailTier],bursts:[BURSTS,'ownedB','burst','u','catch effect',1,trailTier]});
 let buy=null,gtab='Easy';
@@ -360,11 +361,11 @@ function preview(root){
   if(kind==='s')drawBall(30,28,+i,1.2);else if(kind==='u'){for(let j=0;j<7;j++){const a=j*.9;bit(30+Math.cos(a)*(j?17:0),28+Math.sin(a)*(j?17:0),SKINS[save.skin][1],+i,Math.cos(a)*200+j,Math.sin(a)*200,.4)}}else drawTrail(Array.from({length:21},(_,j)=>({x:6+j*2.4,y:28+Math.sin(j/3.2)*11})),+i,1.2,SKINS[save.skin][1])}
  g=main;
 }
-function bit(x,y,c,k,vx,vy,l){const q=trailTier(BURSTS[k][1]),z=[.9,1.2,1.5,1.8][q];g.save();g.translate(x,y);g.scale(z,z);g.translate(-x,-y);if(q>=2){g.shadowColor=c;g.shadowBlur=8}shape(x,y,c,k,vx,vy,l);if(q===3){g.fillStyle='#fff';const w=Math.sin(l*30)*5;g.fillRect(x+w-1,y-w-1,2,2)}g.restore()}
+function bit(x,y,c,k,vx,vy,l){const q=trailTier(BURSTS[k][1]),z=[.7,.8,.9,1][q];g.save();g.translate(x,y);g.scale(z,z);g.translate(-x,-y);if(q>=2){g.shadowColor=c;g.shadowBlur=8}shape(x,y,c,k,vx,vy,l);if(q===3){g.fillStyle='#fff';const w=Math.sin(l*30)*5;g.fillRect(x+w-1,y-w-1,2,2)}g.restore()}
 function shape(x,y,c,k,vx,vy,l){g.fillStyle=g.strokeStyle=c;g.lineWidth=1.5;g.beginPath();
  if(k===1){g.fillStyle=['#ff3fa4','#35f0ff','#ffe45c','#5dffb0'][Math.abs(vx|0)%4];g.save();g.translate(x,y);g.rotate(l*14);g.fillRect(-4,-2,8,4);g.restore()}
  else if(k===2){g.arc(x,y,4,0,7);g.stroke()}
- else if(k===3){g.arc(x,y,2+(.7-l)*12,0,7);g.stroke()}
+ else if(k===3){g.arc(x,y,2+(.7-l)*7,0,7);g.stroke()}
  else if(k===4){g.moveTo(x,y);g.lineTo(x-vx*.05,y-vy*.05);g.stroke()}
  else if(k===5){for(let j=0;j<10;j++){const q=j*.628,d=j%2?2:6;g.lineTo(x+Math.cos(q)*d,y+Math.sin(q)*d)}g.fill()}
  else if(k===6){g.arc(x-2.2,y-1,2.6,0,7);g.arc(x+2.2,y-1,2.6,0,7);g.moveTo(x-4.6,y);g.lineTo(x,y+5);g.lineTo(x+4.6,y);g.fill()}
