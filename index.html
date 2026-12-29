@@ -61,6 +61,7 @@ button.main{background:var(--c);border-color:var(--c);color:#0c0620;font-size:21
 .foe i{font-style:normal;text-align:center;white-space:nowrap;font-size:16px}.foe b{display:block;font-size:13px}.foe span{color:var(--dim)}.foe b{color:var(--ink)}
 .foe em{font-style:normal;font-size:10px;padding:2px 7px;border-radius:10px;border:1px solid #35f0ff66;color:#7ff6ff;white-space:nowrap}
 .sec{width:min(320px,100%);text-align:left;font-weight:700;font-size:13px;color:#7ff6ff;margin-top:6px}
+.rw{font-style:normal;font-size:11px;font-weight:700;color:#10041f;background:#ffd447;border-radius:10px;padding:2px 8px}
 </style></head><body>
 <canvas id="cv"></canvas><div id="ui"></div><button id="pb" aria-label="Pause" hidden>❚❚</button>
 <script>
@@ -295,8 +296,8 @@ function show(h){ui.className='';ui.innerHTML=h;ui.hidden=false;ui.scrollTop=0}
 function menu(){
  state='menu';reset();const b=m=>save.best['snare-'+m]||0;
  show(`<h1 class="logo">SKY<br>SNARE</h1><p class="pill">◆ ${save.coins}</p>
- <button class="main" data-a="endless">Play</button><p class="best">Best ${b('endless')}</p>
- <div class="modes"><button data-a="daily"><span>📅</span>Daily challenge<small>${save.dlast===today()?'✓ Finished':(save.best['snare-daily'+today()]||0).toLocaleString()+' / '+target().toLocaleString()}</small></button><button data-v="puzzles"><span>🧩</span>Puzzles<small>${save.pz.filter(Boolean).length} of ${PZ.length} solved</small></button></div>
+ <button class="main" data-a="endless">Play Endless</button><p class="best">Best ${b('endless')}</p>
+ <div class="modes"><button data-a="daily"><span>📅</span>Daily challenge${save.dlast===today()?'':`<em class="rw">Reward ◆ ${50+10*Math.min(10,(d=>save.dlast===d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()?(save.dstreak||0)+1:1)(new Date(Date.now()-864e5)))}</em>`}<small>${save.dlast===today()?'✓ Finished':(save.best['snare-daily'+today()]||0).toLocaleString()+' / '+target().toLocaleString()}</small></button><button data-v="puzzles"><span>🧩</span>Puzzles<small>${save.pz.filter(Boolean).length} of ${PZ.length} solved</small></button></div>
  <div class="dock">${[['shop','🎨','Shop',''],['relics','🏺','Relics',save.relics.length+'/16'],['goals','🎯','Goals',GOALS.filter(q=>save.goals.includes(q[0])).length+'/'+GOALS.length],['stats','📊','Stats','']].map(([v,i,n,c])=>`<button data-v="${v}"><span>${i}</span>${n}<small>${c||'&nbsp;'}</small></button>`).join('')}</div>
  <div class="row foot"><button data-v="help">Help</button><button data-v="settings">Settings</button></div>`);
 }
@@ -314,9 +315,13 @@ function view(v){
  if(v==='help'){const row=(c,i,n,t)=>`<div class="line"><i style="color:${c}">${i}</i><span><b>${n}</b><br>${t}</span></div>`,card=(t,x)=>`<div class="card left"><div class="head">${t}</div>${x}</div>`,pts=(a,b)=>`<div class="pair"><span>${a}</span><b>${b}</b></div>`;
   h='<h2>How to play</h2>'
   +card('Controls','Drag anywhere to move. Circle enemies and touch your trail to close the loop. Do not bump into them.')
+  +card('Game modes',row('#35f0ff','▲','Endless','Climb as far as you can. Goals only count here.')+row('#ffd447','★','Daily challenge','A different twist each day. Reach the target score for gems. Finishing on back-to-back days builds a streak worth more, up to 150.')+row('#b46bff','■','Puzzles','Enemies stay still. Catch them all within the loop limit. A loop around a mine is wasted. The first solve pays 60 gems.'))
+  +card('Staying alive',row('#ff3fa4','!','One hit ends the run','Unless you have a shield, which absorbs one hit.')+row('#35f0ff','〜','Your trail','It fades after a few seconds and only stretches so far, so keep loops tight.')+row('#ff8a1f','➤','Keep moving','Sitting still or hugging the top brings a fast diver.'))
   +card('Scoring','<p style="margin:0 0 4px">The more you catch in one loop, the more each enemy is worth.</p>'+pts('1 enemy × 20','20')+pts('2 enemies × 40','80')+pts('3 enemies × 60','180')+pts('5 enemies × 100','500')+pts('Boss bonus','+300')+pts('1st quick catch','+25')+pts('2nd in a row','+50')+pts('4th and later','+100')+'<p>A quick catch is within 3 seconds of your last one. Each one in a row adds 25 more, up to 100.</p>')
   +card('Enemies',[['#ff3fa4','●','Pink','Circles hunt, hexagons drift.',1],['#ff8a1f','⬢','Bomb','Loop it to blast neighbors.',1],['#ffe45c','▲','Cutter','Cuts your trail.',2],['#4d7cff','✹','Boss','Number is loops needed. Pays 100 gems.','3+'],['#5dffb0','◎','Armored','Needs two loops.',4],['#ff3030','◆','Mine','Looping it wastes the loop.',6],['#b46bff','●●','Splitter','Breaks into two when caught.',8],['#c9895a','➤','Stalker','Flashes, then dashes at you.',10]].map(([c,i,n,t,z])=>`<div class="foe"><i style="color:${c};${i.length>1?'font-size:9px':''}">${i}</i><span><b>${n}</b>${t}</span><em>Zone ${z}</em></div>`).join(''))
-  +card('Pickups',row('#7ff6ff','◆','Gem','Buys balls and trails.')+row('#fff','●','Power-up','Longer trail, speed, shield, slower enemies, an instant explosion or 8 gems. Timed ones last 10 seconds.')+row('#ffd447','◯','Relic','From zone 3. Only bosses drop them, about every other kill. Later sets need deeper bosses. A full set pays 500 gems and gives a permanent bonus.'))}
+  +card('Pickups',row('#7ff6ff','◆','Gem','Buys balls and trails.')+row('#fff','●','Power-up','Longer trail, speed, shield, slower enemies, an instant explosion or 8 gems. Timed ones last 10 seconds.')+row('#ffd447','◯','Relic','From zone 3. Only bosses drop them, about every other kill. Later sets need deeper bosses. A full set pays 500 gems and gives a permanent bonus.'))
+  +card('Relic sets',[0,1,3,2].map(j=>row('#ffd447','◯',SETS[j]+' · zone '+SETZONE[j]+'+',SETPERK[j]+'.')).join(''))
+  +card('Goals and gems',row('#5dffb0','✓','Goals','Four tiers, from Easy to Expert. Each pays gems once.')+row('#7ff6ff','◆','Shop','Balls, trails, catch effects and skies. They change looks only. Rarity runs Basic, Rare, Epic, Legendary.'))}
  if(v==='goals'){const done=id=>save.goals.includes(id);
   const q=id=>GOALS.find(x=>x[0]===id),[,ids]=LEVELS.find(l=>l[0]===gtab),
    kind=t=>/boss/i.test(t)?'Bosses':/gem/.test(t)?'Gems':/quick/.test(t)?'Streaks':/loop/.test(t)?'Loops':/^Score/.test(t)?'Score':/zone|^Climb/.test(t)?'Climbing':'Hunting';
