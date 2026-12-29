@@ -59,7 +59,7 @@ const R=11;
 let B={l:12,r:348,t:12,b:628};
 const SKINS=[['Pulse','#35f0ff',0,0],['Rose','#ff3fa4',40,0],['Prism','#b46bff',80,4],['Solar','#ffe45c',250,3],['Mint','#5dffb0',350,6],['Ember','#ff8a1f',500,5],['Ice','#bfe9ff',700,8],['Ruby','#ff4060',900,4],['Void','#7a5cff',1500,7],['Nova','#ffffff',2000,10],['Coral','#ff7f6e',120,3],['Lime','#b6ff3b',200,4],['Sky','#59a8ff',300,5],['Plum','#d45cff',400,6],['Gold','#ffd447',600,8],['Crimson','#ff2050',800,3],['Aqua','#2ffff0',1000,7],['Star','#fff2a8',2500,5],['Crescent','#cfd8ff',180,0,'moon'],['Orbit','#7dffea',350,0,'orbit'],['Watcher','#8cff5a',650,0,'eye'],['Yin','#f4f4f4',850,0,'yin'],['Jewel','#ff5ad1',1200,0,'gem'],['Magma','#ff5a1f',1700,0,'orbit'],['Phantom','#9fb4ff',2200,0,'eye'],['Eclipse','#ffb13b',3000,0,'moon']];
 const BURSTS=[['Sparks',0],['Confetti',120],['Bubbles',200],['Rings',350],['Streaks',500],['Stars',900],['Hearts',1300],['Petals',250],['Notes',420],['Diamonds',600],['Bolts',750],['Snowflakes',1100],['Fireworks',1900]];
-const SKIES=[['Clear',0],['Fireflies',200],['Snow',350],['Bubbles',450],['Rain',600],['Meteors',1000],['Aurora',1600]];
+const SKIES=[['Clear',0],['Fireflies',200],['Snow',350],['Nebula',450],['Storm',600],['Meteor shower',1000],['Aurora',1600]];
 let save={best:{},coins:0,owned:[0],skin:0,sound:true,buzz:true};
 try{Object.assign(save,JSON.parse(localStorage.omt||'{}'))}catch(e){}
 const store=()=>{try{localStorage.omt=JSON.stringify(save)}catch(e){}};
@@ -134,6 +134,8 @@ save.relics=save.relics.filter(i=>i<16);
 function toast(k,text){if(save.opt[k]){S.toasts.push({text,t:2});if(S.toasts.length>3)S.toasts.shift()}}
 function goal(id){const q=GOALS.find(x=>x[0]===id);if(!q||save.goals.includes(id))return;save.goals.push(id);save.coins+=q[2];S.news.push('✓ '+q[1]+' +'+q[2]);toast('popGoal','✓ '+q[1]);S.pop={loop:[],l:1,text:'Goal! +'+q[2]+' gems'};beep(700,.4,'sine',1400);store()}
 save.ownedB=save.ownedB||[0];save.ownedS=save.ownedS||[0];
+const HIDE=[1,16,17];
+for(const i of HIDE)if(save.ownedT&&save.ownedT.includes(i)){save.ownedT=save.ownedT.filter(x=>x!==i);save.coins+=[30,140,420][HIDE.indexOf(i)];if(save.trail===i)save.trail=0}
 if(!save.ownedT){const old=[0,200,600,1200,1600,2000,2600];save.ownedT=[0,...old.map((h,i)=>i).filter(i=>i&&(save.high||0)>=old[i])]}
 const ICONS=['🌙','🗺️','☄️','🔭','🐺','🏹','🗡️','📯','⚙️','🗝️','🔔','⌚','🛢️','🧨','🌋','🔥'];
 const SETPERK=['Relics stay 2 seconds longer','Quick catch window is 4 seconds','Timed power-ups last 3 seconds longer','Bombs and explosions reach further'];
@@ -152,9 +154,17 @@ let mode='endless',state='menu',S,parts=[],shake=0,overAt=0,last=0,acc=0,ptr=nul
 const H=1/120;
 function seeded(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
+// [clear text, clear test, bonus-star text, bonus test]
+const LV=[['Climb 200 m',()=>S.h>=200,'catch 4 in one loop',()=>S.mc>=4],['Catch 30 enemies',()=>S.tally.n>=30,'score 1,500',()=>S.score>=1500],['Reach zone 3',()=>S.h>=2*ZM,'make 4 quick catches in a row',()=>S.mq>=4],['Score 2,500',()=>S.score>=2500,'catch 7 in one loop',()=>S.mc>=7],['Defeat a boss',()=>S.tally.boss>=1,'score 3,000',()=>S.score>=3000],['Climb 800 m',()=>S.h>=800,'use no power-ups',()=>!S.used],['Catch 100 enemies',()=>S.tally.n>=100,'catch 10 in one loop',()=>S.mc>=10],['Score 10,000',()=>S.score>=10000,'make 8 quick catches in a row',()=>S.mq>=8],['Climb 1,400 m',()=>S.h>=1400,'destroy 8 armoured enemies',()=>S.tally.arm>=8],['Defeat 3 bosses',()=>S.tally.boss>=3,'score 15,000',()=>S.score>=15000]];
+let lvl=0;save.lv=save.lv||[];
+function levelWin(){
+ state='over';overAt=performance.now();const n=1+(S.hurt?0:1)+(LV[lvl][3]()?1:0),old=save.lv[lvl]||0,pay=Math.max(0,n-old)*25;
+ save.lv[lvl]=Math.max(n,old);save.coins+=pay;store();
+ setTimeout(()=>{if(state!=='over')return;show(`<h2>Level ${lvl+1} clear</h2><b class="big" style="color:#ffd447">${'★'.repeat(n)+'☆'.repeat(3-n)}</b>${pay?`<p class="gems">◆ +${pay}</p>`:''}${lvl<LV.length-1?`<button class="main" data-lv="${lvl+1}">Next level</button>`:''}<button data-lv="${lvl}">Replay</button><button data-v="map">Level map</button><button data-a="menu">Menu</button>`)},250);
+}
 const key=()=>'snare-'+(mode==='daily'?'daily'+today():mode);
 function reset(){
- S={t:0,x:180,y:420,tx:180,ty:420,trail:[],foes:[],gems:[],score:0,coins:0,wait:.3,gwait:2,n:0,pop:null,zone:0,banner:0,h:0,ups:[],uwait:10,streak:0,last:-9,rels:[],rwait:12,nextBoss:2+(Math.random()*2|0),waves:[],still:0,high:0,ax:180,ay:420,floats:[],toasts:[],hold:0,beat:false,fx:{},tally:{q:0,n:0,arm:0,bomb:0,gem:0,pw:0},news:[],used:false,hurt:false,count:0,bossAt:0,max:1100,life:4,speed:520,snap:16,shield:0,safe:0,rnd:seeded(mode==='daily'?today():Math.random()*1e9|0)};parts=[];shake=0;
+ S={t:0,x:180,y:420,tx:180,ty:420,trail:[],foes:[],gems:[],score:0,coins:0,wait:.3,gwait:2,n:0,pop:null,zone:0,banner:0,h:0,ups:[],uwait:10,streak:0,last:-9,rels:[],rwait:12,nextBoss:2+(Math.random()*2|0),waves:[],still:0,high:0,ax:180,ay:420,floats:[],toasts:[],hold:0,beat:false,fx:{},tally:{q:0,n:0,arm:0,bomb:0,gem:0,pw:0},news:[],used:false,hurt:false,count:0,bossAt:0,max:1100,life:4,speed:520,snap:16,shield:0,safe:0,rnd:seeded(mode==='level'?7000+lvl:mode==='daily'?today():Math.random()*1e9|0)};parts=[];shake=0;
 }
 function burst(x,y,c,n){for(let i=0,m=Math.round(n*[1,1,1.15,1.3][trailTier(BURSTS[save.burst||0][1])]);i<m;i++){const a=Math.random()*7,s=50+Math.random()*260;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:.3+Math.random()*.4,c,k:save.burst||0})}}
 // where segment ab meets segment cd, or null
@@ -189,13 +199,13 @@ function snare(loop){
  const y=S.tally;if(n){y.n+=n;y.arm+=got.filter(f=>f.kind==='armor').length;y.bomb+=got.filter(f=>f.kind==='bomb').length}y.gem+=gem.length;y.pw+=up.length;y.rel=(y.rel||0)+rel.length;save.st.relicsRun=Math.max(save.st.relicsRun||0,y.rel);save.st.upsRun=Math.max(save.st.upsRun||0,y.pw);
  
  const pts=n*n*20+got.filter(f=>f.kind==='boss').length*300+bonus;S.score+=pts;S.pop={loop,l:.35,text:S.pop&&S.pop.l>.9&&S.pop.text.startsWith('Goal')?S.pop.text:rel.length?found:up.length?PERKS[up[0].k][0]:n?(n>1?n+'× chain  +':'+')+pts:''};
- shake=Math.min(12,3+n*3);check({n,pts,gem:gem.length,boss:got.some(f=>f.kind==='boss'),blast:n-inLoop});if(pts)if(pts&&save.opt.popScore)S.floats.push({x:loop.reduce((a,p)=>a+p.x,0)/loop.length,y:loop.reduce((a,p)=>a+p.y,0)/loop.length,text:'+'+pts,t:1});if(save.opt.popGem)gem.forEach(o=>S.floats.push({x:o.x,y:o.y,text:'+1',t:1,c:'#7ff6ff'}));const top=save.best[key()]||0;if(!S.beat&&top&&S.score>top){S.beat=true;if(save.opt.popBest)S.hi=3}beep(300+n*120,.22,'triangle',900+n*250);buzz(10+n*10);
+ shake=Math.min(12,3+n*3);S.mc=Math.max(S.mc||0,n);S.mq=Math.max(S.mq||0,S.tally.q);check({n,pts,gem:gem.length,boss:got.some(f=>f.kind==='boss'),blast:n-inLoop});if(pts)if(pts&&save.opt.popScore)S.floats.push({x:loop.reduce((a,p)=>a+p.x,0)/loop.length,y:loop.reduce((a,p)=>a+p.y,0)/loop.length,text:'+'+pts,t:1});if(save.opt.popGem)gem.forEach(o=>S.floats.push({x:o.x,y:o.y,text:'+1',t:1,c:'#7ff6ff'}));const top=save.best[key()]||0;if(!S.beat&&top&&S.score>top){S.beat=true;if(save.opt.popBest)S.hi=3}beep(300+n*120,.22,'triangle',900+n*250);buzz(10+n*10);
 }
 function step(){
  const hard=mode==='hard',r=S.rnd;S.t+=H;
  const Z=S.zone,D=S.h/ZM,rise=(56+Math.min(44,D*5)+Math.max(0,D-8.8)*2.5)*H;S.h+=rise/4;for(const o of [...S.trail,...S.foes,...S.gems,...S.ups,...S.rels])o.y+=rise;
  for(const o of S.rels){o.life-=H;o.x+=o.vx*H;o.y+=o.vy*H;if(o.vx&&(o.x<20||o.x>340))o.vx=o.x<20?Math.abs(o.vx):-Math.abs(o.vx);if(o.y>relicFloor()){o.y=relicFloor();o.vy=-Math.abs(o.vy)}if(o.y<B.t+60)o.vy=Math.abs(o.vy)}S.rels=S.rels.filter(o=>o.life>0);
- S.safe-=H;S.banner-=H;check();
+ S.safe-=H;S.banner-=H;check();if(mode==='level'&&state==='play'&&LV[lvl][1]()){levelWin();return}
  const z=Math.floor(S.h/ZM);if(z>S.zone){S.zone=z;S.banner=3;const bossNow=z>=S.nextBoss;if(bossNow)S.nextBoss=z+2+(Math.random()*3|0);if(bossNow)beep(90,1.2,'sawtooth',40);if(bossNow)S.foes.push({x:180,y:130,kind:'boss',hp:2+(Math.random()*3|0)+(z/5|0),born:2,vx:0,vy:0,chase:true});beep(520,.5,'sine',1040)}
  for(const k in S.fx)if((S.fx[k]-=H)<=0)delete S.fx[k];
  const x=S.fx;S.max=1100+(x.long?300:0);S.life=4+(x.long?1:0);S.speed=520+(x.fast?90:0);S.shield=x.shield?1:0;
@@ -260,6 +270,7 @@ function menu(){
  state='menu';reset();const b=m=>save.best['snare-'+m]||0;
  show(`<h1>SKY<br>SNARE</h1><p class="gems">◆ ${save.coins}</p>
  <button class="main" data-a="endless">Play</button><p>Best ${b('endless')}</p>
+ <button data-v="map">Level map</button>
  <div class="grid">${[['shop','🎨','Shop',''],['relics','🏺','Relics',save.relics.length+'/16'],['goals','🎯','Goals',GOALS.filter(q=>save.goals.includes(q[0])).length+'/'+GOALS.length],['stats','📊','Stats','']].map(([v,i,n,c])=>`<button class="tile" data-v="${v}"><span>${i}</span>${n}${c?`<small>${c}</small>`:''}</button>`).join('')}</div>
  <div class="row foot"><button data-v="help">Help</button><button data-v="settings">Settings</button></div>`);
 }
@@ -267,7 +278,7 @@ let shown='';
 function view(v){
  state='menu';let h='';
  if(v==='shop'){const [list,ok,ck,d,,P,tier]=SHOP()[tab],own=save[ok],cur=save[ck]||0;
-  const sorted=list.map((k,i)=>[k,i]).sort((a,b)=>a[0][P]-b[0][P]);
+  const sorted=list.map((k,i)=>[k,i]).filter(([,i])=>!(d==='r'&&HIDE.includes(i))).sort((a,b)=>a[0][P]-b[0][P]);
   h=`<h2>Shop</h2><p class="gems">◆ ${save.coins}</p><div class="row tabs">${['balls','trails','bursts','skies'].map(t=>`<button data-tab="${t}" class="${t===tab?'on':''}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div>`
   +TIERS.map(([name,col],q)=>`<div class="tier" style="color:${col}">${name}</div><div class="items">${sorted.filter(([k])=>tier(k[P])===q).map(([k,i])=>{const has=own.includes(i);return `<button data-${d}="${i}" style="border-color:${col}" class="${i===cur?'on':''}${has||save.coins>=k[P]?'':' poor'}"><canvas data-p="${d}:${i}" width="120" height="112"></canvas>${k[0]}<small>${i===cur?'Equipped':has?'Owned':'◆ '+k[P]}</small></button>`}).join('')}</div>`).join('')}
  if(v==='settings'){const sw=(label,on,attr)=>`<button class="opt" ${attr}><span>${label}</span><i class="sw${on?' on':''}"></i></button>`,o=save.opt;
@@ -284,14 +295,16 @@ function view(v){
   const q=id=>GOALS.find(x=>x[0]===id),[,ids]=LEVELS.find(l=>l[0]===gtab),
    kind=t=>/boss/i.test(t)?'Bosses':/gem/.test(t)?'Gems':/quick/.test(t)?'Streaks':/loop/.test(t)?'Loops':/^Score/.test(t)?'Score':/zone|^Climb/.test(t)?'Climbing':'Hunting';
   h=`<h2>Goals</h2><div class="sub4">${LEVELS.map(([n,l])=>`<button data-gt="${n}" class="${n===gtab?'on':''}">${n}<small>${l.filter(done).length}/${l.length}</small></button>`).join('')}</div>`+['Loops','Streaks','Score','Climbing','Hunting','Gems','Bosses'].map(c=>{const l=ids.map(q).filter(x=>kind(x[1])===c).sort((a,b)=>a[2]-b[2]);return l.length?`<div class="card left"><div class="head">${c}</div>${l.map(x=>`<div class="goal${done(x[0])?' done':''}"><div class="pair"><span>${x[1]}</span><b>${done(x[0])?'✓':'◆ '+x[2]}</b></div></div>`).join('')}</div>`:''}).join('')}
+ if(v==='map')h=`<h2>World 1: Drift</h2><p>${save.lv.reduce((a,x)=>a+(x||0),0)} of ${LV.length*3} stars</p>`+LV.map((l,i)=>{const open=!i||save.lv[i-1],n=save.lv[i]||0;return `<button data-lv="${i}" ${open?'':'disabled'} style="width:220px;transform:translateX(${[-40,40][i%2]}px);opacity:${open?1:.4};border-color:${n?'#ffd447':'#8b4dff'}"><b>${i+1}. ${l[0]}</b><br><small style="color:#ffd447">${'★'.repeat(n)+'☆'.repeat(3-n)}</small><br><small>Bonus: ${l[2]}</small></button>`}).join('')+'<p>Stars: clear it, keep every shield, meet the bonus.</p>';
  if(v==='relics')h=`<h2>Relics</h2>`+[0,1,3,2].map(j=>{const n=SETS[j],got=[0,1,2,3].filter(i=>save.relics.includes(j*4+i)).length;return `<div class="card${got===4?' full':''}"><div class="head"><span>${n}${got<4?` <small class="zn">Zone ${SETZONE[j]}+</small>`:''}</span><span>${got===4?'✓ +'+SETPAY:got+' of 4 · +'+SETPAY}</span></div><div class="slots">${[0,1,2,3].map(i=>{const id=j*4+i,ok=save.relics.includes(id);return `<div class="${ok?'':'locked'}"><i>${ICONS[id]}</i>${RELICS[id]}</div>`}).join('')}</div><div class="perk${got===4?' on':''}"><b>${got===4?'✓ Active':'🔒 Bonus'}</b><span>${SETPERK[j]}</span></div></div>`}).join('');
  if(v==='stats'){const n=x=>(x||0).toLocaleString();
-  h='<h2>Stats</h2><div class="stats">'+[[n(save.best[key()]),'Best score'],[n(save.high)+' m','Highest climb · zone '+(1+Math.floor((save.high||0)/ZM))],[n(save.st.runs),'Runs'],[n(save.st.gems),'Gems collected'],[n(save.st.kills),'Enemies caught'],[n(save.st.chain),'Most caught in one loop']].map(([v,l])=>`<div class="stat"><b>${v}</b>${l}</div>`).join('')+'</div>'+[['Goals',GOALS.filter(q=>save.goals.includes(q[0])).length,GOALS.length],['Relics',save.relics.length,16],['Balls',save.owned.length,SKINS.length],['Trails',save.ownedT.length,TRAILS.length],['Catch effects',save.ownedB.length,BURSTS.length],['Skies',save.ownedS.length,SKIES.length]].map(([l,a,b])=>`<div class="card left"><div class="head"><span>${l}</span><span>${a} of ${b}</span></div><div class="track"><div style="width:${100*a/b}%"></div></div></div>`).join('')}
+  h='<h2>Stats</h2><div class="stats">'+[[n(save.best[key()]),'Best score'],[n(save.high)+' m','Highest climb · zone '+(1+Math.floor((save.high||0)/ZM))],[n(save.st.runs),'Runs'],[n(save.st.gems),'Gems collected'],[n(save.st.kills),'Enemies caught'],[n(save.st.chain),'Most caught in one loop']].map(([v,l])=>`<div class="stat"><b>${v}</b>${l}</div>`).join('')+'</div>'+[['Goals',GOALS.filter(q=>save.goals.includes(q[0])).length,GOALS.length],['Relics',save.relics.length,16],['Balls',save.owned.length,SKINS.length],['Trails',save.ownedT.length,TRAILS.length-HIDE.length],['Catch effects',save.ownedB.length,BURSTS.length],['Skies',save.ownedS.length,SKIES.length]].map(([l,a,b])=>`<div class="card left"><div class="head"><span>${l}</span><span>${a} of ${b}</span></div><div class="track"><div style="width:${100*a/b}%"></div></div></div>`).join('')}
  const at=v===shown?ui.scrollTop:0;shown=v;show('<div class="bar"><button data-a="menu">‹ Back</button></div>'+h);ui.className='sub';ui.scrollTop=at;preview();
 }
 const start=()=>{reset();state='play';ui.hidden=true;beep(440,.1,'square',880)};
 ui.addEventListener('click',e=>{
- const b=e.target.closest('button');if(!b)return;const{a,s,t,r,v,o,u,w,gt,tab:to}=b.dataset;
+ const b=e.target.closest('button');if(!b)return;const{a,s,t,r,v,o,u,w,gt,lv,tab:to}=b.dataset;
+ if(lv){mode='level';lvl=+lv;start();return}
  if(w){const i=+w;if(!save.ownedS.includes(i)){if(save.coins>=SKIES[i][1])ask('skies',i);return}save.sky=i;store();view('shop');return}
  if(gt){gtab=gt;view('goals');return}
  if(u){const i=+u;if(!save.ownedB.includes(i)){if(save.coins>=BURSTS[i][1])ask('bursts',i);return}save.burst=i;store();view('shop');return}
@@ -341,16 +354,16 @@ function drawBall(x,y,i,t){
  else if(k[3]||q===2){const star=!k[3],n=k[3]||5+i%3;g.fillStyle='#fff';g.beginPath();for(let j=0;j<(star?n*2:n);j++)g.lineTo(...o(b*(star&&j%2?.32:.7),a-1.57+j*6.283/(star?n*2:n)));g.fill()}
  if(q===2){g.strokeStyle=c;g.lineWidth=2;for(const d of [0,3.14159]){g.beginPath();g.arc(x,y,R+2,t*4+d,t*4+d+1.8);g.stroke()}}
 }
-// Legendary balls: each one is its own shape
-function fancy(x,y,i,t,c){const n=SKINS[i][0],poly=(f,p)=>{g.fillStyle=f;g.beginPath();for(let j=0;j<p.length;j+=2)g.lineTo(p[j],p[j+1]);g.closePath();g.fill()},oval=(f,px,py,rx,ry,from=0,to=7)=>{g.fillStyle=f;g.beginPath();g.ellipse(px,py,rx,ry,0,from,to);g.fill()},fl=Math.sin(t*20)*2;
- g.save();g.translate(x,y);g.shadowColor=c;g.shadowBlur=14;
- if(n==='Nova'){poly('#ff8a1f',[-4,8,0,15+fl,4,8]);poly('#ff3fa4',[-5,2,-11,11,-5,9]);poly('#ff3fa4',[5,2,11,11,5,9]);poly(c,[0,-15,6,-6,5,9,-5,9,-6,-6]);oval('#35f0ff',0,-3,3,3)}
- else if(n==='Void'){oval('#7dffea',0,-2,7,9,3.14,6.29);oval(c,0,2,15,6);for(let j=0;j<4;j++)oval((j+Math.floor(t*6))%2?'#fff':'#ffd447',-9+j*6,3,1.7,1.7)}
- else if(n==='Phantom'){const p=[];for(let j=0;j<=12;j++){const q=3.14159+j*.2618;p.push(Math.cos(q)*11,Math.sin(q)*11-2)}for(let j=0;j<=6;j++)p.push(11-j*3.67,j%2?7:12+Math.sin(t*8+j)*1.5);poly(c,p);oval('#10041f',-4,-3,2.3,3);oval('#10041f',4,-3,2.3,3)}
- else if(n==='Jewel'){poly(c,[-7,-10,7,-10,14,-3,0,14,-14,-3]);poly('#ffffffaa',[-7,-10,7,-10,4,-3,-4,-3]);poly('#ffffff55',[-4,-3,4,-3,0,14]);if(Math.sin(t*4)>.5)poly('#fff',[7,-13,8,-9,12,-8,8,-7,7,-3,6,-7,2,-8,6,-9])}
- else if(n==='Magma'){poly('#ff2050',[0,-15-fl,5,-6,10,-10,12,3,6,12,-6,12,-12,3,-9,-9,-5,-5]);oval('#ff8a1f',0,3,8,8);oval('#ffe45c',0,5,4,5+fl/2)}
- else if(n==='Eclipse'){oval(c,0,0,9,9);oval('#10041f',3,-2,7,7);g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.ellipse(0,0,15,4.5,-.35,0,7);g.stroke()}
- else{const p=[];for(let j=0;j<10;j++){const q=t*1.5+j*.6283,d=j%2?6:14;p.push(Math.cos(q)*d,Math.sin(q)*d)}poly(c,p);oval('#10041f',-2.5,-1,1.3,2);oval('#10041f',2.5,-1,1.3,2)}
+// Legendary balls: living cosmic objects
+function fancy(x,y,i,t,c){const n=SKINS[i][0],disc=(f,px,py,r)=>{g.fillStyle=f;g.beginPath();g.arc(px,py,r,0,7);g.fill()},ring=(f,w,rx,ry,tilt,from=0,to=7)=>{g.strokeStyle=f;g.lineWidth=w;g.beginPath();g.ellipse(0,0,rx,ry,tilt,from,to);g.stroke()},orb=(a,b,r)=>{const h=g.createRadialGradient(0,0,0,0,0,r);h.addColorStop(0,a);h.addColorStop(.5,b);h.addColorStop(1,'#0000');disc(h,0,0,r)},star=(f,k,R1,R2,a)=>{g.fillStyle=f;g.beginPath();for(let j=0;j<k*2;j++){const q=a+j*3.14159/k,d=j%2?R2:R1*(j%4?.75:1);g.lineTo(Math.cos(q)*d,Math.sin(q)*d)}g.fill()};
+ g.save();g.translate(x,y);g.shadowColor=c;g.shadowBlur=16;
+ if(n==='Nova'){const p=(t*1.2)%1;star('#7df',8,15,4,t);star('#fff',8,11,3,-t*1.5);orb('#fff','#fff8',8);g.globalAlpha=1-p;ring('#fff',2,6+p*9,6+p*9,0)}
+ else if(n==='Void'){ring('#b46bff',3,15,5,-.4,3.14,6.29);disc('#000',0,0,8);ring('#fff',1.2,8.5,8.5,0);ring('#ff8a1f',3,15,5,-.4,0,3.14);for(let j=0;j<3;j++){const q=t*5+j*2.1;disc('#ffe45c',Math.cos(q)*14,Math.sin(q)*5-Math.cos(q)*5,1.3)}}
+ else if(n==='Phantom'){for(let a=0;a<3;a++)for(let j=1;j<9;j++){const q=a*2.094+j*.42-t*3;g.globalAlpha=1-j/11;disc(j<4?'#fff':c,Math.cos(q)*j*1.8,Math.sin(q)*j*1.8,3-j*.22)}g.globalAlpha=1;orb('#fff',c,6)}
+ else if(n==='Jewel'){const col=`hsl(${t*90%360},100%,70%)`;g.shadowColor=col;orb('#fff',col,13);for(let j=0;j<3;j++)ring(col,1.3,14,4.5,t*2+j*1.047);disc('#fff',0,0,3.5)}
+ else if(n==='Magma'){for(let j=0;j<10;j++){const q=j*.628+t,l=12+Math.sin(t*9+j*2)*3;g.strokeStyle=j%2?'#ff2050':'#ff8a1f';g.lineWidth=3;g.beginPath();g.moveTo(Math.cos(q)*7,Math.sin(q)*7);g.quadraticCurveTo(Math.cos(q+.3)*11,Math.sin(q+.3)*11,Math.cos(q+.6)*l,Math.sin(q+.6)*l);g.stroke()}orb('#fff','#ffb13b',11)}
+ else if(n==='Eclipse'){orb(c,c,15+Math.sin(t*3));disc('#05010c',0,0,9);ring('#fff',1.5,9,9,0,t*2,t*2+2.2);disc('#fff',Math.cos(t*2+1)*9,Math.sin(t*2+1)*9,2.5)}
+ else{const q=t*3;for(const d of [0,3.14159]){const px=Math.cos(q+d)*7,py=Math.sin(q+d)*7;for(let j=1;j<7;j++){g.globalAlpha=1-j/7;disc(c,Math.cos(q+d-j*.3)*7,Math.sin(q+d-j*.3)*7,4-j*.4)}g.globalAlpha=1;disc(c,px,py,5);disc('#fff',px,py,2.5)}}
  g.restore()}
 function drawTrail(p,i,t,c){
  if(p.length<2)return;const q=trailTier(TRAILS[i][1]),col=i===2?`hsl(${t*120%360},100%,65%)`:TRAILS[i][2]||c,line=(w,s,glow)=>{path(p);g.strokeStyle=g.shadowColor=s;g.lineWidth=w;g.shadowBlur=glow;g.stroke();g.shadowBlur=0};
@@ -392,13 +405,14 @@ function shape(x,y,c,k,vx,vy,l){g.fillStyle=g.strokeStyle=c;g.lineWidth=1.5;g.be
  else if(k===12){g.fillStyle=['#ff3fa4','#35f0ff','#ffe45c','#5dffb0'][Math.abs(vy|0)%4];g.arc(x,y,2.5,0,7);g.fill();g.beginPath();g.strokeStyle=g.fillStyle;g.moveTo(x,y);g.lineTo(x-vx*.08,y-vy*.08);g.stroke()}
  else g.fillRect(x-2,y-2,4,4)}
 function sky(k,w,h,t){if(!k)return;g.save();
- for(let j=0;j<(k===6?3:k===5?4:28);j++){const u=(j*.618)%1,v=(j*.414)%1,x=u*w,fall=s=>(v*h+t*s)%h;g.beginPath();
-  if(k===1){g.globalAlpha=.3+.3*Math.sin(t*2+j);g.fillStyle='#ffe45c';g.arc(x+Math.sin(t+j)*14,v*h+Math.cos(t*.7+j)*14,2,0,7);g.fill()}
-  else if(k===2){g.globalAlpha=.5;g.fillStyle='#fff';g.arc(x+Math.sin(t+j)*8,fall(25+u*20),1+v*1.5,0,7);g.fill()}
-  else if(k===3){g.globalAlpha=.3;g.strokeStyle='#7dffea';g.arc(x,h-fall(20+u*25),2+v*5,0,7);g.stroke()}
-  else if(k===4){g.globalAlpha=.25;g.strokeStyle='#9fd8ff';const y=fall(260);g.moveTo(x,y);g.lineTo(x-3,y+12);g.stroke()}
-  else if(k===5){const p=(t*.35+u)%1,mx=v*w+w*.5-p*w,my=p*h;g.globalAlpha=.5*(1-p);g.strokeStyle='#ffd9a0';g.lineWidth=2;g.moveTo(mx,my);g.lineTo(mx+22,my-30);g.stroke()}
-  else{g.globalAlpha=.13;g.strokeStyle=['#4dffc3','#35f0ff','#b46bff'][j];g.lineWidth=h*.07;for(let q=0;q<=w+20;q+=20)g.lineTo(q,h*(.18+j*.1)+Math.sin(q*.02+t*.6+j*2)*h*.05);g.stroke()}}
+ const dot_=(x,y,r,f,a)=>{g.globalAlpha=a;g.fillStyle=f;g.beginPath();g.arc(x,y,r,0,7);g.fill()},line_=(x1,y1,x2,y2,f,wd,a)=>{g.globalAlpha=a;g.strokeStyle=f;g.lineWidth=wd;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()},
+  cloud=(x,y,r,f,a)=>{const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,f);q.addColorStop(1,'#0000');dot_(x,y,r,q,a)};
+ if(k>=3)for(let j=0;j<40;j++)dot_((j*.618%1)*w,(j*.414%1)*h,j%7?.8:1.6,'#fff',.25+.25*Math.sin(t*2+j));
+ if(k===3)['#ff3fa4','#35f0ff','#7a5cff','#ff8a1f'].forEach((f,j)=>cloud(w*(.2+.6*(j%2))+Math.sin(t*.3+j*2)*w*.2,h*(.15+j*.23),w*.55,f,.22));
+ if(k===4){for(let j=0;j<45;j++){const x=(j*.618%1)*w,y=((j*.414%1)*h+t*420)%h;line_(x,y,x-4,y+16,'#9fd8ff',1,.3)}const f=t%3.5;if(f<.25){g.globalAlpha=.12*(1-f*4);g.fillStyle='#fff';g.fillRect(0,0,w,h);let x=w*(Math.floor(t/3.5)*.37%1);for(let y=0;y<h*.6;y+=h*.08){const nx=x+Math.sin(y*7+t)*w*.08;line_(x,y,nx,y+h*.08,'#cfe8ff',2,.6);x=nx}}}
+ if(k===5){cloud(w*.8,h*.15,w*.7,'#7a2cff',.25);for(let j=0;j<9;j++){const u=j*.618%1,p=(t*(.3+u*.25)+u*3)%1,x=(j*.414%1)*w*1.4-p*w*.6,y=p*h*1.1,col=['#ffd447','#ff3fa4','#35f0ff'][j%3];line_(x,y,x+26,y-44,col,3,.3);line_(x,y,x+12,y-20,'#fff',1.5,.5);dot_(x,y,2.5,'#fff',.8)}}
+ if(k===6){['#4dffc3','#35f0ff','#b46bff','#ff3fa4'].forEach((f,j)=>{for(let x=0;x<=w;x+=w/36){const y=h*(.1+j*.11)+Math.sin(x*6/w+t*.7+j*1.7)*h*.06;line_(x,y,x,y+h*(.12+.05*Math.sin(x*20/w-t+j)),f,w/40,.09);dot_(x,y,1.5,f,.5)}})}
+ if(k<3)for(let j=0;j<28;j++){const u=j*.618%1,v=j*.414%1;if(k===1)dot_(u*w+Math.sin(t+j)*14,v*h+Math.cos(t*.7+j)*14,2,'#ffe45c',.3+.3*Math.sin(t*2+j));else dot_(u*w+Math.sin(t+j)*8,(v*h+t*(25+u*20))%h,1+v*1.5,'#fff',.5)}
  g.restore()}
 function path(p){g.beginPath();p.forEach(q=>g.lineTo(q.x,q.y))}
 function draw(){
@@ -425,6 +439,7 @@ function draw(){
   if(o.bar){g.fillStyle='#ffffff22';g.fillRect(130,60,100,3);g.fillStyle='#35f0ff';g.fillRect(130,60,100*(S.h%ZM)/ZM,3);g.fillStyle='#a294c9';g.font='600 12px sans-serif';g.fillText('Zone '+(S.zone+1)+' · '+Math.ceil(ZM-S.h%ZM)+' m to next',180,80)}
   if(o.score){g.fillStyle='#fff';g.font='800 34px sans-serif';g.fillText(S.score,180,40)}
   g.textAlign='center';g.font='700 15px sans-serif';if(S.hi>0){g.save();g.globalAlpha=Math.min(1,S.hi*2);g.font='800 19px sans-serif';g.fillStyle='#ffd447';g.fillText('New high score!',180,B.t+120);g.restore()}
+ if(mode==='level'&&state==='play'){g.save();g.textAlign='center';g.font='700 13px sans-serif';g.fillStyle='#fff';g.globalAlpha=.75;g.fillText('Level '+(lvl+1)+': '+LV[lvl][0]+'  ·  ★ '+LV[lvl][2],180,B.b-12);g.restore()}
  S.toasts.forEach((q,i)=>{g.globalAlpha=Math.min(1,q.t*2);g.fillStyle='#fff';g.fillText(q.text,180,B.b-76-i*22)});g.globalAlpha=1;S.floats.forEach(q=>{g.globalAlpha=Math.min(1,q.t*2);g.fillStyle=q.c||'#fff';g.fillText(q.text,Math.max(24,Math.min(336,q.x)),q.y)});g.globalAlpha=1;
   if(S.hold>0){g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.arc(S.x,S.y,R+8+S.hold*50,0,7);g.stroke()}
   if(o.gems){g.fillStyle='#7ff6ff';g.font='700 14px sans-serif';g.fillText('◆ '+S.coins,338,34)}
