@@ -57,6 +57,10 @@ button.main{background:var(--c);border-color:var(--c);color:#0c0620;font-size:21
 .modes button,.dock button{width:100%;display:flex;flex-direction:column;align-items:center;gap:3px;background:#8b4dff1f}
 .modes button{padding:12px 4px;font-size:14px}.modes span{font-size:24px}
 .dock button{padding:8px 0;font-size:12px}.dock span{font-size:20px}.modes small,.dock small{opacity:.65;font-size:11px}
+.foe{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;padding:5px 0;text-align:left;font-size:12px;line-height:1.3}
+.foe i{font-style:normal;text-align:center;white-space:nowrap;font-size:16px}.foe b{display:block;font-size:13px}.foe span{color:var(--dim)}.foe b{color:var(--ink)}
+.foe em{font-style:normal;font-size:10px;padding:2px 7px;border-radius:10px;border:1px solid #35f0ff66;color:#7ff6ff;white-space:nowrap}
+.sec{width:min(320px,100%);text-align:left;font-weight:700;font-size:13px;color:#7ff6ff;margin-top:6px}
 </style></head><body>
 <canvas id="cv"></canvas><div id="ui"></div><button id="pb" aria-label="Pause" hidden>❚❚</button>
 <script>
@@ -87,7 +91,7 @@ const GOALS=[['c6','Catch 6 in one loop',35,c=>c.n>=6],
 ['z5','Reach zone 5',35,c=>Math.floor(S.h/ZM)>=4],
 ['pure800','Climb 800 m without a power-up',45,c=>S.h>=800&&!S.used],
 ['all60','Catch 60 enemies in one run',35,c=>S.tally.n>=60],
-['arm3','Destroy 3 armoured enemies in one run',40,c=>S.tally.arm>=3],
+['arm3','Destroy 3 armored enemies in one run',40,c=>S.tally.arm>=3],
 ['rush30','Catch 30 before 400 m',40,c=>S.count>=30],
 ['gem2_0','Collect 2 blue gems in one loop',40,c=>c.gem>=2&&c.n>=0],
 ['boss2','Defeat 2 bosses in one run',45,c=>S.tally.boss>=2],
@@ -100,7 +104,7 @@ const GOALS=[['c6','Catch 6 in one loop',35,c=>c.n>=6],
 ['z9','Reach zone 9',100,c=>Math.floor(S.h/ZM)>=8],
 ['pure1400','Climb 1,400 m without a power-up',130,c=>S.h>=1400&&!S.used],
 ['all150','Catch 150 enemies in one run',100,c=>S.tally.n>=150],
-['arm8','Destroy 8 armoured enemies in one run',110,c=>S.tally.arm>=8],
+['arm8','Destroy 8 armored enemies in one run',110,c=>S.tally.arm>=8],
 ['rush40','Catch 40 before 400 m',120,c=>S.count>=40],
 ['gem3_0','Collect 3 blue gems in one loop',120,c=>c.gem>=3&&c.n>=0],
 ['boss3','Defeat 3 bosses in one run',130,c=>S.tally.boss>=3],
@@ -113,7 +117,7 @@ const GOALS=[['c6','Catch 6 in one loop',35,c=>c.n>=6],
 ['z13','Reach zone 13',220,c=>Math.floor(S.h/ZM)>=12],
 ['pure2000','Climb 2,000 m without a power-up',285,c=>S.h>=2000&&!S.used],
 ['all250','Catch 250 enemies in one run',220,c=>S.tally.n>=250],
-['arm14','Destroy 14 armoured enemies in one run',240,c=>S.tally.arm>=14],
+['arm14','Destroy 14 armored enemies in one run',240,c=>S.tally.arm>=14],
 ['rush50','Catch 50 before 400 m',265,c=>S.count>=50],
 ['gem4_0','Collect 4 blue gems in one loop',265,c=>c.gem>=4&&c.n>=0],
 ['boss5','Defeat 5 bosses in one run',285,c=>S.tally.boss>=5],
@@ -126,7 +130,7 @@ const GOALS=[['c6','Catch 6 in one loop',35,c=>c.n>=6],
 ['z18','Reach zone 18',600,c=>Math.floor(S.h/ZM)>=17],
 ['pure3000','Climb 3,000 m without a power-up',780,c=>S.h>=3000&&!S.used],
 ['all350','Catch 350 enemies in one run',600,c=>S.tally.n>=350],
-['arm20','Destroy 20 armoured enemies in one run',660,c=>S.tally.arm>=20],
+['arm20','Destroy 20 armored enemies in one run',660,c=>S.tally.arm>=20],
 ['rush60','Catch 60 before 400 m',720,c=>S.count>=60],
 ['gem4_5','Catch 5 enemies and 4 blue gems in one loop',720,c=>c.gem>=4&&c.n>=5],
 ['boss8','Defeat 8 bosses in one run',780,c=>S.tally.boss>=8],
@@ -161,10 +165,17 @@ let mode='endless',state='menu',S,parts=[],shake=0,overAt=0,last=0,acc=0,ptr=nul
 const H=1/120;
 function seeded(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
-// puzzles: [name, loops allowed, enemies as x,y,type (d plain, a armoured, m mine)]
+// puzzles: [name, loops allowed, enemies as x,y,type (d plain, a armored, m mine)]
 const PZ=[['Round up',1,'80,160 280,170 180,260 90,360 270,350'],['Horseshoe',1,'180,190 260,230 260,320 180,360 100,320 100,230 180,275m'],['Two knots',1,'80,180 120,220 70,240 280,330 240,370 290,390 260,190m 100,360m'],['Double tap',2,'120,200a 240,200a 120,320a 240,320a'],['The wall',2,'80,160 80,270 80,380 280,160 280,270 280,380 180,160m 180,270m 180,380m'],['Checkers',2,'90,180 270,180 180,270 90,360 270,360 180,180m 90,270m 270,270m 180,360m'],['Shell',2,'180,270a 180,150 290,270 180,390 70,270 130,220m 230,220m 130,320m 230,320m'],['Crown',3,'60,200a 180,160a 300,200a 110,340 180,400 250,340 180,300m']];
-let pzl=0,loops=0;save.pz=save.pz||[];
-const TWISTS=[['Armour day','Plain enemies are armoured'],['Double rush','Faster enemies, double loop points'],['Bare hands','No power-ups, 1.5× loop points'],['Splitfest','Splitters from the start'],['Minefield','More mines, 1.5× loop points']];
+let pzl=0,loops=0;
+// score that completes each day's challenge, in the same order as TWISTS
+const TARGET=[3000,6000,4000,4000,4000],target=()=>TARGET[dayN()%5];
+function dailyDone(){
+ const y=new Date(Date.now()-864e5),yd=y.getFullYear()*10000+(y.getMonth()+1)*100+y.getDate();
+ save.dstreak=save.dlast===yd?(save.dstreak||0)+1:1;save.dlast=today();save.dcount=(save.dcount||0)+1;save.dbest=Math.max(save.dbest||0,save.dstreak);
+ const pay=50+10*Math.min(10,save.dstreak);save.coins+=pay;S.coins+=pay;store();S.toasts.push({text:'Daily challenge complete! +'+pay+' gems',t:4});
+}save.pz=save.pz||[];
+const TWISTS=[['Armor day','Plain enemies are armored'],['Double rush','Faster enemies, double loop points'],['Bare hands','No power-ups, 1.5× loop points'],['Splitfest','Splitters from the start'],['Minefield','More mines, 1.5× loop points']];
 const dayN=()=>{const d=new Date();return Math.floor((d-d.getTimezoneOffset()*6e4)/864e5)},tw=()=>mode==='daily'?dayN()%5:-1;
 function puzzleStart(i){mode='puzzle';pzl=i;start();loops=PZ[i][1];S.foes=PZ[i][2].split(' ').map(q=>{const[x,y]=q.split(',').map(parseFloat),t=q.slice(-1);return{x,y,kind:t==='m'?'mine':t==='a'?'armor':'drift',hp:t==='a'?2:1,born:0,vx:0,vy:0}})}
 function puzzleLoop(){loops--;const won=!S.foes.some(f=>f.kind!=='mine');if(!won&&loops>0)return;
@@ -209,13 +220,13 @@ function snare(loop){
  const y=S.tally;if(n){y.n+=n;y.arm+=got.filter(f=>f.kind==='armor').length;y.bomb+=got.filter(f=>f.kind==='bomb').length}y.gem+=gem.length;y.pw+=up.length;y.rel=(y.rel||0)+rel.length;save.st.relicsRun=Math.max(save.st.relicsRun||0,y.rel);save.st.upsRun=Math.max(save.st.upsRun||0,y.pw);
  
  const pts=[1,1,2,1.5,1,1.5][tw()+1]*n*n*20+got.filter(f=>f.kind==='boss').length*300+bonus;S.score+=pts;S.pop={loop,l:.35,text:S.pop&&S.pop.l>.9&&S.pop.text.startsWith('Goal')?S.pop.text:rel.length?found:up.length?PERKS[up[0].k][0]:n?(n>1?n+'× chain  +':'+')+pts:''};
- shake=Math.min(12,3+n*3);check({n,pts,gem:gem.length,boss:got.some(f=>f.kind==='boss'),blast:n-inLoop});if(pts)if(pts&&save.opt.popScore)S.floats.push({x:loop.reduce((a,p)=>a+p.x,0)/loop.length,y:loop.reduce((a,p)=>a+p.y,0)/loop.length,text:'+'+pts,t:1});if(save.opt.popGem)gem.forEach(o=>S.floats.push({x:o.x,y:o.y,text:'+1',t:1,c:'#7ff6ff'}));const top=save.best[key()]||0;if(!S.beat&&top&&S.score>top){S.beat=true;if(save.opt.popBest)S.hi=3}beep(300+n*120,.22,'triangle',900+n*250);buzz(10+n*10);
+ shake=Math.min(12,3+n*3);if(mode!=='puzzle')save.st.streak=Math.max(save.st.streak||0,S.tally.q);check({n,pts,gem:gem.length,boss:got.some(f=>f.kind==='boss'),blast:n-inLoop});if(pts)if(pts&&save.opt.popScore)S.floats.push({x:loop.reduce((a,p)=>a+p.x,0)/loop.length,y:loop.reduce((a,p)=>a+p.y,0)/loop.length,text:'+'+pts,t:1});if(save.opt.popGem)gem.forEach(o=>S.floats.push({x:o.x,y:o.y,text:'+1',t:1,c:'#7ff6ff'}));const top=save.best[key()]||0;if(!S.beat&&top&&S.score>top){S.beat=true;if(save.opt.popBest)S.hi=3}beep(300+n*120,.22,'triangle',900+n*250);buzz(10+n*10);
 }
 function step(){
  const hard=mode==='hard',r=S.rnd;S.t+=H;
  const Z=S.zone,D=S.h/ZM,rise=(56+Math.min(44,D*5)+Math.max(0,D-8.8)*2.5)*H;S.h+=rise/4;for(const o of [...S.trail,...S.foes,...S.gems,...S.ups,...S.rels])o.y+=rise;
  for(const o of S.rels){o.life-=H;o.x+=o.vx*H;o.y+=o.vy*H;if(o.vx&&(o.x<20||o.x>340))o.vx=o.x<20?Math.abs(o.vx):-Math.abs(o.vx);if(o.y>relicFloor()){o.y=relicFloor();o.vy=-Math.abs(o.vy)}if(o.y<B.t+60)o.vy=Math.abs(o.vy)}S.rels=S.rels.filter(o=>o.life>0);
- S.safe-=H;S.banner-=H;check();
+ S.safe-=H;S.banner-=H;check();if(mode==='daily'&&save.dlast!==today()&&S.score>=target())dailyDone();
  const z=Math.floor(S.h/ZM);if(z>S.zone){S.zone=z;S.banner=3;if(mode==='endless'&&z===7)S.toasts.push({text:'New: splitters break in two',t:4});if(mode==='endless'&&z===9)S.toasts.push({text:'New: stalkers dash at you',t:4});const bossNow=z>=S.nextBoss;if(bossNow)S.nextBoss=z+2+(Math.random()*3|0);if(bossNow)beep(90,1.2,'sawtooth',40);if(bossNow)S.foes.push({x:180,y:130,kind:'boss',hp:2+(Math.random()*3|0)+(z/5|0),born:2,vx:0,vy:0,chase:true});beep(520,.5,'sine',1040)}
  for(const k in S.fx)if((S.fx[k]-=H)<=0)delete S.fx[k];
  const x=S.fx;S.max=1100+(x.long?300:0);S.life=4+(x.long?1:0);S.speed=520+(x.fast?90:0);S.shield=x.shield?1:0;
@@ -238,6 +249,7 @@ function step(){
  let len=0;for(let i=S.trail.length-1;i>0;i--){len+=Math.hypot(S.trail[i].x-S.trail[i-1].x,S.trail[i].y-S.trail[i-1].y);if(len>S.max){S.trail.splice(0,i);break}}
  while(S.trail.length&&S.t-S.trail[0].t>S.life)S.trail.shift();
  if(mode==='puzzle')return;
+ if(tw()===0)for(const f of S.foes)if(f.kind==='drift'||f.kind==='chase'){f.kind='armor';f.hp=2}
  S.wait-=H;
  if(S.wait<=0){
   S.wait=Math.max(.55,.9-D*.06)/(1+Math.max(0,D-6)*.05);
@@ -274,7 +286,7 @@ function step(){
 function die(){
  state='over';overAt=performance.now();shake=14;burst(S.x,S.y,SKINS[save.skin][1],45);beep(200,.35,'sawtooth',40);buzz([30,30,60]);
  const k=key(),prev=save.best[k]||0,n=S.score;save.best[k]=Math.max(prev,n);const m=Math.floor(S.h),old=save.high||0,un=[];save.high=Math.max(old,m);
- const st=save.st,news=[];st.runs++;if(mode==='daily'&&n>=500&&save.dlast!==today()){const y=new Date(Date.now()-864e5),yd=y.getFullYear()*10000+(y.getMonth()+1)*100+y.getDate();save.dstreak=save.dlast===yd?(save.dstreak||0)+1:1;save.dlast=today();const pay=50+10*Math.min(10,save.dstreak);save.coins+=pay;S.coins+=pay}st.height=Math.max(st.height,m);
+ const st=save.st,news=[];st.runs++;st.height=Math.max(st.height,m);
 
  st.gems=(st.gems||0)+S.coins;news.push(...S.news);store();
  setTimeout(()=>{if(state!=='over')return;show(`<b class="big">${n}</b><p>Zone ${S.zone+1} · ${m} m climbed</p><p class="gems">◆ +${S.coins}</p>${save.opt.popBest&&n>prev?'<p class="win">New high score!</p>':''}${S.news.filter(t=>save.opt[t[0]==='✓'?'popGoal':'popRelic']).map(t=>`<p class="win">${t}</p>`).join('')}<button class="main" data-a="go">Restart</button><button data-a="menu">Menu</button>`)},250);
@@ -284,7 +296,7 @@ function menu(){
  state='menu';reset();const b=m=>save.best['snare-'+m]||0;
  show(`<h1 class="logo">SKY<br>SNARE</h1><p class="pill">◆ ${save.coins}</p>
  <button class="main" data-a="endless">Play</button><p class="best">Best ${b('endless')}</p>
- <div class="modes"><button data-a="daily"><span>📅</span>Daily challenge<small>${save.dlast===today()?'✓ Reward claimed':save.dstreak?'Streak '+save.dstreak:'New every day'}</small></button><button data-v="puzzles"><span>🧩</span>Puzzles<small>${save.pz.filter(Boolean).length} of ${PZ.length} solved</small></button></div>
+ <div class="modes"><button data-a="daily"><span>📅</span>Daily challenge<small>${save.dlast===today()?'✓ Finished':(save.best['snare-daily'+today()]||0).toLocaleString()+' / '+target().toLocaleString()}</small></button><button data-v="puzzles"><span>🧩</span>Puzzles<small>${save.pz.filter(Boolean).length} of ${PZ.length} solved</small></button></div>
  <div class="dock">${[['shop','🎨','Shop',''],['relics','🏺','Relics',save.relics.length+'/16'],['goals','🎯','Goals',GOALS.filter(q=>save.goals.includes(q[0])).length+'/'+GOALS.length],['stats','📊','Stats','']].map(([v,i,n,c])=>`<button data-v="${v}"><span>${i}</span>${n}<small>${c||'&nbsp;'}</small></button>`).join('')}</div>
  <div class="row foot"><button data-v="help">Help</button><button data-v="settings">Settings</button></div>`);
 }
@@ -303,7 +315,7 @@ function view(v){
   h='<h2>How to play</h2>'
   +card('Controls','Drag anywhere to move. Circle enemies and touch your trail to close the loop. Do not bump into them.')
   +card('Scoring','<p style="margin:0 0 4px">The more you catch in one loop, the more each enemy is worth.</p>'+pts('1 enemy × 20','20')+pts('2 enemies × 40','80')+pts('3 enemies × 60','180')+pts('5 enemies × 100','500')+pts('Boss bonus','+300')+pts('1st quick catch','+25')+pts('2nd in a row','+50')+pts('4th and later','+100')+'<p>A quick catch is within 3 seconds of your last one. Each one in a row adds 25 more, up to 100.</p>')
-  +card('Enemies',row('#ff3fa4','●','Pink','Circles hunt you, hexagons drift.')+row('#ffe45c','▲','Cutter','Cuts your trail.')+row('#5dffb0','◎','Armoured','Needs two loops.')+row('#ff8a1f','⬢','Bomb','Loop it to blast its neighbours.')+row('#ff3030','◆','Mine','Loop one and you catch nothing, but the mine is removed.')+row('#b46bff','●●','Splitter','From zone 8. Breaks into two small enemies when caught.')+row('#c9895a','➤','Stalker','From zone 10. Creeps closer, flashes, then dashes at you. One loop catches it.')+row('#4d7cff','✹','Boss','Turns up every few zones, from zone 3 or 4. Calls minions. Its number is the loops it needs. Beat it for 100 gems and a relic.'))
+  +card('Enemies',[['#ff3fa4','●','Pink','Circles hunt, hexagons drift.',1],['#ff8a1f','⬢','Bomb','Loop it to blast neighbors.',1],['#ffe45c','▲','Cutter','Cuts your trail.',2],['#4d7cff','✹','Boss','Number is loops needed. Pays 100 gems.','3+'],['#5dffb0','◎','Armored','Needs two loops.',4],['#ff3030','◆','Mine','Looping it wastes the loop.',6],['#b46bff','●●','Splitter','Breaks into two when caught.',8],['#c9895a','➤','Stalker','Flashes, then dashes at you.',10]].map(([c,i,n,t,z])=>`<div class="foe"><i style="color:${c};${i.length>1?'font-size:9px':''}">${i}</i><span><b>${n}</b>${t}</span><em>Zone ${z}</em></div>`).join(''))
   +card('Pickups',row('#7ff6ff','◆','Gem','Buys balls and trails.')+row('#fff','●','Power-up','Longer trail, speed, shield, slower enemies, an instant explosion or 8 gems. Timed ones last 10 seconds.')+row('#ffd447','◯','Relic','From zone 3. Only bosses drop them, about every other kill. Later sets need deeper bosses. A full set pays 500 gems and gives a permanent bonus.'))}
  if(v==='goals'){const done=id=>save.goals.includes(id);
   const q=id=>GOALS.find(x=>x[0]===id),[,ids]=LEVELS.find(l=>l[0]===gtab),
@@ -312,7 +324,11 @@ function view(v){
  if(v==='puzzles')h='<h2>Puzzles</h2><p>Catch every enemy within the loop limit. A mine inside a loop wastes it.</p>'+PZ.map((p,i)=>`<button data-pz="${i}" ${!i||save.pz[i-1]?'':'disabled style="opacity:.4"'}>${save.pz[i]?'✓ ':''}${i+1}. ${p[0]} <small>${p[1]} loop${p[1]>1?'s':''}</small></button>`).join('');
  if(v==='relics')h=`<h2>Relics</h2>`+[0,1,3,2].map(j=>{const n=SETS[j],got=[0,1,2,3].filter(i=>save.relics.includes(j*4+i)).length;return `<div class="card${got===4?' full':''}"><div class="head"><span>${n}${got<4?` <small class="zn">Zone ${SETZONE[j]}+</small>`:''}</span><span>${got===4?'✓ +'+SETPAY:got+' of 4 · +'+SETPAY}</span></div><div class="slots">${[0,1,2,3].map(i=>{const id=j*4+i,ok=save.relics.includes(id);return `<div class="${ok?'':'locked'}"><i>${ICONS[id]}</i>${RELICS[id]}</div>`}).join('')}</div><div class="perk${got===4?' on':''}"><b>${got===4?'✓ Active':'🔒 Bonus'}</b><span>${SETPERK[j]}</span></div></div>`}).join('');
  if(v==='stats'){const n=x=>(x||0).toLocaleString();
-  h='<h2>Stats</h2><div class="stats">'+[[n(save.best[key()]),'Best score'],[n(save.high)+' m','Highest climb · zone '+(1+Math.floor((save.high||0)/ZM))],[n(save.st.runs),'Runs'],[n(save.st.gems),'Gems collected'],[n(save.st.kills),'Enemies caught'],[n(save.st.chain),'Most caught in one loop']].map(([v,l])=>`<div class="stat"><b>${v}</b>${l}</div>`).join('')+'</div>'+[['Goals',GOALS.filter(q=>save.goals.includes(q[0])).length,GOALS.length],['Relics',save.relics.length,16],['Balls',save.owned.length,SKINS.length],['Trails',save.ownedT.length,TRAILS.length-HIDE.length],['Catch effects',save.ownedB.length,BURSTS.length],['Skies',save.ownedS.length,SKIES.length]].map(([l,a,b])=>`<div class="card left"><div class="head"><span>${l}</span><span>${a} of ${b}</span></div><div class="track"><div style="width:${100*a/b}%"></div></div></div>`).join('')}
+  const st=save.st,box=(t,l)=>`<div class="sec">${t}</div><div class="stats">${l.map(([v,k])=>`<div class="stat"><b>${v}</b>${k}</div>`).join('')}</div>`;
+  h='<h2>Stats</h2>'+box('Records',[[n(save.best[key()]),'Best score'],[n(save.high)+' m','Highest climb · zone '+(1+Math.floor((save.high||0)/ZM))],[n(st.chain),'Most caught in one loop'],[n(st.streak),'Longest quick catch streak']])
+  +box('All time',[[n(st.runs),'Runs'],[n(st.kills),'Enemies caught'],[n(st.loops),'Loops closed'],[n(st.bosses),'Bosses defeated'],[n(st.bombs),'Bombs set off'],[n(st.gems),'Gems collected']])
+  +box('Challenges',[[n((d=>save.dlast>=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()?save.dstreak:0)(new Date(Date.now()-864e5))),'Daily streak'],[n(save.dbest),'Best daily streak'],[n(save.dcount),'Daily challenges finished'],[save.pz.filter(Boolean).length+' of '+PZ.length,'Puzzles solved']])
+  +'<div class="sec">Collection</div>'+[['Goals',GOALS.filter(q=>save.goals.includes(q[0])).length,GOALS.length],['Relics',save.relics.length,16],['Balls',save.owned.length,SKINS.length],['Trails',save.ownedT.length,TRAILS.length-HIDE.length],['Catch effects',save.ownedB.length,BURSTS.length],['Skies',save.ownedS.length,SKIES.length]].map(([l,a,b])=>`<div class="card left"><div class="head"><span>${l}</span><span>${a} of ${b}</span></div><div class="track"><div style="width:${100*a/b}%"></div></div></div>`).join('')}
  const at=v===shown?ui.scrollTop:0;shown=v;show('<div class="bar"><button data-a="menu">‹ Back</button></div>'+h);ui.className='sub';ui.scrollTop=at;preview();
 }
 const start=()=>{reset();state='play';ui.hidden=true;beep(440,.1,'square',880)};
@@ -453,7 +469,7 @@ function draw(){
   if(o.bar){g.fillStyle='#ffffff22';g.fillRect(130,60,100,3);g.fillStyle='#35f0ff';g.fillRect(130,60,100*(S.h%ZM)/ZM,3);g.fillStyle='#a294c9';g.font='600 12px sans-serif';g.fillText('Zone '+(S.zone+1)+' · '+Math.ceil(ZM-S.h%ZM)+' m to next',180,80)}
   if(o.score){g.fillStyle='#fff';g.font='800 34px sans-serif';g.fillText(S.score,180,40)}
   g.textAlign='center';g.font='700 15px sans-serif';if(S.hi>0){g.save();g.globalAlpha=Math.min(1,S.hi*2);g.font='800 19px sans-serif';g.fillStyle='#ffd447';g.fillText('New high score!',180,B.t+120);g.restore()}
- if(mode!=='endless'&&state==='play'){g.save();g.textAlign='center';g.font='700 13px sans-serif';g.fillStyle='#fff';g.globalAlpha=.75;g.fillText(mode==='puzzle'?PZ[pzl][0]+'  ·  loops left: '+loops:'Daily challenge',180,B.b-12);g.restore()}
+ if(mode!=='endless'&&state==='play'){g.save();g.textAlign='center';g.font='700 13px sans-serif';g.fillStyle='#fff';g.globalAlpha=.75;g.fillText(mode==='puzzle'?PZ[pzl][0]+'  ·  loops left: '+loops:(save.dlast===today()?'Daily challenge  ·  ✓ complete':'Daily challenge  ·  '+S.score.toLocaleString()+' / '+target().toLocaleString()),180,B.b-12);g.restore()}
  S.toasts.forEach((q,i)=>{g.globalAlpha=Math.min(1,q.t*2);g.fillStyle='#fff';g.fillText(q.text,180,B.b-76-i*22)});g.globalAlpha=1;S.floats.forEach(q=>{g.globalAlpha=Math.min(1,q.t*2);g.fillStyle=q.c||'#fff';g.fillText(q.text,Math.max(24,Math.min(336,q.x)),q.y)});g.globalAlpha=1;
   if(S.hold>0){g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.arc(S.x,S.y,R+8+S.hold*50,0,7);g.stroke()}
   if(o.gems){g.fillStyle='#7ff6ff';g.font='700 14px sans-serif';g.fillText('◆ '+S.coins,338,34)}
