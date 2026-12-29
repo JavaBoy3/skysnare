@@ -325,29 +325,36 @@ const TIERS=[['Basic','#8b7bb8'],['Rare','#35a0ff'],['Epic','#d45cff'],['Legenda
 const ballTier=p=>p<150?0:p<450?1:p<1100?2:3,trailTier=p=>p<150?0:p<400?1:p<900?2:3;
 function drawBall(x,y,i,t){
  const k=SKINS[i],c=k[1],q=ballTier(k[2]),ring=(r,w)=>{g.strokeStyle=g.shadowColor=c;g.lineWidth=w;g.shadowBlur=10;g.beginPath();g.arc(x,y,r,0,7);g.stroke();g.shadowBlur=0};
- const b=R-2,a=t*3,o=(d,p)=>[x+Math.cos(p)*d,y+Math.sin(p)*d];
- if(k[4]==='moon'){dot(x,y,b,c);dot(...o(4,a/3),b-3,'#10041f')}
- else if(k[4]==='orbit'){dot(x,y,b*.5,c);dot(...o(b-2,a),2,'#fff')}
- else if(k[4]==='eye'){dot(x,y,b,c);dot(x,y,b*.55,'#fff');dot(...o(1.5,a/2),2,'#10041f')}
- else if(k[4]==='yin'){dot(x,y,b,c);g.fillStyle='#222';g.beginPath();g.arc(x,y,b,a,a+3.14159);g.fill()}
- else if(k[4])dot(x,y,b,c,6,a/3);
- else if(k[3])dot(x,y,b,c,k[3],a);
- else dot(x,y,b,c);
- // Basic: no ring. Rare: thin ring. Epic: two turning arcs. Legendary: gold ring and one spark
- g.lineWidth=1.5;g.strokeStyle=q===3?'#ffd447':c;
- if(q===1||q===3){g.beginPath();g.arc(x,y,R+1,0,7);g.stroke()}
- if(q===2)for(const d of [0,3.14159]){g.beginPath();g.arc(x,y,R+1,a+d,a+d+1.9);g.stroke()}
- if(q===3)dot(...o(R+1,a*1.5),2.2,'#fff');
+ const a=q>=2?t*3:0,b=q===1?R+1:R-1,o=(d,p)=>[x+Math.cos(p)*d,y+Math.sin(p)*d],
+  disc=(r,f,px=x,py=y)=>{g.fillStyle=f;g.beginPath();g.arc(px,py,r,0,7);g.fill()},
+  arc=(r,w,f,from,len)=>{g.strokeStyle=f;g.lineWidth=w;g.beginPath();g.arc(x,y,r,from,from+len);g.stroke()};
+ // Legendary: pulsing aura behind the ball
+ if(q===3){const h=g.createRadialGradient(x,y,b*.5,x,y,R+4);h.addColorStop(0,c);h.addColorStop(1,'#0000');g.globalAlpha=.6+Math.sin(t*5)*.3;disc(R+4,h);g.globalAlpha=1}
+ // Basic: flat colour. Everything above it: a lit 3D orb
+ let body=c;if(q){body=g.createRadialGradient(x-b*.35,y-b*.35,1,x,y,b);body.addColorStop(0,'#fff');body.addColorStop(.4,c);body.addColorStop(1,'#1a0838')}
+ disc(b,body);
+ const e=k[4],ink=q?'#fff':'#10041f';
+ if(e==='moon'){disc(b*.7,ink);disc(b*.6,'#10041f',...o(3,a/2-.6))}
+ else if(e==='orbit'){g.strokeStyle=ink;g.lineWidth=1.5;g.beginPath();g.ellipse(x,y,b*.85,b*.32,a/2-.5,0,7);g.stroke();disc(2,ink)}
+ else if(e==='eye'){disc(b*.6,'#fff');disc(b*.32,'#10041f',...o(1.5,a/2))}
+ else if(e==='yin'){g.fillStyle='#10041f';g.beginPath();g.arc(x,y,b*.8,a,a+3.14159);g.fill();disc(b*.4,'#10041f',...o(b*.4,a));disc(b*.4,ink,...o(b*.4,a+3.14159))}
+ else if(e||k[3]||q>=2){const n=e?4:k[3]||5+i%3,star=!e&&!k[3];g.fillStyle=ink;g.beginPath();for(let j=0;j<(star?n*2:n);j++){const p=a-1.57+j*6.283/(star?n*2:n),d=b*(star&&j%2?.32:.7);g.lineTo(...o(d,p))}g.fill()}
+ // Epic: two bright arcs turning around it
+ if(q===2)for(const d of [0,3.14159])arc(R+2,2,c,t*4+d,1.8);
+ // Legendary: spinning gold, pink and blue rim with three sparks
+ if(q===3){['#ffd447','#ff3fa4','#35f0ff'].forEach((f,j)=>{arc(R+1,2.5,f,t*3+j*2.094,1.9);disc(1.6,'#fff',...o(R+3,-t*4+j*2.094))})}
 }
 function drawTrail(p,i,t,c){
  if(p.length<2)return;const q=trailTier(TRAILS[i][1]),col=i===2?`hsl(${t*120%360},100%,65%)`:TRAILS[i][2]||c,line=(w,s,glow)=>{path(p);g.strokeStyle=g.shadowColor=s;g.lineWidth=w;g.shadowBlur=glow;g.stroke();g.shadowBlur=0};
- g.lineCap=g.lineJoin='round'; const st=TRAILS[i][3],W=[2.5,3.5,4,4][q],G=[0,6,9,12][q];
- if(st==='dots'){for(let j=0;j<p.length;j+=3)dot(p[j].x,p[j].y,W*.6,col,8)}
+ g.lineCap=g.lineJoin='round'; const st=TRAILS[i][3],W=[3,4,4.5,4.5][q],G=[0,10,12,14][q];
+ if(st==='dots'){for(let j=0;j<p.length;j+=3)dot(p[j].x,p[j].y,W*.65,col,8)}
  else if(st==='twin'){line(W+2,col,G);line(W-1,'#10041f',0)}
- else if(st==='spark'){line(1.5,col,G);for(let j=2;j<p.length;j+=4)dot(p[j].x,p[j].y+Math.sin(t*9+j)*4,1.5,'#fff',4,t)}
+ else if(st==='spark'){g.beginPath();p.forEach((o,j)=>g.lineTo(o.x,o.y+(j%2?3:-3)));g.strokeStyle=g.shadowColor=col;g.lineWidth=W*.6;g.shadowBlur=G;g.stroke();g.shadowBlur=0}
  else{if(i===1)g.setLineDash([8,7]);line(W,col,G);g.setLineDash([]);if(i===3)line(1.5,'#10041f',0)}
- if(q>=2&&st!=='twin')line(1.2,'#fff',0);
- if(q===3)for(let j=3;j<p.length;j+=5)dot(p[j].x+Math.sin(t*9+j)*6,p[j].y+Math.cos(t*7+j)*6,1.6,'#ffd447',4,t)
+ // Rare and up: white core. Epic and up: pulses running along it. Legendary: gold wave and sparks
+ if(q>=1&&st!=='twin'&&st!=='dots')line(1.6,'#fff',0);
+ if(q>=2)for(let j=0;j<p.length;j++)if((j+Math.floor(t*18))%6===0)dot(p[j].x,p[j].y,3,'#fff',8)
+ if(q===3){g.beginPath();p.forEach((o,j)=>g.lineTo(o.x+Math.sin(j*.8-t*9)*6,o.y+Math.cos(j*.8-t*9)*6));g.strokeStyle='#ffd447';g.lineWidth=1.5;g.stroke();for(let j=3;j<p.length;j+=4)dot(p[j].x+Math.sin(t*9+j)*8,p[j].y+Math.cos(t*7+j)*8,1.8,j%8<4?'#ff3fa4':'#35f0ff',4,t)}
 }
 const SHOP=()=>({balls:[SKINS,'owned','skin','s','ball',2,ballTier],trails:[TRAILS,'ownedT','trail','r','trail',1,trailTier],bursts:[BURSTS,'ownedB','burst','u','catch effect',1,trailTier]});
 let buy=null,gtab='Easy';
