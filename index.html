@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>Starlasso</title>
+<title>Skysnare</title>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Starlasso">
+<meta name="apple-mobile-web-app-title" content="Skysnare">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="claude:search" content="A neon arcade game played by dragging. Steer a glowing ball and close loops with its light trail to destroy enemies and collect gems, scoring more for bigger chains.">
 <style>
@@ -50,6 +50,13 @@ button.main{background:var(--c);border-color:var(--c);color:#0c0620;font-size:21
 .zn{margin-left:8px;padding:2px 8px;border-radius:20px;border:1px solid #35f0ff66;background:#35f0ff1a;color:#7ff6ff;font-size:11px;white-space:nowrap}
 .items button{box-sizing:border-box;width:100%;height:128px;overflow:hidden;justify-content:space-between;line-height:1.2}.items canvas{flex:none}
 .sub4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;width:min(320px,100%)}.sub4 button{width:100%;padding:8px 0;font-size:13px}.sub4 small{display:block;opacity:.7}.sub4 .on{border-color:#35f0ff;background:#35f0ff1f}
+.logo{background:linear-gradient(180deg,#fff,#35f0ff 55%,#b46bff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 14px #8b4dff99);font-size:60px;padding-right:8px}
+.pill{padding:4px 16px;border-radius:20px;background:#35f0ff1a;border:1px solid #35f0ff66;color:#7ff6ff;font-weight:700}
+.best{margin-top:-4px;opacity:.7;font-size:13px}
+.modes,.dock{display:grid;gap:8px;width:min(300px,100%)}.modes{grid-template-columns:1fr 1fr}.dock{grid-template-columns:repeat(4,minmax(0,1fr))}
+.modes button,.dock button{width:100%;display:flex;flex-direction:column;align-items:center;gap:3px;background:#8b4dff1f}
+.modes button{padding:12px 4px;font-size:14px}.modes span{font-size:24px}
+.dock button{padding:8px 0;font-size:12px}.dock span{font-size:20px}.modes small,.dock small{opacity:.65;font-size:11px}
 </style></head><body>
 <canvas id="cv"></canvas><div id="ui"></div><button id="pb" aria-label="Pause" hidden>❚❚</button>
 <script>
@@ -175,8 +182,6 @@ function inside(p,poly){let h=false;for(let i=0,j=poly.length-1;i<poly.length;j=
 function snare(loop){
  const hit=S.foes.filter(f=>f.born<=0&&inside(f,loop));
  if(hit.some(f=>f.kind==='mine')){S.foes=S.foes.filter(f=>!(f.kind==='mine'&&hit.includes(f)));S.pop={loop,l:.5,text:'Mine! Loop fizzled'};shake=10;beep(120,.3,'sawtooth',60);return}
- const G=S.foes.filter(f=>f.kind==='guard'&&!hit.includes(f));
- for(let i=hit.length-1;i>=0;i--){const f=hit[i];if(f.kind!=='boss'&&f.kind!=='guard'&&G.some(q=>Math.hypot(q.x-f.x,q.y-f.y)<65))hit.splice(i,1)}
  hit.forEach(f=>f.hp--);const got=hit.filter(f=>f.hp<=0);
  for(let i=0;i<got.length;i++){const b=got[i];if(b.kind!=='bomb')continue;burst(b.x,b.y,'#ff8a1f',40);boom();S.waves.push({x:b.x,y:b.y,t:.4,r:hasSet(3)?110:85});
   for(const f of S.foes)if(!got.includes(f)&&Math.hypot(f.x-b.x,f.y-b.y)<(hasSet(3)?110:85)){f.hp=f.kind==='boss'?f.hp-1:0;if(f.hp<=0)got.push(f)}}
@@ -211,7 +216,7 @@ function step(){
  const Z=S.zone,D=S.h/ZM,rise=(56+Math.min(44,D*5)+Math.max(0,D-8.8)*2.5)*H;S.h+=rise/4;for(const o of [...S.trail,...S.foes,...S.gems,...S.ups,...S.rels])o.y+=rise;
  for(const o of S.rels){o.life-=H;o.x+=o.vx*H;o.y+=o.vy*H;if(o.vx&&(o.x<20||o.x>340))o.vx=o.x<20?Math.abs(o.vx):-Math.abs(o.vx);if(o.y>relicFloor()){o.y=relicFloor();o.vy=-Math.abs(o.vy)}if(o.y<B.t+60)o.vy=Math.abs(o.vy)}S.rels=S.rels.filter(o=>o.life>0);
  S.safe-=H;S.banner-=H;check();
- const z=Math.floor(S.h/ZM);if(z>S.zone){S.zone=z;S.banner=3;if(mode==='endless'&&z===5)S.toasts.push({text:'New: splitters break in two',t:4});if(mode==='endless'&&z===7)S.toasts.push({text:'New: guards shield their neighbours',t:4});const bossNow=z>=S.nextBoss;if(bossNow)S.nextBoss=z+2+(Math.random()*3|0);if(bossNow)beep(90,1.2,'sawtooth',40);if(bossNow)S.foes.push({x:180,y:130,kind:'boss',hp:2+(Math.random()*3|0)+(z/5|0),born:2,vx:0,vy:0,chase:true});beep(520,.5,'sine',1040)}
+ const z=Math.floor(S.h/ZM);if(z>S.zone){S.zone=z;S.banner=3;if(mode==='endless'&&z===7)S.toasts.push({text:'New: splitters break in two',t:4});if(mode==='endless'&&z===9)S.toasts.push({text:'New: stalkers dash at you',t:4});const bossNow=z>=S.nextBoss;if(bossNow)S.nextBoss=z+2+(Math.random()*3|0);if(bossNow)beep(90,1.2,'sawtooth',40);if(bossNow)S.foes.push({x:180,y:130,kind:'boss',hp:2+(Math.random()*3|0)+(z/5|0),born:2,vx:0,vy:0,chase:true});beep(520,.5,'sine',1040)}
  for(const k in S.fx)if((S.fx[k]-=H)<=0)delete S.fx[k];
  const x=S.fx;S.max=1100+(x.long?300:0);S.life=4+(x.long?1:0);S.speed=520+(x.fast?90:0);S.shield=x.shield?1:0;
  for(const o of S.ups)o.life-=H;S.ups=S.ups.filter(o=>o.life>0);if(S.note)S.note.t-=H;for(const o of S.waves)o.t-=H;S.waves=S.waves.filter(o=>o.t>0);for(const o of S.floats){o.t-=H;o.y-=30*H}S.floats=S.floats.filter(o=>o.t>0);for(const o of S.toasts)o.t-=H;S.toasts=S.toasts.filter(o=>o.t>0);S.hi-=H;
@@ -237,11 +242,11 @@ function step(){
  if(S.wait<=0){
   S.wait=Math.max(.55,.9-D*.06)/(1+Math.max(0,D-6)*.05);
   const side=r()<.35,left=r()<.5,x=side?(left?B.l+2:B.r-2):25+r()*310,y=side?B.t+60+r()*(B.b-B.t)*.6:B.t+14;
-  const roll=r(),kind=r()<.1?'bomb':Z>2&&roll<.1?'mine':Z>1&&roll<.22?'armor':Z>0&&roll<.38?'cut':roll<.7?'chase':'drift',a=.4+r()*2.3;
+  const roll=r(),kind=r()<.1?'bomb':Z>4&&roll<.1?'mine':Z>2&&roll<.22?'armor':Z>0&&roll<.38?'cut':roll<.7?'chase':'drift',a=.4+r()*2.3;
   let k=kind;const T5=tw();
- if(k!=='bomb'&&k!=='mine'){if((S.zone>=5||T5===3)&&r()<(T5===3?.3:.1))k='split';else if(S.zone>=7&&r()<.06&&!S.foes.some(f=>f.kind==='guard'))k='guard'}
+ if(k!=='bomb'&&k!=='mine'){if((S.zone>=7||T5===3)&&r()<(T5===3?.3:.1))k='split';else if(S.zone>=9&&r()<.06&&!S.foes.some(f=>f.kind==='stalker'))k='stalker'}
  if(T5===0&&(k==='drift'||k==='chase'))k='armor';if(T5===4&&r()<.15)k='mine';if(T5===2)S.uwait=99;
- if(S.foes.length<Math.min(14,8+Z)+Math.max(0,Z-6>>1)&&Math.hypot(x-S.x,y-S.y)>90)S.foes.push({x,y,kind:k,cut:k==='cut',hp:k==='armor'?2:1,born:.9,vx:side?(left?1:-1):Math.cos(a),vy:side?r()-.3:Math.sin(a),chase:k==='chase'});
+ if(S.foes.length<Math.min(14,8+Z)+Math.max(0,Z-6>>1)&&Math.hypot(x-S.x,y-S.y)>90)S.foes.push({x,y,kind:k,cut:k==='cut',hp:k==='armor'?2:1,born:.9,vx:side?(left?1:-1):Math.cos(a),vy:side?r()-.3:Math.sin(a),chase:k==='chase'||k==='stalker'});
  }
  // no hiding: staying high or staying still draws a fast diver
  if(Math.hypot(S.x-S.ax,S.y-S.ay)>60){S.ax=S.x;S.ay=S.y;S.still=0}else S.still+=H;
@@ -256,7 +261,7 @@ function step(){
   if(f.born>0){f.born-=H;continue}
   if(f.kind==='boss'&&(f.call=(f.call||4)-H)<=0){f.call=4;for(const d of [-1,1])S.foes.push({x:f.x+d*40,y:f.y,kind:'drift',hp:1,born:.8,vx:d*.7,vy:.7})}
   if(f.chase){const u=S.x-f.x,v=S.y-f.y,q=Math.hypot(u,v)||1;f.vx=u/q;f.vy=v/q}
-  const k=f.dive?260*(S.fx.slow?.7:1):f.kind==='boss'?sp*.45:f.chase?sp*.65:sp*1.15;if(f.chase)f.y-=rise;f.x+=f.vx*k*H;f.y+=f.vy*k*H;
+  const k=f.dive?260*(S.fx.slow?.7:1):f.kind==='boss'?sp*.45:f.kind==='stalker'?sp*((S.t%2.6)<.5?1.7:.4):f.chase?sp*.65:sp*1.15;if(f.chase)f.y-=rise;f.x+=f.vx*k*H;f.y+=f.vy*k*H;
   if(f.x<B.l||f.x>B.r)f.dive=false,f.vx=f.x<B.l?Math.abs(f.vx):-Math.abs(f.vx);
   if(f.y<B.t)f.vy=Math.abs(f.vy);
   if(f.kind==='armor'&&f.y>relicFloor()&&(f.hops||0)<1){f.hops=(f.hops||0)+1;f.y=relicFloor();f.vy=-Math.max(.8,Math.abs(f.vy))}
@@ -277,11 +282,10 @@ function die(){
 function show(h){ui.className='';ui.innerHTML=h;ui.hidden=false;ui.scrollTop=0}
 function menu(){
  state='menu';reset();const b=m=>save.best['snare-'+m]||0;
- show(`<h1>STAR<br>LASSO</h1><p class="gems">◆ ${save.coins}</p>
- <button class="main" data-a="endless">Play</button><p>Best ${b('endless')}</p>
- <button data-a="daily">Daily run · ${TWISTS[dayN()%5][0]}</button><p>${TWISTS[dayN()%5][1]}${save.dstreak?' · streak '+save.dstreak:''}</p>
- <button data-v="puzzles">Puzzles ${save.pz.filter(Boolean).length}/${PZ.length}</button>
- <div class="grid">${[['shop','🎨','Shop',''],['relics','🏺','Relics',save.relics.length+'/16'],['goals','🎯','Goals',GOALS.filter(q=>save.goals.includes(q[0])).length+'/'+GOALS.length],['stats','📊','Stats','']].map(([v,i,n,c])=>`<button class="tile" data-v="${v}"><span>${i}</span>${n}${c?`<small>${c}</small>`:''}</button>`).join('')}</div>
+ show(`<h1 class="logo">SKY<br>SNARE</h1><p class="pill">◆ ${save.coins}</p>
+ <button class="main" data-a="endless">Play</button><p class="best">Best ${b('endless')}</p>
+ <div class="modes"><button data-a="daily"><span>📅</span>Daily challenge<small>${save.dlast===today()?'✓ Reward claimed':save.dstreak?'Streak '+save.dstreak:'New every day'}</small></button><button data-v="puzzles"><span>🧩</span>Puzzles<small>${save.pz.filter(Boolean).length} of ${PZ.length} solved</small></button></div>
+ <div class="dock">${[['shop','🎨','Shop',''],['relics','🏺','Relics',save.relics.length+'/16'],['goals','🎯','Goals',GOALS.filter(q=>save.goals.includes(q[0])).length+'/'+GOALS.length],['stats','📊','Stats','']].map(([v,i,n,c])=>`<button data-v="${v}"><span>${i}</span>${n}<small>${c||'&nbsp;'}</small></button>`).join('')}</div>
  <div class="row foot"><button data-v="help">Help</button><button data-v="settings">Settings</button></div>`);
 }
 let shown='';
@@ -299,7 +303,7 @@ function view(v){
   h='<h2>How to play</h2>'
   +card('Controls','Drag anywhere to move. Circle enemies and touch your trail to close the loop. Do not bump into them.')
   +card('Scoring','<p style="margin:0 0 4px">The more you catch in one loop, the more each enemy is worth.</p>'+pts('1 enemy × 20','20')+pts('2 enemies × 40','80')+pts('3 enemies × 60','180')+pts('5 enemies × 100','500')+pts('Boss bonus','+300')+pts('1st quick catch','+25')+pts('2nd in a row','+50')+pts('4th and later','+100')+'<p>A quick catch is within 3 seconds of your last one. Each one in a row adds 25 more, up to 100.</p>')
-  +card('Enemies',row('#ff3fa4','●','Pink','Circles hunt you, hexagons drift.')+row('#ffe45c','▲','Cutter','Cuts your trail.')+row('#5dffb0','◎','Armoured','Needs two loops.')+row('#ff8a1f','⬢','Bomb','Loop it to blast its neighbours.')+row('#ff3030','◆','Mine','Loop one and you catch nothing, but the mine is removed.')+row('#4d7cff','✹','Boss','Turns up every few zones, from zone 3 or 4. Calls minions. Its number is the loops it needs. Beat it for 100 gems and a relic.'))
+  +card('Enemies',row('#ff3fa4','●','Pink','Circles hunt you, hexagons drift.')+row('#ffe45c','▲','Cutter','Cuts your trail.')+row('#5dffb0','◎','Armoured','Needs two loops.')+row('#ff8a1f','⬢','Bomb','Loop it to blast its neighbours.')+row('#ff3030','◆','Mine','Loop one and you catch nothing, but the mine is removed.')+row('#b46bff','●●','Splitter','From zone 8. Breaks into two small enemies when caught.')+row('#c9895a','➤','Stalker','From zone 10. Creeps closer, flashes, then dashes at you. One loop catches it.')+row('#4d7cff','✹','Boss','Turns up every few zones, from zone 3 or 4. Calls minions. Its number is the loops it needs. Beat it for 100 gems and a relic.'))
   +card('Pickups',row('#7ff6ff','◆','Gem','Buys balls and trails.')+row('#fff','●','Power-up','Longer trail, speed, shield, slower enemies, an instant explosion or 8 gems. Timed ones last 10 seconds.')+row('#ffd447','◯','Relic','From zone 3. Only bosses drop them, about every other kill. Later sets need deeper bosses. A full set pays 500 gems and gives a permanent bonus.'))}
  if(v==='goals'){const done=id=>save.goals.includes(id);
   const q=id=>GOALS.find(x=>x[0]===id),[,ids]=LEVELS.find(l=>l[0]===gtab),
@@ -442,14 +446,14 @@ function draw(){
  for(const o of S.rels){if(o.life<2&&o.life*8%2<1)continue;g.strokeStyle=g.shadowColor='#ffd447';g.shadowBlur=18;g.lineWidth=3;g.beginPath();g.arc(o.x,o.y,19,0,7);g.stroke();g.shadowBlur=0;g.fillStyle='#fff';g.textAlign='center';g.font='22px sans-serif';g.fillText(ICONS[o.id],o.x,o.y+8)}
  if(save.opt.wave)for(const o of S.waves){g.strokeStyle='#ff8a1f';g.lineWidth=1.5;g.globalAlpha=Math.min(.42,o.t*1.6);g.beginPath();g.arc(o.x,o.y,(o.r||85)*Math.min(1,(.4-o.t)/.25),0,7);g.stroke();g.globalAlpha=1}
  for(const o of S.gems)dot(o.x,o.y,7,'#7ff6ff',4);
- for(const f of S.foes){if(f.kind==='boss'&&f.born<=0){dot(f.x,f.y,25+Math.sin(S.t*5)*2,'#2f5bff',8,S.t);dot(f.x,f.y,16,'#0b1650',6,-S.t*2);g.strokeStyle=g.shadowColor='#7aa2ff';g.shadowBlur=14;g.lineWidth=2;for(const q of [0,3.14]){g.beginPath();g.arc(f.x,f.y,32,S.t*2+q,S.t*2+q+1.8);g.stroke()}g.shadowBlur=0;g.fillStyle='#fff';g.textAlign='center';g.font='800 18px sans-serif';g.fillText(f.hp,f.x,f.y+6);continue}if(f.kind==='guard'){g.save();g.setLineDash([4,6]);g.strokeStyle='#ffffff88';g.lineWidth=1.5;g.beginPath();g.arc(f.x,f.y,65,0,7);g.stroke();g.restore()}if(f.kind==='split'&&f.born<=0){dot(f.x-6,f.y,7,'#ffa6f0');dot(f.x+6,f.y,7,'#ffa6f0');continue}const col=f.kind==='guard'?'#ffffff':f.kind==='boss'?'#4d7cff':f.kind==='bomb'?'#ff8a1f':f.cut?'#ffe45c':f.kind==='mine'?'#ff3030':f.kind==='armor'?'#5dffb0':'#ff3fa4';if(f.hp>1&&f.born<=0){g.strokeStyle=col;g.lineWidth=2;g.beginPath();g.arc(f.x,f.y,16,0,7);g.stroke()}if(f.born>0){g.strokeStyle=col;g.beginPath();g.arc(f.x,f.y,8+f.born*22,0,7);g.stroke()}else dot(f.x,f.y,10,col,f.cut?3:f.kind==='mine'?4:f.chase?20:6,S.t*(f.cut?6:1))}
+ for(const f of S.foes){if(f.kind==='boss'&&f.born<=0){dot(f.x,f.y,25+Math.sin(S.t*5)*2,'#2f5bff',8,S.t);dot(f.x,f.y,16,'#0b1650',6,-S.t*2);g.strokeStyle=g.shadowColor='#7aa2ff';g.shadowBlur=14;g.lineWidth=2;for(const q of [0,3.14]){g.beginPath();g.arc(f.x,f.y,32,S.t*2+q,S.t*2+q+1.8);g.stroke()}g.shadowBlur=0;g.fillStyle='#fff';g.textAlign='center';g.font='800 18px sans-serif';g.fillText(f.hp,f.x,f.y+6);continue}if(f.kind==='stalker'&&f.born<=0){const warn=(S.t%2.6)>2.1&&S.t*10%2<1;g.save();g.translate(f.x,f.y);g.rotate(Math.atan2(S.y-f.y,S.x-f.x));g.fillStyle=g.shadowColor=warn?'#ffe0c2':'#c9895a';g.shadowBlur=14;g.beginPath();g.moveTo(15,0);g.lineTo(-11,-11);g.lineTo(-5,0);g.lineTo(-11,11);g.fill();g.restore();continue}if(f.kind==='split'&&f.born<=0){dot(f.x-6,f.y,7,'#b46bff');dot(f.x+6,f.y,7,'#b46bff');continue}const col=f.kind==='boss'?'#4d7cff':f.kind==='bomb'?'#ff8a1f':f.cut?'#ffe45c':f.kind==='mine'?'#ff3030':f.kind==='armor'?'#5dffb0':'#ff3fa4';if(f.hp>1&&f.born<=0){g.strokeStyle=col;g.lineWidth=2;g.beginPath();g.arc(f.x,f.y,16,0,7);g.stroke()}if(f.born>0){g.strokeStyle=col;g.beginPath();g.arc(f.x,f.y,8+f.born*22,0,7);g.stroke()}else dot(f.x,f.y,10,col,f.cut?3:f.kind==='mine'?4:f.chase?20:6,S.t*(f.cut?6:1))}
  if(state!=='over'&&state!=='menu')drawBall(S.x,S.y,save.skin,S.t);
  for(const p of parts){g.globalAlpha=Math.min(1,p.l*2);bit(p.x,p.y,p.c,p.k,p.vx,p.vy,p.l)}g.globalAlpha=1;
  if(state==='play'){const o=save.opt;g.textAlign='center';
   if(o.bar){g.fillStyle='#ffffff22';g.fillRect(130,60,100,3);g.fillStyle='#35f0ff';g.fillRect(130,60,100*(S.h%ZM)/ZM,3);g.fillStyle='#a294c9';g.font='600 12px sans-serif';g.fillText('Zone '+(S.zone+1)+' · '+Math.ceil(ZM-S.h%ZM)+' m to next',180,80)}
   if(o.score){g.fillStyle='#fff';g.font='800 34px sans-serif';g.fillText(S.score,180,40)}
   g.textAlign='center';g.font='700 15px sans-serif';if(S.hi>0){g.save();g.globalAlpha=Math.min(1,S.hi*2);g.font='800 19px sans-serif';g.fillStyle='#ffd447';g.fillText('New high score!',180,B.t+120);g.restore()}
- if(mode!=='endless'&&state==='play'){g.save();g.textAlign='center';g.font='700 13px sans-serif';g.fillStyle='#fff';g.globalAlpha=.75;g.fillText(mode==='puzzle'?PZ[pzl][0]+'  ·  loops left: '+loops:'Daily: '+TWISTS[tw()][0],180,B.b-12);g.restore()}
+ if(mode!=='endless'&&state==='play'){g.save();g.textAlign='center';g.font='700 13px sans-serif';g.fillStyle='#fff';g.globalAlpha=.75;g.fillText(mode==='puzzle'?PZ[pzl][0]+'  ·  loops left: '+loops:'Daily challenge',180,B.b-12);g.restore()}
  S.toasts.forEach((q,i)=>{g.globalAlpha=Math.min(1,q.t*2);g.fillStyle='#fff';g.fillText(q.text,180,B.b-76-i*22)});g.globalAlpha=1;S.floats.forEach(q=>{g.globalAlpha=Math.min(1,q.t*2);g.fillStyle=q.c||'#fff';g.fillText(q.text,Math.max(24,Math.min(336,q.x)),q.y)});g.globalAlpha=1;
   if(S.hold>0){g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.arc(S.x,S.y,R+8+S.hold*50,0,7);g.stroke()}
   if(o.gems){g.fillStyle='#7ff6ff';g.font='700 14px sans-serif';g.fillText('◆ '+S.coins,338,34)}
