@@ -93,10 +93,10 @@ const PERKS={long:['Longer trail',10],fast:['Faster ball',10],shield:['Shield',1
 const ZM=200,TRAILS=[['Glow',0],['Dashed',30],['Rainbow',1500],['Twin',250],['Gold',350,'#ffd447'],['Mint',70,'#5dffb0'],['Comet',650,'#ffffff'],['Rose',50,'#ff3fa4'],['Ember',90,'#ff8a1f'],['Violet',110,'#b46bff'],['Lime',200,'#b6ff3b'],['Sky',300,'#59a8ff'],['Ruby',500,'#ff2050'],['Ice',800,'#bfe9ff'],['Sun',1200,'#ffe45c'],['Royal',1800,'#5a4dff'],['Dots',140,'#7dffea','dots'],['Beads',420,'#ff9ad5','dots'],['Sparkle',750,'#fff2a8','spark'],['Laser',1000,'#ff3030','twin'],['Stardust',1600,'#b9a6ff','spark'],['Aurora',2400,'#4dffc3','twin']];
 const RELICS=['Moon Shard','Star Map','Tiny Comet','Night Lens','Silk Ribbon','Golden Thread','Kite String','Long Scarf','Sun Gear','Old Key','Brass Bell','Pocket Watch','Powder Keg','Firecracker','Lava Rock','Fire Opal'];
 const GOALS=[['c6','Catch 6 in one loop',35,c=>c.n>=6],
-['l800g','Score 1,500 in one loop',40,c=>c.pts>=1500],
+['l800g','Score 300 in one loop',40,c=>c.pts>=300],
 ['q5','Make 5 quick catches in a row',40,c=>S.tally.q>=5],
-['s3000','Score 5,000 in one run',40,c=>S.score>=5000],
-['by2500_3','Score 4,000 by zone 3',45,c=>S.score>=4000&&Math.floor(S.h/ZM)<3],
+['s3000','Score 1,200 in one run',40,c=>S.score>=1200],
+['by2500_3','Score 1,200 by zone 3',45,c=>S.score>=1200&&Math.floor(S.h/ZM)<3],
 ['z5','Reach zone 5',35,c=>Math.floor(S.h/ZM)>=4],
 ['pure800','Climb 800 m without a power-up',45,c=>S.h>=800&&!S.used],
 ['all60','Catch 60 enemies in one run',35,c=>S.tally.n>=60],
@@ -106,10 +106,10 @@ const GOALS=[['c6','Catch 6 in one loop',35,c=>c.n>=6],
 ['boss2','Defeat 2 bosses in one run',45,c=>S.tally.boss>=2],
 ['bc2','Catch a boss and 2 others in one loop',50,c=>c.boss&&c.n>=3],
 ['c10','Catch 10 in one loop',100,c=>c.n>=10],
-['l1500g','Score 3,500 in one loop',120,c=>c.pts>=3500],
+['l1500g','Score 600 in one loop',120,c=>c.pts>=600],
 ['q10','Make 10 quick catches in a row',110,c=>S.tally.q>=10],
-['s10000','Score 18,000 in one run',110,c=>S.score>=18000],
-['by6000_4','Score 10,000 by zone 4',130,c=>S.score>=10000&&Math.floor(S.h/ZM)<4],
+['s10000','Score 5,000 in one run',110,c=>S.score>=5000],
+['by6000_4','Score 3,000 by zone 4',130,c=>S.score>=3000&&Math.floor(S.h/ZM)<4],
 ['z9','Reach zone 9',100,c=>Math.floor(S.h/ZM)>=8],
 ['pure1400','Climb 1,400 m without a power-up',130,c=>S.h>=1400&&!S.used],
 ['all150','Catch 150 enemies in one run',100,c=>S.tally.n>=150],
@@ -119,10 +119,10 @@ const GOALS=[['c6','Catch 6 in one loop',35,c=>c.n>=6],
 ['boss3','Defeat 3 bosses in one run',130,c=>S.tally.boss>=3],
 ['bc4','Catch a boss and 4 others in one loop',140,c=>c.boss&&c.n>=5],
 ['c13','Catch 13 in one loop',220,c=>c.n>=13],
-['l2500g','Score 7,000 in one loop',265,c=>c.pts>=7000],
+['l2500g','Score 900 in one loop',265,c=>c.pts>=900],
 ['q16','Make 16 quick catches in a row',240,c=>S.tally.q>=16],
-['s25000','Score 50,000 in one run',240,c=>S.score>=50000],
-['by12000_5','Score 22,000 by zone 5',285,c=>S.score>=22000&&Math.floor(S.h/ZM)<5],
+['s25000','Score 12,000 in one run',240,c=>S.score>=12000],
+['by12000_5','Score 4,500 by zone 5',285,c=>S.score>=4500&&Math.floor(S.h/ZM)<5],
 ['z13','Reach zone 13',220,c=>Math.floor(S.h/ZM)>=12],
 ['pure2000','Climb 2,000 m without a power-up',285,c=>S.h>=2000&&!S.used],
 ['all250','Catch 250 enemies in one run',220,c=>S.tally.n>=250],
@@ -132,10 +132,10 @@ const GOALS=[['c6','Catch 6 in one loop',35,c=>c.n>=6],
 ['boss5','Defeat 5 bosses in one run',285,c=>S.tally.boss>=5],
 ['bc6','Catch a boss and 6 others in one loop',310,c=>c.boss&&c.n>=7],
 ['c17','Catch 17 in one loop',600,c=>c.n>=17],
-['l4000g','Score 12,000 in one loop',720,c=>c.pts>=12000],
+['l4000g','Score 1,300 in one loop',720,c=>c.pts>=1300],
 ['q25','Make 25 quick catches in a row',660,c=>S.tally.q>=25],
-['s60000','Score 120,000 in one run',660,c=>S.score>=120000],
-['by30000_8','Score 60,000 by zone 8',780,c=>S.score>=60000&&Math.floor(S.h/ZM)<8],
+['s60000','Score 25,000 in one run',660,c=>S.score>=25000],
+['by30000_8','Score 10,000 by zone 8',780,c=>S.score>=10000&&Math.floor(S.h/ZM)<8],
 ['z18','Reach zone 18',600,c=>Math.floor(S.h/ZM)>=17],
 ['pure3000','Climb 3,000 m without a power-up',780,c=>S.h>=3000&&!S.used],
 ['all350','Catch 350 enemies in one run',600,c=>S.tally.n>=350],
@@ -185,7 +185,7 @@ const today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1
 const PZ=[['Horseshoe',1,'180,170 260,220 260,320 180,370 100,320 100,220 180,270m'],['Pinwheel',1,'180,140 180,200 180,340 180,400 70,270 120,270 240,270 290,270 120,200m 240,200m 120,340m 240,340m'],['Switchback',1,'90,150 180,150 270,150 90,270 180,270 270,270 90,390 180,390 270,390 90,210m 180,210m 180,330m 270,330m'],['Trident',1,'70,150 180,150 290,150 70,260 180,260 290,260 70,380 180,380 290,380 125,160m 125,260m 235,160m 235,260m'],['Revolving door',1,'90,160 270,160 90,380 270,380 180,140 180,400 180,235p 180,305p'],['Crossroads',2,'70,160a 290,160a 70,380a 290,380a 180,270 180,160m 180,380m 70,270m 290,270m'],['Eye of the storm',2,'180,140a 180,400a 70,270a 290,270a 100,180 260,360 260,180m 100,360m 180,270m'],['Gauntlet',2,'70,150a 180,150 290,150a 125,270 235,270 70,390a 180,390 290,390a 180,215p 180,325p 180,270m']];
 let pzl=0,loops=0;
 // score that completes each day's challenge, in the same order as TWISTS
-const TARGET=[800,2500,1000,1500,1000,1000,1000,1500],target=()=>TARGET[dayN()%TARGET.length];
+const TARGET=[500,1200,500,700,500,700,500,700],target=()=>TARGET[dayN()%TARGET.length];
 function dailyDone(){
  const y=new Date(Date.now()-864e5),yd=y.getFullYear()*10000+(y.getMonth()+1)*100+y.getDate();
  save.dstreak=save.dlast===yd?(save.dstreak||0)+1:1;save.dlast=today();save.dpay=dailyBase(save.dstreak);save.best['snare-daily'+today()]=Math.max(save.best['snare-daily'+today()]||0,S.score);save.dcount=(save.dcount||0)+1;save.dbest=Math.max(save.dbest||0,save.dstreak);
@@ -200,7 +200,7 @@ function puzzleLoop(){loops--;const won=!S.foes.some(f=>f.kind!=='mine');if(!won
 }
 const key=()=>'snare-'+(mode==='daily'?'daily'+today():mode);
 function reset(){
- S={br:{},cnt:{},big:0,t:0,x:180,y:420,tx:180,ty:420,trail:[],foes:[],gems:[],score:0,coins:0,wait:.3,gwait:2,n:0,pop:null,zone:0,banner:0,h:0,ups:[],uwait:10,streak:0,last:-9,rels:[],rwait:12,nextBoss:2+(Math.random()*2|0),waves:[],still:0,high:0,ax:180,ay:420,floats:[],toasts:[],hold:0,beat:false,fx:{},tally:{q:0,n:0,arm:0,bomb:0,gem:0,pw:0},news:[],used:false,hurt:false,count:0,bossAt:0,max:1100,life:4,speed:520,snap:16,shield:0,safe:0,rnd:seeded(mode==='daily'?today():Math.random()*1e9|0)};parts=[];
+ S={br:{},cnt:{},big:0,bestq:0,t:0,x:180,y:420,tx:180,ty:420,trail:[],foes:[],gems:[],score:0,coins:0,wait:.3,gwait:2,n:0,pop:null,zone:0,banner:0,h:0,ups:[],uwait:10,streak:0,last:-9,rels:[],rwait:12,nextBoss:2+(Math.random()*2|0),waves:[],still:0,high:0,ax:180,ay:420,floats:[],toasts:[],hold:0,beat:false,fx:{},tally:{q:0,n:0,arm:0,bomb:0,gem:0,pw:0},news:[],used:false,hurt:false,count:0,bossAt:0,max:1100,life:4,speed:520,snap:16,shield:0,safe:0,rnd:seeded(mode==='daily'?today():Math.random()*1e9|0)};parts=[];
 }
 function burst(x,y,c,n){for(let i=0,m=Math.round(n*[.7,.75,.85,.95][trailTier(BURSTS[save.burst||0][1])]);i<m;i++){const a=Math.random()*7,s=50+Math.random()*260;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:.3+Math.random()*.4,c,k:save.burst||0})}}
 // where segment ab meets segment cd, or null
@@ -228,16 +228,18 @@ function snare(loop){
  got.filter(f=>f.kind==='boss').forEach(bossDown);
  const n=got.length,st=save.st;if(n){st.loops++;st.kills+=n;st.chain=Math.max(st.chain,n);st.bosses+=got.filter(f=>f.kind==='boss').length;st.bombs+=got.filter(f=>f.kind==='bomb').length}
  if(n){const boss=got.some(f=>f.kind==='boss');if(S.h<400)S.count+=n;}
- if(!n&&hit.length&&S.t-S.last<3)S.last=S.t;
- {const cr=hit.filter(f=>f.hp>0&&f.kind!=='boss');if(cr.length&&mode!=='puzzle'){add('crack',20*cr.length,cr.length);if(save.opt.popScore)for(const f of cr)S.floats.push({x:f.x,y:f.y,text:'+20',t:1})}}
+ // every enemy looped is worth 10 more than the one before (armor counts each time); each quick catch in a row adds 15%, up to double
+ let pts=0;{const cracked=hit.filter(f=>f.hp>0&&f.kind!=='boss').length,bosses=got.filter(f=>f.kind==='boss').length,k=n-bosses+cracked;
+  if(k||bosses){S.tally.q=S.t-S.last<3?S.tally.q+1:0;S.last=S.t;S.bestq=Math.max(S.bestq,S.tally.q+1);
+   const base=(tw()===1?2:1)*(5*k*k+15*k),boost=Math.round(base*Math.min(1,.15*S.tally.q));pts=base+boost+300*bosses;
+   if(mode!=='puzzle'){if(k){S.big=Math.max(S.big,k);add('loops',base,k)}if(boost)add('streak',boost);if(bosses)add('boss',300*bosses,bosses);
+    if(save.opt.popScore)S.floats.push({x:loop.reduce((a,p)=>a+p.x,0)/loop.length,y:loop.reduce((a,p)=>a+p.y,0)/loop.length,text:'+'+pts,t:1})}}}
  store();if(!n&&!gem.length&&!up.length&&!rel.length)return;
  for(const f of got)if(f.kind==='split')for(const d of [-1,1])S.foes.push({x:f.x+d*22,y:f.y,kind:'drift',hp:1,born:.6,vx:d*.8,vy:.6});
- const quick=n&&S.t-S.last<3;if(n){S.last=S.t;S.tally.q=quick?S.tally.q+1:0}
- const bonus=n&&quick?25*Math.min(4,S.tally.q):0;
  const y=S.tally;if(n){y.n+=n;y.arm+=got.filter(f=>f.kind==='armor').length;y.bomb+=got.filter(f=>f.kind==='bomb').length}y.gem+=gem.length;y.pw+=up.length;y.rel=(y.rel||0)+rel.length;save.st.relicsRun=Math.max(save.st.relicsRun||0,y.rel);save.st.upsRun=Math.max(save.st.upsRun||0,y.pw);
  
- const loopPts=(tw()===1?2:1)*(n>=10?3:n>=5?2:1)*n*n*20,bossPts=got.filter(f=>f.kind==='boss').length*300,pts=loopPts+bossPts+bonus;if(n){S.big=Math.max(S.big,n);add('loops',loopPts,n);if(bossPts)add('boss',bossPts,bossPts/300);if(bonus)add('quick',bonus)}S.pop={loop,l:.35,text:S.pop&&S.pop.l>.9&&S.pop.text.startsWith('Goal')?S.pop.text:rel.length?found:up.length?PERKS[up[0].k][0]:n?(n>1?n+'× chain  +':'+')+pts:''};
- if(mode!=='puzzle')save.st.streak=Math.max(save.st.streak||0,S.tally.q);check({n,pts,gem:gem.length,boss:got.some(f=>f.kind==='boss'),blast:n-inLoop});if(pts)if(pts&&save.opt.popScore&&mode!=='puzzle')S.floats.push({x:loop.reduce((a,p)=>a+p.x,0)/loop.length,y:loop.reduce((a,p)=>a+p.y,0)/loop.length,text:'+'+pts,t:1});if(save.opt.popGem)gem.forEach(o=>S.floats.push({x:o.x,y:o.y,text:'+1',t:1,c:'#7ff6ff'}));const top=save.best[key()]||0;if(mode!=='puzzle'&&!S.beat&&top&&S.score>top){S.beat=true;if(save.opt.popBest)S.hi=3}beep(300+n*120,.22,'triangle',900+n*250);
+ S.pop={loop,l:.35,text:S.pop&&S.pop.l>.9&&S.pop.text.startsWith('Goal')?S.pop.text:rel.length?found:up.length?PERKS[up[0].k][0]:n?(n>1?n+'× chain  +':'+')+pts:''};
+ if(mode!=='puzzle')save.st.streak=Math.max(save.st.streak||0,S.tally.q);check({n,pts,gem:gem.length,boss:got.some(f=>f.kind==='boss'),blast:n-inLoop});if(save.opt.popGem)gem.forEach(o=>S.floats.push({x:o.x,y:o.y,text:'+1',t:1,c:'#7ff6ff'}));const top=save.best[key()]||0;if(mode!=='puzzle'&&!S.beat&&top&&S.score>top){S.beat=true;if(save.opt.popBest)S.hi=3}beep(300+n*120,.22,'triangle',900+n*250);
 }
 function step(){
  const hard=mode==='hard',r=S.rnd;S.t+=H;
@@ -287,7 +289,7 @@ function step(){
   S.foes.push({x,y,kind:'drift',hp:1,born:.7,dive:true,vx:(S.x-x)/q,vy:(S.y-y)/q})}
  S.gwait-=H;if(S.gwait<=0){S.gwait=3;if(S.gems.length<4)S.gems.push({x:30+r()*300,y:100+r()*300})}
  if(S.blast){S.blast=false;boom();S.waves.push({x:S.x,y:S.y,t:.4,r:130*reach()});const dead=S.foes.filter(f=>{if(f.born>0||Math.hypot(f.x-S.x,f.y-S.y)>130*reach())return false;f.hp=f.kind==='boss'?f.hp-1:0;return f.hp<=0});
-  S.foes=S.foes.filter(f=>!dead.includes(f));dead.forEach(f=>{burst(f.x,f.y,'#ff8a1f',20);add('blast',10);save.st.kills++;if(f.kind==='boss'){add('boss',200);bossDown(f)}})}
+  S.foes=S.foes.filter(f=>!dead.includes(f));dead.forEach(f=>{burst(f.x,f.y,'#ff8a1f',20);save.st.kills++;if(f.kind==='boss'){add('boss',300);bossDown(f)}else add('blast',20)})}
  const sp=(82+Math.min(68,D*8)+Math.max(0,D-8.5)*4)*(S.fx.slow?.7:1)*(tw()===1?1.2:1);
  for(const f of S.foes){
   if(f.born>0){f.born-=H;continue}
@@ -309,7 +311,7 @@ function die(){
  const st=save.st,news=[];st.runs++;st.height=Math.max(st.height,m);
 
  st.gems=(st.gems||0)+S.coins;news.push(...S.news);store();
- setTimeout(()=>{if(state!=='over')return;show(`<b class="big">${n}</b><p>Zone ${S.zone+1} · ${m} m climbed</p><div class="card sum"><div class="sumh">Points earned from</div>${[['loops','Looping enemies',c=>c+' caught · biggest loop '+S.big],['quick','Quick catches',c=>c+' in time'],['boss','Bosses',c=>c+' beaten'],['crack','Cracking armor',c=>c+' hit'+(c>1?'s':'')],['blast','Explosions',c=>c+' caught']].filter(([k])=>S.br[k]).map(([k,l,d])=>`<div class="pair"><span>${l}<small>${d(S.cnt[k])}</small></span><b>${S.br[k].toLocaleString()} pts</b></div>`).join('')||'<p>No points this run</p>'}<div class="pair tot"><span>Total</span><b>${n.toLocaleString()} pts</b></div></div><p class="gems">◆ +${S.coins}</p>${save.opt.popBest&&n>prev?'<p class="win">New high score!</p>':''}${S.news.filter(t=>save.opt[t[0]==='✓'?'popGoal':'popRelic']).map(t=>`<p class="win">${t}</p>`).join('')}<button class="main" data-a="go">Restart</button><button data-a="menu">Menu</button>`)},250);
+ setTimeout(()=>{if(state!=='over')return;show(`<b class="big">${n}</b><p>Zone ${S.zone+1} · ${m} m climbed</p><div class="card sum"><div class="sumh">Points earned from</div>${[['loops','Looping enemies',c=>c+' looped · biggest catch '+S.big],['streak','Streak boost',()=>'longest streak '+S.bestq+' in a row'],['boss','Bosses',c=>c+' beaten'],['blast','Explosions',c=>c+' caught']].filter(([k])=>S.br[k]).map(([k,l,d])=>`<div class="pair"><span>${l}<small>${d(S.cnt[k])}</small></span><b>${S.br[k].toLocaleString()} pts</b></div>`).join('')||'<p>No points this run</p>'}<div class="pair tot"><span>Total</span><b>${n.toLocaleString()} pts</b></div></div><p class="gems">◆ +${S.coins}</p>${save.opt.popBest&&n>prev?'<p class="win">New high score!</p>':''}${S.news.filter(t=>save.opt[t[0]==='✓'?'popGoal':'popRelic']).map(t=>`<p class="win">${t}</p>`).join('')}<button class="main" data-a="go">Restart</button><button data-a="menu">Menu</button>`)},250);
 }
 function show(h){ui.className='';ui.innerHTML=h;ui.hidden=false;ui.scrollTop=0}
 function modeButtons(){
@@ -344,7 +346,7 @@ function view(v){
   +card('Controls','Drag anywhere to move. Circle enemies and touch your trail to close the loop. Do not bump into them.')
   +card('Game modes',row('#35f0ff','▲','Endless','Climb as far as you can. Goals count here.')+row('#ffd447','★','Daily challenge','Reach the target for gems. Streaks pay up to 150. No relics.')+row('#b46bff','■','Puzzles','Catch everything within the loop limit. Mines waste a loop. 60 gems each.'))
   +card('Staying alive',row('#ff3fa4','!','Hits','One hit ends the run. A shield absorbs one.')+row('#35f0ff','〜','Trail','Fades after a few seconds and has a maximum length.')+row('#ff8a1f','➤','Divers','Staying still or near the top summons one.'))
-  +card('Scoring','<p style="margin:0 0 4px">The more you catch in one loop, the more each enemy is worth.</p>'+pts('1 enemy × 20','20')+pts('2 enemies × 40','80')+pts('3 enemies × 60','180')+pts('5 enemies, doubled','1,000')+pts('10 enemies, tripled','6,000')+pts('Cracking armor','20')+pts('Boss bonus','+300')+pts('1st quick catch','+25')+pts('2nd in a row','+50')+pts('4th and later','+100')+'<p>A quick catch is within 3 seconds of your last one. Each one in a row adds 25 more, up to 100.</p>')
+  +card('Scoring','<p style="margin:0 0 4px">Each enemy in a loop is worth 10 more than the one before. Armored enemies count every time you loop them.</p>'+pts('1 enemy','20')+pts('2 enemies','50')+pts('3 enemies','90')+pts('5 enemies','200')+pts('10 enemies','650')+pts('2nd quick catch in a row','+15%')+pts('3rd in a row','+30%')+pts('8th and later','double')+pts('Boss beaten','+300')+pts('Each explosion catch','+20')+'<p>A quick catch is within 3 seconds of your last one.</p>')
   +card('Enemies',[['#ff3fa4','●','Pink','Circles hunt, hexagons drift.',1],['#ff8a1f','⬢','Bomb','Loop it to blast neighbors.',1],['#ffe45c','▲','Cutter','Cuts your trail.',2],['#4d7cff','✹','Boss','Number is loops needed. Pays 100 gems.','3+'],['#5dffb0','◎','Armored','Needs two loops.',4],['#ff3030','◆','Mine','Looping it wastes the loop.',6],['#b46bff','●●','Splitter','Breaks into two when caught.',8],['#c9895a','➤','Stalker','Flashes, then dashes at you.',10]].map(([c,i,n,t,z])=>`<div class="foe"><i style="color:${c};${i.length>1?'font-size:9px':''}">${i}</i><span><b>${n}</b>${t}</span><em>Zone ${z}</em></div>`).join(''))
   +card('Pickups',row('#7ff6ff','◆','Gem','Buys balls and trails.')+row('#fff','●','Power-up','Longer trail, speed, shield, slower enemies, an instant explosion or 8 gems. Timed ones last 10 seconds.')+row('#ffd447','◯','Relic','From zone 3. Only bosses drop them, about every other kill, and never one you own. Later sets need deeper bosses. Each one makes you stronger in Endless, and a full set unlocks a ball you cannot buy.'))
   +card('Relic sets',[0,1,3,2].map(j=>row('#ffd447','◯',SETS[j]+' · zone '+SETZONE[j]+'+','Each relic: '+['enemy warning 0.1s longer','trail 2% longer','power-ups last 0.5s longer','blasts 6% wider'][j]+'. Full set: '+SKINS.find(k=>k[5]===j)[0]+' ball.')).join(''))
