@@ -21,7 +21,7 @@ h2{margin:0;font-size:30px}.gems{color:#7ff6ff;border:1px solid #7ff6ff55;border
 .head{display:flex;justify-content:space-between;font-weight:700;font-size:14px;color:#ffd447;margin-bottom:8px}
 .slots{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font-size:11px}.slots i{display:block;font-style:normal;font-size:28px}
 .locked{color:#c3b6ea}.locked i{filter:grayscale(1);opacity:.25}
-#pb{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:12px;width:44px;height:44px;padding:0;font-size:14px;background:#ffffff14;border-color:#ffffff33}#pb[hidden]{display:none}
+#pb{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:12px;width:44px;height:44px;padding:0;font-size:14px;background:#ffffff14;border-color:#ffffff33}#pb[hidden]{display:none}#hb{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;width:auto;margin:0;height:44px;padding:0 14px;font-size:13px;background:#ffd44722;border-color:#ffd447;color:#ffd447}#hb[hidden]{display:none}
 .left{text-align:left;font-size:14px;line-height:1.4}.left p{font-size:13px;margin:8px 0 0}
 .line{display:flex;gap:10px;margin-top:8px}.line i{font-style:normal;font-size:20px;width:24px;text-align:center}.line span{color:var(--dim)}.line b{color:var(--ink)}
 .pair{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #6b4cc044;padding:4px 0}
@@ -56,7 +56,8 @@ button.main{background:var(--c);border-color:var(--c);color:#0c0620;font-size:21
 .modes,.dock{display:grid;gap:8px;width:min(300px,100%)}.modes{grid-template-columns:1fr 1fr;align-items:stretch;margin-inline:auto}.modes button{justify-content:flex-start;margin:0;text-align:center}.dock{grid-template-columns:repeat(4,minmax(0,1fr))}
 .modes button,.dock button{width:100%;display:flex;flex-direction:column;align-items:center;gap:3px;background:#8b4dff1f}
 .modes button{padding:12px 14px 14px;font-size:15px}.modes span{font-size:26px;line-height:1.2}.modes i{width:100%;height:4px;border-radius:2px;background:#ffffff1f;overflow:hidden;margin-top:6px}.modes i b{display:block;height:100%;background:#35f0ff}.modes .done{border-color:#5dffb0;background:#5dffb026}.modes .done small{color:#5dffb0;opacity:1;font-weight:700}.modes .done i b{background:#5dffb0}
-.dock button{padding:8px 0;font-size:12px;justify-content:center;min-height:68px}.dock span{font-size:20px}.modes small,.dock small{opacity:.65;font-size:11px}
+.dock button{padding:8px 0;font-size:12px;justify-content:center;min-height:68px}.dock span{font-size:20px}.modes .wrap{position:relative;display:flex}.modes .wrap>button:first-child{height:100%}.modes .info{position:absolute;top:6px;right:6px;width:24px;height:24px;padding:0;margin:0;border-radius:50%;justify-content:center;font:italic 700 13px Georgia,serif;background:#0c062099}.modes span.cal{width:30px;height:32px;border-radius:6px;background:#fff;color:#1a0b33;font-size:15px;font-weight:800;line-height:19px;overflow:hidden;display:block}.cal em{display:block;background:#ff4d5e;color:#fff;font:700 8px/13px sans-serif;text-transform:uppercase;letter-spacing:.5px}
+.modes small,.dock small{opacity:.65;font-size:11px}
 .foe{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;padding:5px 0;text-align:left;font-size:12px;line-height:1.3}
 .foe i{font-style:normal;text-align:center;white-space:nowrap;font-size:16px}.foe b{display:block;font-size:13px}.foe span{color:var(--dim)}.foe b{color:var(--ink)}
 .foe em{font-style:normal;font-size:10px;padding:2px 7px;border-radius:10px;border:1px solid #35f0ff66;color:#7ff6ff;white-space:nowrap}
@@ -66,7 +67,7 @@ button.main{background:var(--c);border-color:var(--c);color:#0c0620;font-size:21
 #ui.home{background:#0c062080}
 .sum{font-size:14px;padding:4px 14px;width:min(260px,100%)}.sum small{display:block;font-size:11px;color:var(--dim)}.sumh{font-weight:700;color:#7ff6ff;text-align:left;padding:4px 0}.sum .tot{border:0;font-weight:800;font-size:16px;padding-top:8px}
 </style></head><body>
-<canvas id="cv"></canvas><div id="ui"></div><button id="pb" aria-label="Pause" hidden>❚❚</button>
+<canvas id="cv"></canvas><div id="ui"></div><button id="pb" aria-label="Pause" hidden>❚❚</button><button id="hb" hidden></button>
 <script>
 let g;const cv=document.getElementById('cv'),ui=document.getElementById('ui');
 g=cv.getContext('2d');
@@ -182,18 +183,20 @@ function seeded(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t
 const today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()};
 // puzzles: [name, loops allowed, enemies as x,y,type (d plain, a armored, m mine)]
 // m mine, p patrolling mine, a armored
-const PZ=[['Horseshoe',1,'180,170 260,220 260,320 180,370 100,320 100,220 180,270m'],['Pinwheel',1,'180,140 180,200 180,340 180,400 70,270 120,270 240,270 290,270 120,200m 240,200m 120,340m 240,340m'],['Switchback',1,'90,150 180,150 270,150 90,270 180,270 270,270 90,390 180,390 270,390 90,210m 180,210m 180,330m 270,330m'],['Trident',1,'70,150 180,150 290,150 70,260 180,260 290,260 70,380 180,380 290,380 125,160m 125,260m 235,160m 235,260m'],['Revolving door',1,'90,160 270,160 90,380 270,380 180,140 180,400 180,235p 180,305p'],['Crossroads',2,'70,160a 290,160a 70,380a 290,380a 180,270 180,160m 180,380m 70,270m 290,270m'],['Eye of the storm',2,'180,140a 180,400a 70,270a 290,270a 100,180 260,360 260,180m 100,360m 180,270m'],['Gauntlet',2,'70,150a 180,150 290,150a 125,270 235,270 70,390a 180,390 290,390a 180,215p 180,325p 180,270m']];
+const PZ=[['Horseshoe',1,'180,170 260,220 260,320 180,370 100,320 100,220 180,270m'],['Pinwheel',1,'180,140 180,200 180,340 180,400 70,270 120,270 240,270 290,270 120,200m 240,200m 120,340m 240,340m'],['Switchback',1,'90,150 180,150 270,150 90,270 180,270 270,270 90,390 180,390 270,390 90,210m 180,210m 180,330m 270,330m'],['Trident',1,'70,150 180,150 290,150 70,260 180,260 290,260 70,380 180,380 290,380 125,160m 125,260m 235,160m 235,260m'],['Revolving door',1,'90,160 270,160 90,380 270,380 180,140 180,400 180,235p 180,305p'],['Crossroads',2,'70,160a 290,160a 70,380a 290,380a 180,270 180,160m 180,380m 70,270m 290,270m'],['Eye of the storm',2,'180,140a 180,400a 70,270a 290,270a 100,180 260,360 180,180m 100,360m 180,270m'],['Gauntlet',2,'70,150a 180,150 290,150a 125,270 235,270 70,390a 180,390 290,390a 180,215p 180,325p 180,270m']];
 let pzl=0,loops=0;
 // score that completes each day's challenge, in the same order as TWISTS
+const HINTS=[['180,405 75,390 70,200 180,140 290,200 300,245 150,243 150,297 300,297 290,390'],['180,430 150,430 150,300 40,300 40,240 150,240 150,110 210,110 210,240 320,240 320,300 210,300 210,430'],['180,420 60,420 60,245 245,245 245,180 60,180 60,120 300,120 300,295 115,295 115,365 300,365 300,420'],['180,420 45,420 45,120 100,120 100,340 155,340 155,120 205,120 205,340 260,340 260,120 315,120 315,420'],['180,430 60,430 45,400 45,135 90,115 300,115 310,195 80,195 80,345 310,345 300,430'],['125,410 40,410 40,325 115,270 40,215 40,130 125,130 180,215 235,130 320,130 320,215 245,270 320,325 320,410 235,410 180,325'],['180,435 150,430 130,385 130,335 75,310 45,305 40,235 70,155 120,125 180,112 240,125 235,168 150,167 148,300 210,300 215,235 300,235 325,270 300,310 285,375 260,400 210,430'],['180,420 45,420 45,120 320,120 320,180 80,180 80,238 150,248 150,292 80,302 80,360 320,360 320,420', '180,420 315,420 315,120 40,120 40,180 280,180 280,238 210,248 210,292 280,302 280,360 40,360 40,420']],HINTPAY=15;
 const TARGET=[500,1200,500,700,500,700,500,700],target=()=>TARGET[dayN()%TARGET.length];
 function dailyDone(){
  const y=new Date(Date.now()-864e5),yd=y.getFullYear()*10000+(y.getMonth()+1)*100+y.getDate();
  save.dstreak=save.dlast===yd?(save.dstreak||0)+1:1;save.dlast=today();save.dpay=dailyBase(save.dstreak);save.best['snare-daily'+today()]=Math.max(save.best['snare-daily'+today()]||0,S.score);save.dcount=(save.dcount||0)+1;save.dbest=Math.max(save.dbest||0,save.dstreak);
- const pay=save.dpay;save.coins+=pay;S.coins+=pay;store();S.toasts.push({text:'Daily challenge complete! +'+pay+' gems',t:4});
-}save.pz=save.pz||[];if(!save.pzv){save.pz=[];save.pzv=2}
+ const pay=save.dpay;save.coins+=pay;S.coins+=pay;store();S.toasts.push({text:'Complete',t:4});
+}save.pz=save.pz||[];save.hints=save.hints||[];if(!save.pzv){save.pz=[];save.pzv=2}
 const TWISTS=[['Armor day','Plain enemies are armored'],['Double rush','Faster enemies, double loop points'],['Bare hands','No power-ups'],['Splitfest','Splitters from the start'],['Minefield','More mines'],['Boss rush','A boss can arrive every zone'],['Short leash','Your trail is much shorter'],['Bomb party','Bombs everywhere']];
 const dayN=()=>{const d=new Date();return Math.floor((d-d.getTimezoneOffset()*6e4)/864e5)},tw=()=>mode==='daily'?dayN()%TWISTS.length:-1;
-function puzzleStart(i){mode='puzzle';pzl=i;start();loops=PZ[i][1];S.foes=PZ[i][2].split(' ').map(q=>{const[x,y]=q.split(',').map(parseFloat),t=q.slice(-1);return{x,y,px:t==='p'?x:undefined,ph:y,kind:t==='m'||t==='p'?'mine':t==='a'?'armor':'drift',hp:t==='a'?2:1,born:0,vx:0,vy:0}})}
+function puzzleStart(i){mode='puzzle';pzl=i;start();loops=PZ[i][1];S.foes=PZ[i][2].split(' ').map(q=>{const[x,y]=q.split(',').map(parseFloat),t=q.slice(-1);return{x,y,px:t==='p'?x:undefined,ph:y,kind:t==='m'||t==='p'?'mine':t==='a'?'armor':'drift',hp:t==='a'?2:1,born:0,vx:0,vy:0}});
+ if(save.hints[i])S.hint=HINTS[i].map(h=>h.split(' ').map(q=>{const[x,y]=q.split(',').map(Number);return{x,y}}))}
 function puzzleLoop(){loops--;const won=!S.foes.some(f=>f.kind!=='mine');if(!won&&loops>0)return;
  state='over';overAt=performance.now();const pay=won&&!save.pz[pzl]?60:0;if(won)save.pz[pzl]=1;save.coins+=pay;store();
  setTimeout(()=>{if(state!=='over')return;show(`<h2>${won?'Solved!':loops<0?'They got away':'Out of loops'}</h2><p>${PZ[pzl][0]}</p>${pay?`<p class="gems">◆ +${pay}</p>`:''}${won&&pzl<PZ.length-1?`<button class="main" data-pz="${pzl+1}">Next puzzle</button>`:''}<button data-pz="${pzl}">${won?'Replay':'Try again'}</button><button data-v="puzzles">Puzzles</button><button data-a="menu">Menu</button>`)},450);
@@ -244,12 +247,12 @@ function snare(loop){
 function step(){
  const hard=mode==='hard',r=S.rnd;S.t+=H;
  const Z=S.zone,D=S.h/ZM,rise=(56+Math.min(44,D*5)+Math.max(0,D-8.8)*2.5)*H;const pz=mode==='puzzle';if(!pz)S.h+=rise/4;else if(Math.hypot(S.tx-S.x,S.ty-S.y)>2)S.go=true;
- for(const o of [...S.trail,...S.foes,...S.gems,...S.ups,...S.rels])o.y+=pz?(S.go?38*H:0):rise;
+ for(const o of [...S.trail,...S.foes,...S.gems,...S.ups,...S.rels,...(S.hint||[]).flat()])o.y+=pz?(S.go?38*H:0):rise;
  for(const o of S.rels){o.life-=H;o.x+=o.vx*H;o.y+=o.vy*H;if(o.vx&&(o.x<20||o.x>340))o.vx=o.x<20?Math.abs(o.vx):-Math.abs(o.vx);if(o.y>relicFloor()){o.y=relicFloor();o.vy=-Math.abs(o.vy)}if(o.y<B.t+60)o.vy=Math.abs(o.vy)}S.rels=S.rels.filter(o=>o.life>0);
  S.safe-=H;S.banner-=H;check();if(mode==='daily'&&save.dlast!==today()&&S.score>=target())dailyDone();
  const z=Math.floor(S.h/ZM);if(z>S.zone){S.zone=z;S.banner=3;const bossNow=z>=S.nextBoss||(tw()===5&&!S.foes.some(f=>f.kind==='boss'));if(bossNow)S.nextBoss=z+2+(Math.random()*3|0);if(bossNow)beep(90,1.2,'sawtooth',40);if(bossNow)S.foes.push({x:180,y:130,kind:'boss',hp:2+(Math.random()*3|0)+(z/5|0),born:2,vx:0,vy:0,chase:true});beep(520,.5,'sine',1040)}
  for(const k in S.fx)if((S.fx[k]-=H)<=0)delete S.fx[k];
- const x=S.fx;S.max=(1100+(x.long?300:0))*(tw()===6?.6:1)*(1+.02*boost(1));if(mode==='puzzle'){S.max=2000;S.life=8}S.life=4+(x.long?1:0);S.speed=520+(x.fast?90:0);S.shield=x.shield?1:0;
+ const x=S.fx;S.max=(1100+(x.long?300:0))*(tw()===6?.6:1)*(1+.02*boost(1));S.life=4+(x.long?1:0);if(mode==='puzzle'){S.max=2000;S.life=8};S.speed=520+(x.fast?90:0);S.shield=x.shield?1:0;
  for(const o of S.ups)o.life-=H;S.ups=S.ups.filter(o=>o.life>0);if(S.note)S.note.t-=H;for(const o of S.waves)o.t-=H;S.waves=S.waves.filter(o=>o.t>0);for(const o of S.floats){o.t-=H;o.y-=30*H}S.floats=S.floats.filter(o=>o.t>0);for(const o of S.toasts)o.t-=H;S.toasts=S.toasts.filter(o=>o.t>0);S.hi-=H;
  S.uwait-=H;if(!pz&&S.uwait<=0){S.uwait=18;const k=Object.keys(PERKS);S.ups.push({life:6,x:40+r()*280,y:110+r()*200,k:k[r()*k.length|0]})}
  const dx=S.tx-S.x,dy=S.ty-S.y,d=Math.hypot(dx,dy),m=Math.min(d,S.speed*H);
@@ -317,8 +320,9 @@ function show(h){ui.className='';ui.innerHTML=h;ui.hidden=false;ui.scrollTop=0}
 function modeButtons(){
  const done=save.dlast===today(),score=save.best['snare-daily'+today()]||0,solved=save.pz.filter(Boolean).length,
   y=new Date(Date.now()-864e5),streak=save.dlast===y.getFullYear()*10000+(y.getMonth()+1)*100+y.getDate()?(save.dstreak||0)+1:1,
-  tile=(attr,icon,name,full,note,part)=>`<button ${attr} class="${full?'done':''}"><span>${icon}</span>${name}<small>${full?'✓ Complete':note}</small><i><b style="width:${full?100:Math.min(100,100*part)}%"></b></i></button>`;
- return tile('data-a="daily"','📅','Daily',done,'◆ '+dailyBase(streak),score/target())
+  now=new Date(),cal=`<em>${now.toLocaleString('en-US',{month:'short'})}</em>${now.getDate()}`,
+  tile=(attr,icon,name,full,note,part)=>`<button ${attr} class="${full?'done':''}"><span class="${icon===cal?'cal':''}">${icon}</span>${name}<small>${full?'✓ Complete':note}</small><i><b style="width:${full?100:Math.min(100,100*part)}%"></b></i></button>`;
+ return '<div class="wrap">'+tile('data-a="daily"',cal,'Daily',done,'Target '+target().toLocaleString()+' · ◆ '+dailyBase(streak),score/target())+'<button class="info" data-a="info" aria-label="About the daily challenge">i</button></div>'
   +tile('data-v="puzzles"','🧩','Puzzles',solved===PZ.length,solved+' of '+PZ.length,solved/PZ.length);
 }
 function menu(){
@@ -340,7 +344,7 @@ function view(v){
  if(v==='settings'){const sw=(label,on,attr)=>`<button class="opt" ${attr}><span>${label}</span><i class="sw${on?' on':''}"></i></button>`,o=save.opt;
   h='<h2>Settings</h2><div class="card"><div class="head">Sound and controls</div>'+sw('Sound effects',save.sound,'data-t="sound"')+sw('Music',o.music,'data-o="music"')+sw('Bomb shockwave',o.wave,'data-o="wave"')
   +`<button class="opt" data-o="sens"><span>Drag speed</span><b>${o.sens<1.2?'Slow':o.sens>1.6?'Fast':'Normal'}</b></button></div><div class="card"><div class="head">Show during play</div>`
-  +[['score','Score'],['gems','Gems'],['bar','Zone progress'],['names','Power-up names']].map(([k,l])=>sw(l,o[k],`data-o="${k}"`)).join('')+'</div><div class="card"><div class="head">Pop-ups</div>'+[['popGoal','Goal completed'],['popBest','New high score'],['popRelic','Relic found'],['popScore','Points earned'],['popGem','Gems picked up']].map(([k,l])=>sw(l,o[k],`data-o="${k}"`)).join('')+'</div>'}
+  +[['score','Score'],['gems','Gems'],['bar','Progress bar'],['names','Power-up names']].map(([k,l])=>sw(l,o[k],`data-o="${k}"`)).join('')+'</div><div class="card"><div class="head">Pop-ups</div>'+[['popGoal','Goal completed'],['popBest','New high score'],['popRelic','Relic found'],['popScore','Points earned'],['popGem','Gems picked up']].map(([k,l])=>sw(l,o[k],`data-o="${k}"`)).join('')+'</div>'}
  if(v==='help'){const row=(c,i,n,t)=>`<div class="line"><i style="color:${c}">${i}</i><span><b>${n}</b><br>${t}</span></div>`,card=(t,x)=>`<div class="card left"><div class="head">${t}</div>${x}</div>`,pts=(a,b)=>`<div class="pair"><span>${a}</span><b>${b}</b></div>`;
   h='<h2>How to play</h2>'
   +card('Controls','Drag anywhere to move. Circle enemies and touch your trail to close the loop. Do not bump into them.')
@@ -374,6 +378,7 @@ ui.addEventListener('click',e=>{
  if(gt){gtab=gt;view('goals');return}
  if(u){const i=+u;if(!save.ownedB.includes(i)){if(save.coins>=BURSTS[i][1])ask('bursts',i);return}save.burst=i;store();view('shop');return}
  if(a==='cancel'){b.closest('.modal').remove();return}
+ if(a==='info'){const m=document.createElement('div'),t=TWISTS[dayN()%TWISTS.length];m.className='modal';m.innerHTML=`<div class="card"><p><b>Daily challenge</b></p><p>A new twist every day. Reach the target score in one run to earn gems.</p><p>Today: ${t[1].toLowerCase().replace(/^./,c=>c.toUpperCase())}.</p><button class="main" data-a="cancel">Got it</button></div>`;ui.appendChild(m);return}
  if(a==='buy'){const{kind,i}=buy,[list,ok,ck,,,P]=SHOP()[kind],price=list[i][P],own=save[ok];
   if(!own.includes(i)&&save.coins>=price){save.coins-=price;own.push(i);save[ck]=i;store()}view('shop');return}
  if(to){tab=to;view('shop');return}
@@ -545,11 +550,13 @@ function draw(){
  if(state!=='over'&&state!=='menu')drawBall(S.x,S.y,save.skin,S.t);
  for(const p of parts){g.globalAlpha=Math.min(1,p.l*2);bit(p.x,p.y,p.c,p.k,p.vx,p.vy,p.l)}g.globalAlpha=1;
  if(state==='play'){const o=mode==='puzzle'?{}:save.opt;g.textAlign='center';
-  if(o.bar){g.fillStyle='#ffffff22';g.fillRect(130,60,100,3);g.fillStyle='#35f0ff';g.fillRect(130,60,100*(S.h%ZM)/ZM,3);g.fillStyle='#e8e0ffcc';g.font='600 12px sans-serif';g.fillText('Zone '+(S.zone+1)+' · '+Math.ceil(ZM-S.h%ZM)+' m to next',180,80)}
+  if(o.bar&&mode==='daily'){const done=save.dlast===today();g.fillStyle='#ffffff22';g.fillRect(130,60,100,3);g.fillStyle=done?'#5dffb0':'#35f0ff';g.fillRect(130,60,done?100:Math.min(100,100*S.score/target()),3);g.fillStyle='#e8e0ffcc';g.font='600 12px sans-serif';g.fillText(done?'Complete':S.score.toLocaleString()+' / '+target().toLocaleString(),180,80)}
+  else if(o.bar){g.fillStyle='#ffffff22';g.fillRect(130,60,100,3);g.fillStyle='#35f0ff';g.fillRect(130,60,100*(S.h%ZM)/ZM,3);g.fillStyle='#e8e0ffcc';g.font='600 12px sans-serif';g.fillText('Zone '+(S.zone+1)+' · '+Math.ceil(ZM-S.h%ZM)+' m to next',180,80)}
   if(o.score){g.fillStyle='#fff';g.font='800 34px sans-serif';g.fillText(S.score,180,40)}
   g.textAlign='center';g.font='700 15px sans-serif';if(S.hi>0){g.save();g.globalAlpha=Math.min(1,S.hi*2);g.font='800 19px sans-serif';g.fillStyle='#ffd447';g.fillText('New high score!',180,B.t+120);g.restore()}
- if(mode!=='endless'&&state==='play'){g.save();g.textAlign='center';g.font='700 13px sans-serif';g.fillStyle='#fff';g.globalAlpha=.75;g.fillText(mode==='puzzle'?PZ[pzl][0]+'  ·  loops left: '+loops:(save.dlast===today()?TWISTS[tw()][0]+'  ·  ✓ complete':TWISTS[tw()][0]+'  ·  '+S.score.toLocaleString()+' / '+target().toLocaleString()),180,B.b-12);g.restore()}
+ if(mode!=='endless'&&state==='play'){g.save();g.textAlign='center';g.font='700 13px sans-serif';g.fillStyle='#fff';g.globalAlpha=.75;g.fillText(mode==='puzzle'?PZ[pzl][0]+'  ·  loops left: '+loops:TWISTS[tw()][0]+(save.opt.bar?'':'  ·  '+(save.dlast===today()?'complete':S.score.toLocaleString()+' / '+target().toLocaleString())),180,B.b-12);g.restore()}
  S.toasts.forEach((q,i)=>{g.globalAlpha=Math.min(1,q.t*2);g.fillStyle='#fff';g.fillText(q.text,180,B.b-76-i*22)});g.globalAlpha=1;S.floats.forEach(q=>{g.globalAlpha=Math.min(1,q.t*2);g.fillStyle=q.c||'#fff';g.fillText(q.text,Math.max(24,Math.min(336,q.x)),q.y)});g.globalAlpha=1;
+  if(mode==='puzzle'&&S.hint){const h=S.hint[Math.min(PZ[pzl][1]-loops,S.hint.length-1)];if(h){g.save();g.strokeStyle='#ffd447';g.lineWidth=2.5;g.globalAlpha=.6;g.setLineDash([7,7]);g.beginPath();h.forEach((q,i)=>i?g.lineTo(q.x,q.y):g.moveTo(q.x,q.y));g.closePath();g.stroke();g.setLineDash([]);g.fillStyle='#ffd447';g.globalAlpha=1;g.beginPath();g.arc(h[0].x,h[0].y,5,0,7);g.fill();g.restore()}}
   if(S.hold>0){g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.arc(S.x,S.y,R+8+S.hold*50,0,7);g.stroke()}
   if(o.gems){g.fillStyle='#7ff6ff';g.font='700 14px sans-serif';g.fillText('◆ '+S.coins,338,34)}
 }
@@ -560,6 +567,10 @@ function pauseScreen(){const o=save.opt,sw=(l,on,attr)=>`<button class="opt" ${a
  +`<button class="opt" data-o="sens"><span>Drag speed</span><b>${o.sens<1.2?'Slow':o.sens>1.6?'Fast':'Normal'}</b></button></div><button data-a="go">Restart</button><button data-a="menu">Menu</button>`)}
 function pause(){if(state!=='play')return;state='pause';ptr=null;store();pauseScreen()}
 pb.addEventListener('click',pause);
+const hb=document.getElementById('hb');
+hb.addEventListener('pointerdown',e=>e.stopPropagation());
+// buying a hint restarts the puzzle with the path drawn; it stays bought
+hb.addEventListener('click',()=>{if(state!=='play'||mode!=='puzzle')return;if(save.coins<HINTPAY){S.toasts.push({text:'Not enough gems',t:2});return}save.coins-=HINTPAY;save.hints[pzl]=1;store();puzzleStart(pzl)});
 // iPhone only starts audio from a touch, and 'playback' lets it be heard with the silent switch on
 function wake(){if(!save.sound&&!save.opt.music)return;try{if(navigator.audioSession)navigator.audioSession.type='playback';ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch(e){}}
 for(const e of ['pointerdown','touchend','click'])addEventListener(e,wake,true);
@@ -577,7 +588,7 @@ function music(){
 }
 function loop(t){
  music();
- pb.hidden=state!=='play';
+ pb.hidden=state!=='play';hb.hidden=!(state==='play'&&mode==='puzzle'&&!save.hints[pzl]);const tag='Hint ◆ '+HINTPAY;if(hb.textContent!==tag)hb.textContent=tag;
  const dt=Math.min(.05,(t-last)/1000||0);last=t;
  if(state==='play'&&S.hold>0){S.hold-=dt;acc=0}else if(state==='play'){acc+=dt;while(acc>=H&&state==='play'){step();acc-=H}}else acc=0;
  if(state!=='pause'&&state!=='pick'){for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt}parts=parts.filter(p=>p.l>0);if(S.pop)S.pop.l-=dt}
