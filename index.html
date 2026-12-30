@@ -74,9 +74,9 @@ const R=11;
 let B={l:12,r:348,t:12,b:628};
 const SKINS=[['Pulse','#35f0ff',0,0],['Rose','#ff3fa4',40,0],['Prism','#b46bff',80,4],['Solar','#ffe45c',250,3],['Mint','#5dffb0',350,6],['Ember','#ff8a1f',500,5],['Ice','#bfe9ff',700,8],['Ruby','#ff4060',900,4],['Void','#7a5cff',1500,7],['Nova','#ffffff',2000,10],['Coral','#ff7f6e',120,3],['Lime','#b6ff3b',200,4],['Sky','#59a8ff',300,5],['Plum','#d45cff',400,6],['Gold','#ffd447',600,8],['Crimson','#ff2050',800,3],['Aqua','#2ffff0',1000,7],['Star','#fff2a8',2500,5],['Crescent','#cfd8ff',180,0,'moon'],['Orbit','#7dffea',350,0,'orbit'],['Watcher','#8cff5a',650,0,'eye'],['Yin','#f4f4f4',850,0,'yin'],['Jewel','#ff5ad1',1200,0,'gem'],['Magma','#ff5a1f',1700,0,'orbit'],['Phantom','#9fb4ff',2200,0,'eye'],['Eclipse','#ffb13b',3000,0,'moon'],
 // relic balls (last value is the set): earned, never sold
-['Astral','#c9b8ff',500,0,'moon',0],['Fang','#ff9e3d',500,0,'eye',1],['Cog','#e8c268',500,0,'yin',2],['Ember Core','#ff4a2e',500,0,'orbit',3]];
+['Astral','#c9b8ff',500,0,'moon',0],['Silk','#ff9e3d',500,0,'eye',1],['Cog','#e8c268',500,0,'yin',2],['Ember Core','#ff4a2e',500,0,'orbit',3]];
 const BURSTS=[['Sparks',0],['Confetti',120],['Bubbles',200],['Rings',350],['Streaks',500],['Stars',900],['Hearts',1300],['Petals',250],['Notes',420],['Diamonds',600],['Bolts',750],['Snowflakes',1100],['Fireworks',1900]];
-const SKIES=[['Zone skies',0],['Fireflies',200],['Snow',350],['Nebula',450],['Storm',600],['Meteor shower',1000],['Aurora',1600]];
+const SKIES=[['Classic',0],['Fireflies',200],['Snow',350],['Nebula',450],['Storm',600],['Meteor shower',1000],['Aurora',1600]];
 let save={best:{},coins:0,owned:[0],skin:0,sound:true};
 try{Object.assign(save,JSON.parse(localStorage.omt||'{}'))}catch(e){}
 // iPhone app: keep a second copy of the save that iOS will not clear
@@ -91,7 +91,7 @@ save.opt=Object.assign({score:true,gems:true,bar:true,names:true,sens:1.4,popGoa
 const ZONES=[['Drift','#10041f','Draw a circle and touch your tail'],['Hunt','#04142a','Hunters follow you'],['Shear','#1f1604','Yellow triangles cut your trail'],['Armor','#052019','Ringed enemies need two loops'],['Minefield','#240510','Keep red squares outside your loop']];
 const PERKS={long:['Longer trail',10],fast:['Faster ball',10],shield:['Shield',10],boom:['Explosion',0],slow:['Slow enemies',10],gems:['+8 gems',0]};
 const ZM=200,TRAILS=[['Glow',0],['Dashed',30],['Rainbow',1500],['Twin',250],['Gold',350,'#ffd447'],['Mint',70,'#5dffb0'],['Comet',650,'#ffffff'],['Rose',50,'#ff3fa4'],['Ember',90,'#ff8a1f'],['Violet',110,'#b46bff'],['Lime',200,'#b6ff3b'],['Sky',300,'#59a8ff'],['Ruby',500,'#ff2050'],['Ice',800,'#bfe9ff'],['Sun',1200,'#ffe45c'],['Royal',1800,'#5a4dff'],['Dots',140,'#7dffea','dots'],['Beads',420,'#ff9ad5','dots'],['Sparkle',750,'#fff2a8','spark'],['Laser',1000,'#ff3030','twin'],['Stardust',1600,'#b9a6ff','spark'],['Aurora',2400,'#4dffc3','twin']];
-const RELICS=['Moon Shard','Star Map','Tiny Comet','Night Lens','Wolf Fang','Silver Arrow','Amber Blade','Hunting Horn','Sun Gear','Old Key','Brass Bell','Pocket Watch','Powder Keg','Firecracker','Lava Rock','Fire Opal'];
+const RELICS=['Moon Shard','Star Map','Tiny Comet','Night Lens','Silk Ribbon','Golden Thread','Kite String','Long Scarf','Sun Gear','Old Key','Brass Bell','Pocket Watch','Powder Keg','Firecracker','Lava Rock','Fire Opal'];
 const GOALS=[['c6','Catch 6 in one loop',35,c=>c.n>=6],
 ['l800g','Score 1,500 in one loop',40,c=>c.pts>=1500],
 ['q5','Make 5 quick catches in a row',40,c=>S.tally.q>=5],
@@ -157,11 +157,11 @@ save.ownedB=save.ownedB||[0];save.ownedS=save.ownedS||[0];
 const HIDE=[1,16,17];
 for(const i of HIDE)if(save.ownedT&&save.ownedT.includes(i)){save.ownedT=save.ownedT.filter(x=>x!==i);save.coins+=[30,140,420][HIDE.indexOf(i)];if(save.trail===i)save.trail=0}
 if(!save.ownedT){const old=[0,200,600,1200,1600,2000,2600];save.ownedT=[0,...old.map((h,i)=>i).filter(i=>i&&(save.high||0)>=old[i])]}
-const ICONS=['🌙','🗺️','☄️','🔭','🐺','🏹','🗡️','📯','⚙️','🗝️','🔔','⌚','🛢️','🧨','🌋','🔥'];
+const ICONS=['🌙','🗺️','☄️','🔭','🎀','🧵','🪁','🧣','⚙️','🗝️','🔔','⌚','🛢️','🧨','🌋','🔥'];
 const setCount=j=>[0,1,2,3].filter(i=>save.relics.includes(j*4+i)).length;
 // each relic strengthens its set's ability, in Endless only
-const boost=j=>mode==='endless'?setCount(j):0,quickWindow=()=>3+.25*boost(2),reach=()=>1+.08*boost(3);
-const ABILITY=[n=>'Power-ups arrive '+n+'s sooner',n=>'Trail '+4*n+'% longer',n=>'Quick catch window '+(3+.25*n)+'s',n=>'Blasts reach '+8*n+'% further'];
+const boost=j=>mode==='endless'?setCount(j):0,reach=()=>1+.06*boost(3);
+const ABILITY=[n=>'New enemies flash '+(n/10).toFixed(1)+'s longer before moving',n=>'Trail '+2*n+'% longer',n=>'Power-ups last '+.5*n+'s longer',n=>'Blasts reach '+6*n+'% further'];
 function grant(){SKINS.forEach((k,i)=>{if(k[5]!==undefined&&setCount(k[5])===4&&!save.owned.includes(i))save.owned.push(i)})}
 const dailyBase=n=>50+10*Math.min(10,n);
 function earn(v){S.coins+=v;save.coins+=v}
@@ -174,7 +174,7 @@ function dropRelic(f){if(mode==='daily')return;
  // half of boss kills drop one, and never two misses in a row
  if(!save.dry&&Math.random()<.5){save.dry=1;return}save.dry=0;
  S.rels.push({x:Math.max(30,Math.min(330,f.x)),y:Math.max(B.t+90,Math.min(relicFloor()-30,f.y)),id,life:8,vx:Math.random()<.5?-70:70,vy:-90})}
-const SETS=['Stargazer','Hunter','Clockwork','Blast'];grant();
+const SETS=['Stargazer','Ribbon','Clockwork','Shockwave'];grant();
 addEventListener('pagehide',store);if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 let mode='endless',state='menu',S,parts=[],overAt=0,last=0,acc=0,ptr=null;
 const H=1/120;
@@ -216,7 +216,7 @@ function snare(loop){
  S.foes=S.foes.filter(f=>!got.includes(f));S.gems=S.gems.filter(o=>!gem.includes(o));
  got.forEach(f=>burst(f.x,f.y,f.cut?'#ffe45c':'#ff3fa4',22));gem.forEach(o=>burst(o.x,o.y,'#7ff6ff',10));
  earn(gem.length);
- const up=S.ups.filter(o=>inside(o,loop));S.ups=S.ups.filter(o=>!up.includes(o));up.forEach(o=>{if(o.k==='gems')earn(8);else if(o.k==='boom')S.blast=true;else S.fx[o.k]=PERKS[o.k][1];burst(o.x,o.y,'#fff',24);beep(520,.25,'square',1560);S.note={text:PERKS[o.k][0],x:o.x,y:o.y,t:1.5}});
+ const up=S.ups.filter(o=>inside(o,loop));S.ups=S.ups.filter(o=>!up.includes(o));up.forEach(o=>{if(o.k==='gems')earn(8);else if(o.k==='boom')S.blast=true;else S.fx[o.k]=PERKS[o.k][1]+.5*boost(2);burst(o.x,o.y,'#fff',24);beep(520,.25,'square',1560);S.note={text:PERKS[o.k][0],x:o.x,y:o.y,t:1.5}});
  if(up.length)S.used=true;
  const inLoop=hit.length;
  const rel=S.rels.filter(o=>inside(o,loop));S.rels=S.rels.filter(o=>!rel.includes(o));
@@ -228,11 +228,11 @@ function snare(loop){
  got.filter(f=>f.kind==='boss').forEach(bossDown);
  const n=got.length,st=save.st;if(n){st.loops++;st.kills+=n;st.chain=Math.max(st.chain,n);st.bosses+=got.filter(f=>f.kind==='boss').length;st.bombs+=got.filter(f=>f.kind==='bomb').length}
  if(n){const boss=got.some(f=>f.kind==='boss');if(S.h<400)S.count+=n;}
- if(!n&&hit.length&&S.t-S.last<quickWindow())S.last=S.t;
+ if(!n&&hit.length&&S.t-S.last<3)S.last=S.t;
  {const cr=hit.filter(f=>f.hp>0&&f.kind!=='boss');if(cr.length&&mode!=='puzzle'){add('crack',20*cr.length,cr.length);if(save.opt.popScore)for(const f of cr)S.floats.push({x:f.x,y:f.y,text:'+20',t:1})}}
  store();if(!n&&!gem.length&&!up.length&&!rel.length)return;
  for(const f of got)if(f.kind==='split')for(const d of [-1,1])S.foes.push({x:f.x+d*22,y:f.y,kind:'drift',hp:1,born:.6,vx:d*.8,vy:.6});
- const quick=n&&S.t-S.last<quickWindow();if(n){S.last=S.t;S.tally.q=quick?S.tally.q+1:0}
+ const quick=n&&S.t-S.last<3;if(n){S.last=S.t;S.tally.q=quick?S.tally.q+1:0}
  const bonus=n&&quick?25*Math.min(4,S.tally.q):0;
  const y=S.tally;if(n){y.n+=n;y.arm+=got.filter(f=>f.kind==='armor').length;y.bomb+=got.filter(f=>f.kind==='bomb').length}y.gem+=gem.length;y.pw+=up.length;y.rel=(y.rel||0)+rel.length;save.st.relicsRun=Math.max(save.st.relicsRun||0,y.rel);save.st.upsRun=Math.max(save.st.upsRun||0,y.pw);
  
@@ -247,9 +247,9 @@ function step(){
  S.safe-=H;S.banner-=H;check();if(mode==='daily'&&save.dlast!==today()&&S.score>=target())dailyDone();
  const z=Math.floor(S.h/ZM);if(z>S.zone){S.zone=z;S.banner=3;const bossNow=z>=S.nextBoss||(tw()===5&&!S.foes.some(f=>f.kind==='boss'));if(bossNow)S.nextBoss=z+2+(Math.random()*3|0);if(bossNow)beep(90,1.2,'sawtooth',40);if(bossNow)S.foes.push({x:180,y:130,kind:'boss',hp:2+(Math.random()*3|0)+(z/5|0),born:2,vx:0,vy:0,chase:true});beep(520,.5,'sine',1040)}
  for(const k in S.fx)if((S.fx[k]-=H)<=0)delete S.fx[k];
- const x=S.fx;S.max=(1100+(x.long?300:0))*(tw()===6?.6:1)*(1+.04*boost(1));if(mode==='puzzle'){S.max=2000;S.life=8}S.life=4+(x.long?1:0);S.speed=520+(x.fast?90:0);S.shield=x.shield?1:0;
+ const x=S.fx;S.max=(1100+(x.long?300:0))*(tw()===6?.6:1)*(1+.02*boost(1));if(mode==='puzzle'){S.max=2000;S.life=8}S.life=4+(x.long?1:0);S.speed=520+(x.fast?90:0);S.shield=x.shield?1:0;
  for(const o of S.ups)o.life-=H;S.ups=S.ups.filter(o=>o.life>0);if(S.note)S.note.t-=H;for(const o of S.waves)o.t-=H;S.waves=S.waves.filter(o=>o.t>0);for(const o of S.floats){o.t-=H;o.y-=30*H}S.floats=S.floats.filter(o=>o.t>0);for(const o of S.toasts)o.t-=H;S.toasts=S.toasts.filter(o=>o.t>0);S.hi-=H;
- S.uwait-=H;if(!pz&&S.uwait<=0){S.uwait=18-boost(0);const k=Object.keys(PERKS);S.ups.push({life:6,x:40+r()*280,y:110+r()*200,k:k[r()*k.length|0]})}
+ S.uwait-=H;if(!pz&&S.uwait<=0){S.uwait=18;const k=Object.keys(PERKS);S.ups.push({life:6,x:40+r()*280,y:110+r()*200,k:k[r()*k.length|0]})}
  const dx=S.tx-S.x,dy=S.ty-S.y,d=Math.hypot(dx,dy),m=Math.min(d,S.speed*H);
  if(m>.05){
   S.x+=dx/d*m;S.y+=dy/d*m;
@@ -278,7 +278,7 @@ function step(){
  if(k!=='bomb'&&k!=='mine'){if((S.zone>=7||T5===3)&&r()<(T5===3?.3:.1))k='split';else if(S.zone>=9&&r()<.06&&!S.foes.some(f=>f.kind==='stalker'))k='stalker'}
  if(T5===0)k='armor';if(T5===4&&r()<.15)k='mine';if(T5===7&&r()<.35)k='bomb';if(T5===2)S.uwait=99;
  if(mode==='endless'&&k==='armor'&&S.foes.filter(f=>f.kind==='armor').length>=3)k='drift';
- if(S.foes.length<Math.min(14,8+Z)+Math.max(0,Z-6>>1)&&Math.hypot(x-S.x,y-S.y)>90)S.foes.push({x,y,kind:k,cut:k==='cut',hp:k==='armor'?2:1,born:.9,vx:side?(left?1:-1):Math.cos(a),vy:side?r()-.3:Math.sin(a),chase:k==='chase'||k==='stalker'});
+ if(S.foes.length<Math.min(14,8+Z)+Math.max(0,Z-6>>1)&&Math.hypot(x-S.x,y-S.y)>90)S.foes.push({x,y,kind:k,cut:k==='cut',hp:k==='armor'?2:1,born:.9+.1*boost(0),vx:side?(left?1:-1):Math.cos(a),vy:side?r()-.3:Math.sin(a),chase:k==='chase'||k==='stalker'});
  }
  // no hiding: staying high or staying still draws a fast diver
  if(Math.hypot(S.x-S.ax,S.y-S.ay)>60){S.ax=S.x;S.ay=S.y;S.still=0}else S.still+=H;
@@ -338,7 +338,7 @@ function view(v){
  if(v==='settings'){const sw=(label,on,attr)=>`<button class="opt" ${attr}><span>${label}</span><i class="sw${on?' on':''}"></i></button>`,o=save.opt;
   h='<h2>Settings</h2><div class="card"><div class="head">Sound and controls</div>'+sw('Sound effects',save.sound,'data-t="sound"')+sw('Music',o.music,'data-o="music"')+sw('Bomb shockwave',o.wave,'data-o="wave"')
   +`<button class="opt" data-o="sens"><span>Drag speed</span><b>${o.sens<1.2?'Slow':o.sens>1.6?'Fast':'Normal'}</b></button></div><div class="card"><div class="head">Show during play</div>`
-  +[['score','Score'],['gems','Gems'],['bar','Zone progress'],['names','Power-up names']].map(([k,l])=>sw(l,o[k],`data-o="${k}"`)).join('')+'</div><div class="card"><div class="head">Pop-ups</div>'+[['popGoal','Goal completed'],['popBest','New high score'],['popRelic','Relic found'],['popScore','Points earned'],['popGem','Gems picked up']].map(([k,l])=>sw(l,o[k],`data-o="${k}"`)).join('')+'</div><p class="best">Version 66</p>'}
+  +[['score','Score'],['gems','Gems'],['bar','Zone progress'],['names','Power-up names']].map(([k,l])=>sw(l,o[k],`data-o="${k}"`)).join('')+'</div><div class="card"><div class="head">Pop-ups</div>'+[['popGoal','Goal completed'],['popBest','New high score'],['popRelic','Relic found'],['popScore','Points earned'],['popGem','Gems picked up']].map(([k,l])=>sw(l,o[k],`data-o="${k}"`)).join('')+'</div>'}
  if(v==='help'){const row=(c,i,n,t)=>`<div class="line"><i style="color:${c}">${i}</i><span><b>${n}</b><br>${t}</span></div>`,card=(t,x)=>`<div class="card left"><div class="head">${t}</div>${x}</div>`,pts=(a,b)=>`<div class="pair"><span>${a}</span><b>${b}</b></div>`;
   h='<h2>How to play</h2>'
   +card('Controls','Drag anywhere to move. Circle enemies and touch your trail to close the loop. Do not bump into them.')
@@ -347,7 +347,7 @@ function view(v){
   +card('Scoring','<p style="margin:0 0 4px">The more you catch in one loop, the more each enemy is worth.</p>'+pts('1 enemy × 20','20')+pts('2 enemies × 40','80')+pts('3 enemies × 60','180')+pts('5 enemies, doubled','1,000')+pts('10 enemies, tripled','6,000')+pts('Cracking armor','20')+pts('Boss bonus','+300')+pts('1st quick catch','+25')+pts('2nd in a row','+50')+pts('4th and later','+100')+'<p>A quick catch is within 3 seconds of your last one. Each one in a row adds 25 more, up to 100.</p>')
   +card('Enemies',[['#ff3fa4','●','Pink','Circles hunt, hexagons drift.',1],['#ff8a1f','⬢','Bomb','Loop it to blast neighbors.',1],['#ffe45c','▲','Cutter','Cuts your trail.',2],['#4d7cff','✹','Boss','Number is loops needed. Pays 100 gems.','3+'],['#5dffb0','◎','Armored','Needs two loops.',4],['#ff3030','◆','Mine','Looping it wastes the loop.',6],['#b46bff','●●','Splitter','Breaks into two when caught.',8],['#c9895a','➤','Stalker','Flashes, then dashes at you.',10]].map(([c,i,n,t,z])=>`<div class="foe"><i style="color:${c};${i.length>1?'font-size:9px':''}">${i}</i><span><b>${n}</b>${t}</span><em>Zone ${z}</em></div>`).join(''))
   +card('Pickups',row('#7ff6ff','◆','Gem','Buys balls and trails.')+row('#fff','●','Power-up','Longer trail, speed, shield, slower enemies, an instant explosion or 8 gems. Timed ones last 10 seconds.')+row('#ffd447','◯','Relic','From zone 3. Only bosses drop them, about every other kill, and never one you own. Later sets need deeper bosses. Each one makes you stronger in Endless, and a full set unlocks a ball you cannot buy.'))
-  +card('Relic sets',[0,1,3,2].map(j=>row('#ffd447','◯',SETS[j]+' · zone '+SETZONE[j]+'+','Each relic: '+['power-ups 1s sooner','trail 4% longer','quick catch window 0.25s longer','blasts 8% wider'][j]+'. Full set: '+SKINS.find(k=>k[5]===j)[0]+' ball.')).join(''))
+  +card('Relic sets',[0,1,3,2].map(j=>row('#ffd447','◯',SETS[j]+' · zone '+SETZONE[j]+'+','Each relic: '+['enemy warning 0.1s longer','trail 2% longer','power-ups last 0.5s longer','blasts 6% wider'][j]+'. Full set: '+SKINS.find(k=>k[5]===j)[0]+' ball.')).join(''))
   +card('Goals and gems',row('#5dffb0','✓','Goals','Four tiers, from Easy to Expert. Each pays gems once.')+row('#7ff6ff','◆','Shop','Balls, trails, catch effects and skies. They change looks only. Rarity runs Basic, Rare, Epic, Legendary.'))}
  if(v==='goals'){const done=id=>save.goals.includes(id);
   const q=id=>GOALS.find(x=>x[0]===id),[,ids]=LEVELS.find(l=>l[0]===gtab),
@@ -459,7 +459,7 @@ function shape(x,y,c,k,vx,vy,l){g.fillStyle=g.strokeStyle=c;g.lineWidth=1.5;g.be
  else g.fillRect(x-2,y-2,4,4)}
 // Skies: the still scenery is painted once per size and cached; only weather and light move each frame
 // colors: top, middle, horizon, far ridge, near ridge
-const ZSKY=[['#090524','#2b1263','#8a3585','#3a1752','#160a30'],['#020a1e','#0a2f61','#17758c','#0b3450','#041428'],['#170a24','#57203a','#b8601f','#54222a','#220d1c'],['#02120f','#0a3d37','#22855a','#0c3a2e','#041a16'],['#13030e','#47091f','#99242a','#44091a','#1c030d']];
+const CLASSIC=['#090524','#2b1263','#8a3585','#3a1752','#160a30'];
 const BSKY=[,['#03121a','#0c3538','#3c6b4a','#0e2a28','#04110f'],['#0b1838','#2c4a7c','#8fb0d8','#46608c','#17284a'],['#05010f','#1c0838','#3a1250'],['#070b14','#1b2638','#44536a','#1a2434','#090e18'],['#02041a','#0d1450','#35307a'],['#010a18','#04252f','#0c4a48','#08262e','#020d14']];
 const frac=v=>v-Math.floor(v),rnd=(j,s)=>frac(Math.sin(j*127.1+s*311.7)*43758.5453);
 function glow(c,x,y,r,col,a){const q=c.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,col);q.addColorStop(1,col+'00');c.globalAlpha=a;c.fillStyle=q;c.fillRect(x-r,y-r,r*2,r*2);c.globalAlpha=1}
@@ -469,19 +469,17 @@ function ridge(c,w,h,base,amp,col,seed,snow){const p=[];for(let j=0;j<=10;j++)p.
  if(snow)for(let j=1;j<10;j+=2){const[x,y]=p[j],[ax,ay]=p[j-1],[bx,by]=p[j+1],m=.32;c.fillStyle='#dcebff';c.beginPath();c.moveTo(x,y);c.lineTo(x+(bx-x)*m,y+(by-y)*m);c.lineTo(x,y+(ay-y)*m*.6);c.lineTo(x+(ax-x)*m,y+(ay-y)*m);c.fill()}}
 function pines(c,w,h,col,seed){c.fillStyle=col;for(let j=0;j<34;j++){const x=w*(j/33)+(rnd(j,seed)-.5)*12,edge=Math.abs(x/w-.5)*2,s=16+rnd(j,seed+1)*26+edge*edge*70,y=h+4;for(let k=0;k<3;k++){const top=y-s*(1.35-k*.28),wd=s*(.2+k*.08);c.beginPath();c.moveTo(x,top);c.lineTo(x+wd,top+s*.55);c.lineTo(x-wd,top+s*.55);c.fill()}c.fillRect(x-2,y-s*.3,4,s*.3)}}
 const skyCache=new Map();
-function still(k,z,w,h){
- const id=[k,z,Math.round(w),Math.round(h)].join();let el=skyCache.get(id);if(el)return el;
+function still(k,w,h){
+ const id=[k,Math.round(w),Math.round(h)].join();let el=skyCache.get(id);if(el)return el;
  const res=Math.min(2,devicePixelRatio||1);el=document.createElement('canvas');el.width=Math.ceil(w*res);el.height=Math.ceil(h*res);
- const c=el.getContext('2d');c.scale(res,res);const P=k?BSKY[k]:ZSKY[z],bg=c.createLinearGradient(0,0,0,h);
+ const c=el.getContext('2d');c.scale(res,res);const P=k?BSKY[k]:CLASSIC,bg=c.createLinearGradient(0,0,0,h);
  bg.addColorStop(0,P[0]);bg.addColorStop(.55,P[1]);bg.addColorStop(1,P[2]);c.fillStyle=bg;c.fillRect(0,0,w,h);
  const stars=(n,a,to)=>{for(let j=0;j<n;j++)disc_(c,rnd(j,1)*w,rnd(j,2)*h*to,.5+rnd(j,3)*.9,'#ffffff',a*(.4+rnd(j,4)*.6))},
   moon=(x,y,r,col)=>{glow(c,x,y,r*3.5,col,.4);disc_(c,x,y,r,col);for(const [dx,dy,q] of [[-.3,-.2,.22],[.35,.15,.16],[-.05,.45,.12]])disc_(c,x+dx*r,y+dy*r,q*r,'#000000',.12)};
  if(k===0){stars(90,.8,.7);
   // soft cloud banks
-  for(let j=0;j<14;j++)glow(c,rnd(j,z+5)*w,h*(.45+rnd(j,z+6)*.35),w*(.14+rnd(j,7)*.22),P[2],.3);
-  if(z===2||z===4){const x=w*.5,y=h*.76,col=z===2?'#ffcf6a':'#ff6a4d';glow(c,x,y,w*.6,col,.5);disc_(c,x,y,w*.15,col,.85)}
-  else moon(w*[.76,.24,0,.7][z],h*[.14,.17,0,.22][z],w*[.085,.11,0,.07][z],['#ffe9f6','#d8f6ff','','#dcffe9'][z]);
-  ridge(c,w,h,.9,.13,P[3],z+11);ridge(c,w,h,.98,.1,P[4],z+23)}
+  for(let j=0;j<14;j++)glow(c,rnd(j,5)*w,h*(.45+rnd(j,6)*.35),w*(.14+rnd(j,7)*.22),P[2],.3);
+  moon(w*.76,h*.14,w*.085,'#ffe9f6');ridge(c,w,h,.9,.13,P[3],11);ridge(c,w,h,.98,.1,P[4],23)}
  if(k===1){stars(60,.7,.55);moon(w*.72,h*.2,w*.14,'#fff2b8');ridge(c,w,h,.86,.1,P[3],4);pines(c,w,h,P[4],9)}
  if(k===2){stars(40,.6,.4);moon(w*.25,h*.16,w*.07,'#eef6ff');ridge(c,w,h,.84,.26,P[3],31,true);ridge(c,w,h,.94,.1,'#c4d8f2',8);pines(c,w,h,P[4],17)}
  if(k===3){[['#ff3fa4',.2,.22,.6],['#7a5cff',.75,.38,.75],['#35f0ff',.3,.62,.6],['#ff8a1f',.85,.78,.45],['#b02cff',.45,.45,.7]].forEach(([col,x,y,r],i)=>{glow(c,w*x,h*y,w*r,col,.38);for(let j=0;j<12;j++)glow(c,w*(x+(rnd(j,i+40)-.5)*.7),h*(y+(rnd(j,i+50)-.5)*.22),w*(.05+rnd(j,i)*.14),col,.28)});
@@ -495,17 +493,17 @@ function still(k,z,w,h){
   for(let j=0;j<22;j++)glow(c,rnd(j,81)*w,h*(.9+rnd(j,82)*.09),w*(.03+rnd(j,83)*.08),'#bfe4ff',.25)}
  if(k===6){stars(110,.8,.75);ridge(c,w,h,.89,.17,P[3],91);ridge(c,w,h,.98,.1,P[4],92)}
  if(skyCache.size>24)skyCache.clear();skyCache.set(id,el);return el}
-const TINT=['','#00c8a0','#ff8c00','#ff20b0','#ff2020'];
+// hue turns steadily from blue (zone 1) through teal, green, gold, red and pink to violet (zone 20)
+const zoneHue=q=>(590-330*Math.min(19,q)/19)%360;
 function sky(k,w,h,t,depth,calm){
- g.save();const q=depth||0,z=Math.floor(q)%5;
- g.drawImage(still(k,k?0:z,w,h),0,0,w,h);
- // the next zone's sky fades in as you near it
- const f=k?0:Math.max(0,(q%1-.65)/.35);if(f){g.globalAlpha=f;g.drawImage(still(0,(z+1)%5,w,h),0,0,w,h);g.globalAlpha=1}
+ g.save();const q=depth||0;
+ g.drawImage(still(k,w,h),0,0,w,h);
  // during play the scenery is dimmed and the weather is thinner, fainter and slower
  const dim=calm?.4:1,few=n=>calm?Math.ceil(n*.3):n,live=!calm;
  if(calm){g.globalAlpha=k?.38:.18;g.fillStyle='#07030f';g.fillRect(0,0,w,h);g.globalAlpha=1;t*=.35}
- // shop skies change color each zone (zone 1 is the sky as bought)
- if(k){const tint=(n,a)=>{if(!n||a<=0)return;g.fillStyle=TINT[n];g.globalCompositeOperation='color';g.globalAlpha=(calm?.6:.8)*a;g.fillRect(0,0,w,h);g.globalCompositeOperation='source-over';g.globalAlpha=(calm?.06:.13)*a;g.fillRect(0,0,w,h)},m=Math.max(0,(q%1-.65)/.35);tint(z,1-m);tint((z+1)%5,m);g.globalAlpha=1}
+ // mostly the distance color, with a little of the sky's own showing through
+ g.fillStyle='hsl('+zoneHue(q)+',75%,45%)';g.globalCompositeOperation='color';g.globalAlpha=calm?.72:.7;g.fillRect(0,0,w,h);
+ g.globalCompositeOperation='source-over';g.globalAlpha=calm?.08:.12;g.fillRect(0,0,w,h);g.globalAlpha=1;
  const line=(x1,y1,x2,y2,col,wd,a)=>{a*=dim;g.globalAlpha=a;g.strokeStyle=col;g.lineWidth=wd;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke();g.globalAlpha=1},
   meteor=(x,y,len,col,wd,a)=>{const s=g.createLinearGradient(x,y,x+len*.55,y-len);s.addColorStop(0,col);s.addColorStop(1,col+'00');line(x,y,x+len*.55,y-len,s,wd,a);disc_(g,x,y,wd*.8,'#ffffff',a*dim)};
  if(k===0){for(let j=0;j<few(16);j++)disc_(g,rnd(j,1)*w,rnd(j,2)*h*.6,1.3,'#ffffff',dim*(.5+.5*Math.sin(t*2+j*2)));
