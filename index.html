@@ -21,7 +21,7 @@ h2{margin:0;font-size:30px}.gems{color:#7ff6ff;border:1px solid #7ff6ff55;border
 .head{display:flex;justify-content:space-between;font-weight:700;font-size:14px;color:#ffd447;margin-bottom:8px}
 .slots{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font-size:11px}.slots i{display:block;font-style:normal;font-size:28px}
 .locked{color:#c3b6ea}.locked i{filter:grayscale(1);opacity:.25}
-#pb{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:12px;width:44px;height:44px;padding:0;font-size:14px;background:#ffffff14;border-color:#ffffff33}#pb[hidden]{display:none}#hb{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;width:auto;margin:0;height:44px;padding:0 14px;font-size:13px;background:#ffd44722;border-color:#ffd447;color:#ffd447}#hb[hidden]{display:none}
+#pb{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:12px;width:44px;height:44px;padding:0;font-size:14px;background:#ffffff14;border-color:#ffffff33}#pb[hidden]{display:none}#hints{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;display:flex;gap:6px}#hints button{width:auto;height:44px;padding:0 12px;font-size:13px;background:#ffd44722;border-color:#ffd447;color:#ffd447}#hints button[hidden]{display:none}
 .left{text-align:left;font-size:14px;line-height:1.4}.left p{font-size:13px;margin:8px 0 0}
 .line{display:flex;gap:10px;margin-top:8px}.line i{font-style:normal;font-size:20px;width:24px;text-align:center}.line span{color:var(--dim)}.line b{color:var(--ink)}
 .pair{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #6b4cc044;padding:4px 0}
@@ -55,8 +55,8 @@ button.main{background:var(--c);border-color:var(--c);color:#0c0620;font-size:21
 .best{margin-top:-4px;opacity:.7;font-size:13px}
 .modes,.dock{display:grid;gap:8px;width:min(300px,100%)}.modes{grid-template-columns:1fr 1fr;align-items:stretch;margin-inline:auto}.modes button{justify-content:flex-start;margin:0;text-align:center}.dock{grid-template-columns:repeat(4,minmax(0,1fr))}
 .modes button,.dock button{width:100%;display:flex;flex-direction:column;align-items:center;gap:3px;background:#8b4dff1f}
-.modes button{padding:12px 14px 14px;font-size:15px}.modes span{font-size:26px;line-height:1.2}.modes i{width:100%;height:4px;border-radius:2px;background:#ffffff1f;overflow:hidden;margin-top:6px}.modes i b{display:block;height:100%;background:#35f0ff}.modes .done{border-color:#5dffb0;background:#5dffb026}.modes .done small{color:#5dffb0;opacity:1;font-weight:700}.modes .done i b{background:#5dffb0}
-.dock button{padding:8px 0;font-size:12px;justify-content:center;min-height:68px}.dock span{font-size:20px}.modes .wrap{position:relative;display:flex}.modes .wrap>button:first-child{height:100%}.modes .info{position:absolute;top:6px;right:6px;width:24px;height:24px;padding:0;margin:0;border-radius:50%;justify-content:center;font:italic 700 13px Georgia,serif;background:#0c062099}.modes span.cal{display:block;width:32px;height:32px;line-height:0;filter:drop-shadow(0 0 5px #35f0ff88)}.modes .cal svg{width:32px;height:32px}
+.modes button{padding:12px 14px 14px;font-size:15px}.modes span{font-size:26px;height:38px;line-height:38px}.modes i{width:100%;height:4px;border-radius:2px;background:#ffffff1f;overflow:hidden;margin-top:6px}.modes i b{display:block;height:100%;background:#35f0ff}.modes .done{border-color:#5dffb0;background:#5dffb026}.modes .done small{color:#5dffb0;opacity:1;font-weight:700}.modes .done i b{background:#5dffb0}
+.dock button{padding:8px 0;font-size:12px;justify-content:center;min-height:68px}.dock span{font-size:20px}.modes .wrap{position:relative;display:flex}.modes .wrap>button:first-child{height:100%}.modes .info{position:absolute;top:6px;right:6px;width:24px;height:24px;padding:0;margin:0;border-radius:50%;justify-content:center;font:italic 700 13px Georgia,serif;background:#0c062099}.modes span.cal{display:block;width:38px;height:38px;line-height:0;filter:drop-shadow(0 0 5px #35f0ff88)}.modes .cal svg{width:38px;height:38px}
 .modes small,.dock small{opacity:.65;font-size:11px}
 .foe{display:grid;grid-template-columns:28px 1fr auto;gap:8px;align-items:center;padding:5px 0;text-align:left;font-size:12px;line-height:1.3}
 .foe i{font-style:normal;text-align:center;white-space:nowrap;font-size:16px}.foe b{display:block;font-size:13px}.foe span{color:var(--dim)}.foe b{color:var(--ink)}
@@ -67,7 +67,7 @@ button.main{background:var(--c);border-color:var(--c);color:#0c0620;font-size:21
 #ui.home{background:#0c062080}
 .sum{font-size:14px;padding:4px 14px;width:min(260px,100%)}.sum small{display:block;font-size:11px;color:var(--dim)}.sumh{font-weight:700;color:#7ff6ff;text-align:left;padding:4px 0}.sum .tot{border:0;font-weight:800;font-size:16px;padding-top:8px}
 </style></head><body>
-<canvas id="cv"></canvas><div id="ui"></div><button id="pb" aria-label="Pause" hidden>❚❚</button><button id="hb" hidden></button>
+<canvas id="cv"></canvas><div id="ui"></div><button id="pb" aria-label="Pause" hidden>❚❚</button><div id="hints"><button id="ht" hidden></button><button id="hb" hidden></button></div>
 <script>
 let g;const cv=document.getElementById('cv'),ui=document.getElementById('ui');
 g=cv.getContext('2d');
@@ -186,18 +186,18 @@ const today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1
 const PZ=[['Horseshoe',1,'180,170 260,220 260,320 180,370 100,320 100,220 180,270m'],['Pinwheel',1,'180,140 180,200 180,340 180,400 70,270 120,270 240,270 290,270 120,200m 240,200m 120,340m 240,340m'],['Switchback',1,'90,150 180,150 270,150 90,270 180,270 270,270 90,390 180,390 270,390 90,210m 180,210m 180,330m 270,330m'],['Trident',1,'70,150 180,150 290,150 70,260 180,260 290,260 70,380 180,380 290,380 125,160m 125,260m 235,160m 235,260m'],['Revolving door',1,'90,160 270,160 90,380 270,380 180,140 180,400 180,235p 180,305p'],['Crossroads',2,'70,160a 290,160a 70,380a 290,380a 180,270 180,160m 180,380m 70,270m 290,270m'],['Eye of the storm',2,'180,140a 180,400a 70,270a 290,270a 100,180 260,360 180,180m 100,360m 180,270m'],['Gauntlet',2,'70,150a 180,150 290,150a 125,270 235,270 70,390a 180,390 290,390a 180,215p 180,325p 180,270m']];
 let pzl=0,loops=0;
 // score that completes each day's challenge, in the same order as TWISTS
-// only the key move for each loop; working out the rest is the puzzle
-const HINTS=[['300,243 150,243 150,297'],['40,240 150,240 150,110'],['60,245 245,245 245,180'],['100,190 100,340 155,340'],['200,195 80,195 80,270'],['125,130 180,215 235,130'],['235,168 150,167 148,270'],['80,238 150,248 150,292','280,238 210,248 210,292']],HINTPAY=15;
+// hint routes: one full solution per loop; each hint bought shows another quarter of it
+const HINTS=[['180,420 300,420 300,297 150,297 150,243 300,243 300,140 60,140 60,420 200,420'],['180,420 212,432 212,300 320,300 320,240 212,240 212,110 148,110 148,240 40,240 40,300 148,300 148,432 205,432'],['180,420 298,420 298,360 125,360 125,300 298,300 298,126 62,126 62,180 240,180 240,240 62,240 62,420 200,420'],['180,405 312,405 312,135 265,135 265,300 205,300 205,135 155,135 155,300 95,300 95,135 48,135 48,405 200,405'],['180,420 300,420 300,345 105,345 105,195 300,195 300,115 60,115 60,420 200,420'],['180,420 180,315 105,395 55,395 55,360 135,270 55,180 55,145 105,145 180,225 255,145 305,145 305,180 225,270 305,360 305,395 255,395 180,315 168,303','195,331 225,270 305,360 305,395 255,395 180,350 105,395 55,395 55,360 135,270 55,180 55,145 105,145 180,225 255,145 305,145 305,180 225,270 215,260'],['180,420 305,408 305,125 55,125 55,408 80,408 80,345 155,268 155,162 205,162 205,285 130,362 130,408 315,408','125,130 180,215 235,130'],['80,238 150,248 150,292','280,238 210,248 210,292']],HINTPAY=15;
 const TARGET=[500,1200,500,700,500,700,500,700],target=()=>TARGET[dayN()%TARGET.length];
 function dailyDone(){
  const y=new Date(Date.now()-864e5),yd=y.getFullYear()*10000+(y.getMonth()+1)*100+y.getDate();
  save.dstreak=save.dlast===yd?(save.dstreak||0)+1:1;save.dlast=today();save.dpay=dailyBase(save.dstreak);save.best['snare-daily'+today()]=Math.max(save.best['snare-daily'+today()]||0,S.score);save.dcount=(save.dcount||0)+1;save.dbest=Math.max(save.dbest||0,save.dstreak);
  const pay=save.dpay;save.coins+=pay;S.coins+=pay;store();S.toasts.push({text:'Complete',t:4});
-}save.pz=save.pz||[];save.hints=save.hints||[];if(!save.pzv){save.pz=[];save.pzv=2}
+}save.pz=save.pz||[];save.hints=save.hints||[];save.hn=save.hn||{};save.hints.forEach((v,i)=>{if(v&&!save.hn[i])save.hn[i]=[2]});if(!save.pzv){save.pz=[];save.pzv=2}
 const TWISTS=[['Armor day','Plain enemies are armored'],['Double rush','Faster enemies, double loop points'],['Bare hands','No power-ups'],['Splitfest','Splitters from the start'],['Minefield','More mines'],['Boss rush','A boss can arrive every zone'],['Short leash','Your trail is much shorter'],['Bomb party','Bombs everywhere']];
 const dayN=()=>{const d=new Date();return Math.floor((d-d.getTimezoneOffset()*6e4)/864e5)},tw=()=>mode==='daily'?dayN()%TWISTS.length:-1;
-function puzzleStart(i){mode='puzzle';pzl=i;start();loops=PZ[i][1];S.foes=PZ[i][2].split(' ').map(q=>{const[x,y]=q.split(',').map(parseFloat),t=q.slice(-1);return{x,y,px:t==='p'?x:undefined,ph:y,kind:t==='m'||t==='p'?'mine':t==='a'?'armor':'drift',hp:t==='a'?2:1,born:0,vx:0,vy:0}});
- if(save.hints[i])S.hint=HINTS[i].map(h=>h.split(' ').map(q=>{const[x,y]=q.split(',').map(Number);return{x,y}}))}
+let hintOn=false;const loopNo=()=>PZ[pzl][1]-loops,hints=()=>(save.hn[pzl]||[])[loopNo()]||0;
+function puzzleStart(i){if(i!==pzl)hintOn=false;mode='puzzle';pzl=i;start();loops=PZ[i][1];S.foes=PZ[i][2].split(' ').map(q=>{const[x,y]=q.split(',').map(parseFloat),t=q.slice(-1);return{x,y,px:t==='p'?x:undefined,ph:y,kind:t==='m'||t==='p'?'mine':t==='a'?'armor':'drift',hp:t==='a'?2:1,born:0,vx:0,vy:0}});}
 function puzzleLoop(){loops--;const won=!S.foes.some(f=>f.kind!=='mine');if(!won&&loops>0)return;
  state='over';overAt=performance.now();const pay=won&&!save.pz[pzl]?60:0;if(won)save.pz[pzl]=1;save.coins+=pay;store();
  setTimeout(()=>{if(state!=='over')return;show(`<h2>${won?'Solved!':loops<0?'They got away':'Out of loops'}</h2><p>${PZ[pzl][0]}</p>${pay?`<p class="gems">◆ +${pay}</p>`:''}${won&&pzl<PZ.length-1?`<button class="main" data-pz="${pzl+1}">Next puzzle</button>`:''}<button data-pz="${pzl}">${won?'Replay':'Try again'}</button><button data-v="puzzles">Puzzles</button><button data-a="menu">Menu</button>`)},450);
@@ -248,7 +248,7 @@ function snare(loop){
 function step(){
  const hard=mode==='hard',r=S.rnd;S.t+=H;
  const Z=S.zone,D=S.h/ZM,rise=(56+Math.min(44,D*5)+Math.max(0,D-8.8)*2.5)*H;const pz=mode==='puzzle';if(!pz)S.h+=rise/4;else if(Math.hypot(S.tx-S.x,S.ty-S.y)>2)S.go=true;
- for(const o of [...S.trail,...S.foes,...S.gems,...S.ups,...S.rels,...(S.hint||[]).flat()])o.y+=pz?(S.go?38*H:0):rise;
+ for(const o of [...S.trail,...S.foes,...S.gems,...S.ups,...S.rels])o.y+=pz?(S.go?38*H:0):rise;if(pz&&S.go)S.off=(S.off||0)+38*H;
  for(const o of S.rels){o.life-=H;o.x+=o.vx*H;o.y+=o.vy*H;if(o.vx&&(o.x<20||o.x>340))o.vx=o.x<20?Math.abs(o.vx):-Math.abs(o.vx);if(o.y>relicFloor()){o.y=relicFloor();o.vy=-Math.abs(o.vy)}if(o.y<B.t+60)o.vy=Math.abs(o.vy)}S.rels=S.rels.filter(o=>o.life>0);
  S.safe-=H;S.banner-=H;check();if(mode==='daily'&&save.dlast!==today()&&S.score>=target())dailyDone();
  const z=Math.floor(S.h/ZM);if(z>S.zone){S.zone=z;S.banner=3;const bossNow=z>=S.nextBoss||(tw()===5&&!S.foes.some(f=>f.kind==='boss'));if(bossNow)S.nextBoss=z+2+(Math.random()*3|0);if(bossNow)beep(90,1.2,'sawtooth',40);if(bossNow)S.foes.push({x:180,y:130,kind:'boss',hp:2+(Math.random()*3|0)+(z/5|0),born:2,vx:0,vy:0,chase:true});beep(520,.5,'sine',1040)}
@@ -321,12 +321,12 @@ function show(h){ui.className='';ui.innerHTML=h;ui.hidden=false;ui.scrollTop=0}
 function modeButtons(){
  const done=save.dlast===today(),score=save.best['snare-daily'+today()]||0,solved=save.pz.filter(Boolean).length,
   y=new Date(Date.now()-864e5),streak=save.dlast===y.getFullYear()*10000+(y.getMonth()+1)*100+y.getDate()?(save.dstreak||0)+1:1,
-  now=new Date(),cal=`<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M27 9A13 13 0 1 1 18 3.2" fill="none" stroke="#35f0ff" stroke-width="2.5" stroke-linecap="round"/><circle cx="24.5" cy="6" r="3.2" fill="#ff3fa4"/><text x="16" y="21" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">${now.getDate()}</text></svg>`,
+  now=new Date(),cal=`<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="4.5" width="26" height="26" rx="5" fill="#160a30" stroke="#35f0ff" stroke-width="2"/><path d="M3 14V9.500a5 5 0 0 1 5-5h16a5 5 0 0 1 5 5V14z" fill="#ff3fa4"/><path d="M10 2v5M22 2v5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><g text-anchor="middle" font-weight="800"><text x="16" y="12.4" font-size="6.5" letter-spacing=".5" fill="#10041f">${now.toLocaleString('en-US',{month:'short'}).toUpperCase()}</text><text x="16" y="26.5" font-size="13.5" fill="#fff">${now.getDate()}</text></g></svg>`,
   tile=(attr,icon,name,full,note,part)=>`<button ${attr} class="${full?'done':''}"><span class="${icon===cal?'cal':''}">${icon}</span>${name}<small>${full?'✓ Complete':note}</small><i><b style="width:${full?100:Math.min(100,100*part)}%"></b></i></button>`;
  return '<div class="wrap">'+tile('data-a="daily"',cal,'Daily',done,'Target '+target().toLocaleString()+' · ◆ '+dailyBase(streak),score/target())+'<button class="info" data-a="info" aria-label="About the daily challenge">i</button></div>'
   +tile('data-v="puzzles"','🧩','Puzzles',solved===PZ.length,solved+' of '+PZ.length,solved/PZ.length);
 }
-function menu(){
+function menu(){hintOn=false;
  state='menu';reset();const b=m=>save.best['snare-'+m]||0;
  show(`<h1 class="logo">SKY<br>SNARE</h1><p class="pill">◆ ${save.coins}</p>
  <button class="main" data-a="endless">Play Endless</button><p class="best">Best ${b('endless')}</p>
@@ -335,7 +335,7 @@ function menu(){
  <div class="row foot"><button data-v="help">Help</button><button data-v="settings">Settings</button></div>`);ui.className='home';
 }
 let shown='';
-function view(v){
+function view(v){hintOn=false;
  state='menu';let h='';
  if(v==='shop'){const [list,ok,ck,d,,P,tier]=SHOP()[tab],own=save[ok],cur=save[ck]||0;
   const sorted=list.map((k,i)=>[k,i]).filter(([k,i])=>!(d==='r'&&HIDE.includes(i))&&!(d==='s'&&k[5]!==undefined)).sort((a,b)=>a[0][P]-b[0][P]);
@@ -379,7 +379,7 @@ ui.addEventListener('click',e=>{
  if(gt){gtab=gt;view('goals');return}
  if(u){const i=+u;if(!save.ownedB.includes(i)){if(save.coins>=BURSTS[i][1])ask('bursts',i);return}save.burst=i;store();view('shop');return}
  if(a==='cancel'){b.closest('.modal').remove();return}
- if(a==='info'){const m=document.createElement('div'),t=TWISTS[dayN()%TWISTS.length];m.className='modal';m.innerHTML=`<div class="card"><p><b>Daily challenge</b></p><p>A new twist every day. Score <b>${target().toLocaleString()}</b> in one run to earn gems.</p><p>Today: ${t[1].toLowerCase().replace(/^./,c=>c.toUpperCase())}.</p><button class="main" data-a="cancel">Got it</button></div>`;ui.appendChild(m);return}
+ if(a==='info'){const m=document.createElement('div'),t=TWISTS[dayN()%TWISTS.length],y=new Date(Date.now()-864e5),streak=save.dlast===y.getFullYear()*10000+(y.getMonth()+1)*100+y.getDate()?(save.dstreak||0)+1:1;m.className='modal';m.innerHTML=`<div class="card"><p><b>${t[0]}</b></p><p>${save.dlast===today()?`Complete, +${save.dpay||0} gems earned.`:`Score ${target().toLocaleString()} for +${dailyBase(streak)} gems.`} ${t[1]}.</p><button class="main" data-a="cancel">Got it</button></div>`;ui.appendChild(m);return}
  if(a==='buy'){const{kind,i}=buy,[list,ok,ck,,,P]=SHOP()[kind],price=list[i][P],own=save[ok];
   if(!own.includes(i)&&save.coins>=price){save.coins-=price;own.push(i);save[ck]=i;store()}view('shop');return}
  if(to){tab=to;view('shop');return}
@@ -557,10 +557,19 @@ function draw(){
   g.textAlign='center';g.font='700 15px sans-serif';if(S.hi>0){g.save();g.globalAlpha=Math.min(1,S.hi*2);g.font='800 19px sans-serif';g.fillStyle='#ffd447';g.fillText('New high score!',180,B.t+120);g.restore()}
  if(mode!=='endless'&&state==='play'){g.save();g.textAlign='center';g.font='700 13px sans-serif';g.fillStyle='#fff';g.globalAlpha=.75;g.fillText(mode==='puzzle'?PZ[pzl][0]+'  ·  loops left: '+loops:TWISTS[tw()][0]+(save.opt.bar?'':'  ·  '+(save.dlast===today()?'complete':S.score.toLocaleString()+' / '+target().toLocaleString())),180,B.b-12);g.restore()}
  S.toasts.forEach((q,i)=>{g.globalAlpha=Math.min(1,q.t*2);g.fillStyle='#fff';g.fillText(q.text,180,B.b-76-i*22)});g.globalAlpha=1;S.floats.forEach(q=>{g.globalAlpha=Math.min(1,q.t*2);g.fillStyle=q.c||'#fff';g.fillText(q.text,Math.max(24,Math.min(336,q.x)),q.y)});g.globalAlpha=1;
-  if(mode==='puzzle'&&S.hint){const h=S.hint[Math.min(PZ[pzl][1]-loops,S.hint.length-1)];if(h){g.save();g.strokeStyle='#ffd447';g.lineWidth=2.5;g.globalAlpha=.6;g.setLineDash([7,7]);g.beginPath();h.forEach((q,i)=>i?g.lineTo(q.x,q.y):g.moveTo(q.x,q.y));g.stroke();g.restore()}}
+   if(mode==='puzzle'&&hintOn&&hints())drawHint();
   if(S.hold>0){g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.arc(S.x,S.y,R+8+S.hold*50,0,7);g.stroke()}
   if(o.gems){g.fillStyle='#7ff6ff';g.font='700 14px sans-serif';g.fillText('◆ '+S.coins,338,34)}
 }
+}
+function drawHint(){
+  const p=HINTS[pzl][loopNo()].split(' ').map(q=>{const[x,y]=q.split(',').map(Number);return{x,y:y+(S.off||0)}});
+  const len=p.slice(1).map((b,i)=>Math.hypot(b.x-p[i].x,b.y-p[i].y)),show=len.reduce((a,b)=>a+b)*hints()/4;
+  const at=d=>{let i=0;while(i<len.length-1&&d>len[i])d-=len[i++];const a=p[i],b=p[i+1],f=Math.min(1,d/len[i]);return{i,x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f}};
+  const end=at(show),dot=at(performance.now()*.3%(show+90));
+  g.save();g.strokeStyle=g.fillStyle='#ffd447';g.lineWidth=2.5;g.globalAlpha=.6;g.setLineDash([7,7]);
+  g.beginPath();g.moveTo(p[0].x,p[0].y);for(let i=1;i<=end.i;i++)g.lineTo(p[i].x,p[i].y);g.lineTo(end.x,end.y);g.stroke();
+  g.setLineDash([]);g.globalAlpha=1;g.beginPath();g.arc(p[0].x,p[0].y,7,0,7);g.stroke();g.beginPath();g.arc(dot.x,dot.y,5,0,7);g.fill();g.restore();
 }
 const pb=document.getElementById('pb');
 function pauseScreen(){const o=save.opt,sw=(l,on,attr)=>`<button class="opt" ${attr}><span>${l}</span><i class="sw${on?' on':''}"></i></button>`;
@@ -570,8 +579,11 @@ function pause(){if(state!=='play')return;state='pause';ptr=null;store();pauseSc
 pb.addEventListener('click',pause);
 const hb=document.getElementById('hb');
 hb.addEventListener('pointerdown',e=>e.stopPropagation());
-// buying a hint restarts the puzzle with the path drawn; it stays bought
-hb.addEventListener('click',()=>{if(state!=='play'||mode!=='puzzle')return;if(save.coins<HINTPAY){S.toasts.push({text:'Not enough gems',t:2});return}save.coins-=HINTPAY;save.hints[pzl]=1;store();puzzleStart(pzl)});
+// each purchase shows more of this loop's route; on the first loop it also restarts the puzzle
+const ht=document.getElementById('ht');ht.addEventListener('pointerdown',e=>e.stopPropagation());
+ht.addEventListener('click',()=>{hintOn=!hintOn});
+hb.addEventListener('click',()=>{if(state!=='play'||mode!=='puzzle'||hints()>=4)return;if(save.coins<HINTPAY){S.toasts.push({text:'Not enough gems',t:2});return}
+ save.coins-=HINTPAY;const a=save.hn[pzl]=save.hn[pzl]||[];a[loopNo()]=hints()+1;hintOn=true;store();if(!loopNo())puzzleStart(pzl)});
 // iPhone only starts audio from a touch, and 'playback' lets it be heard with the silent switch on
 function wake(){if(!save.sound&&!save.opt.music)return;try{if(navigator.audioSession)navigator.audioSession.type='playback';ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume()}catch(e){}}
 for(const e of ['pointerdown','touchend','click'])addEventListener(e,wake,true);
@@ -589,7 +601,8 @@ function music(){
 }
 function loop(t){
  music();
- pb.hidden=state!=='play';hb.hidden=!(state==='play'&&mode==='puzzle'&&!save.hints[pzl]);const tag='Hint ◆ '+HINTPAY;if(hb.textContent!==tag)hb.textContent=tag;
+ pb.hidden=state!=='play';const pzOn=state==='play'&&mode==='puzzle',n=pzOn?hints():0;ht.hidden=!n;hb.hidden=!pzOn||n>=4;
+  const set=(b,t)=>{if(b.textContent!==t)b.textContent=t};set(ht,hintOn?'Hide hint':'Show hint');set(hb,(n?'More':'Hint')+' ◆ '+HINTPAY);
  const dt=Math.min(.05,(t-last)/1000||0);last=t;
  if(state==='play'&&S.hold>0){S.hold-=dt;acc=0}else if(state==='play'){acc+=dt;while(acc>=H&&state==='play'){step();acc-=H}}else acc=0;
  if(state!=='pause'&&state!=='pick'){for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt}parts=parts.filter(p=>p.l>0);if(S.pop)S.pop.l-=dt}
