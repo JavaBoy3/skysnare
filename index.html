@@ -186,9 +186,9 @@ const today=()=>{const d=new Date();return d.getFullYear()*10000+(d.getMonth()+1
 const PZ=[['Horseshoe',1,'180,170 260,220 260,320 180,370 100,320 100,220 180,270m'],['Pinwheel',1,'180,140 180,200 180,340 180,400 70,270 120,270 240,270 290,270 120,200m 240,200m 120,340m 240,340m'],['Switchback',1,'90,150 180,150 270,150 90,270 180,270 270,270 90,390 180,390 270,390 90,210m 180,210m 180,330m 270,330m'],['Trident',1,'70,150 180,150 290,150 70,260 180,260 290,260 70,380 180,380 290,380 125,160m 125,260m 235,160m 235,260m'],['Revolving door',1,'90,160 270,160 90,380 270,380 180,140 180,400 180,235p 180,305p'],['Crossroads',2,'70,160a 290,160a 70,380a 290,380a 180,270 180,160m 180,380m 70,270m 290,270m'],['Eye of the storm',2,'180,140a 180,400a 70,270a 290,270a 100,180 260,360 180,180m 100,360m 180,270m'],['Gauntlet',2,'70,150a 180,150 290,150a 125,270 235,270 70,390a 180,390 290,390a 180,215p 180,325p 180,270m']];
 let pzl=0,loops=0;
 // score that completes each day's challenge, in the same order as TWISTS
-// hint routes: one shape per puzzle (two-loop puzzles draw it twice); each of the 4 hints shows another quarter of it
-const HINTS=[['180,420 300,420 300,295 150,295 150,245 300,245 300,140 60,140 60,420 210,420'],['180,420 212,432 212,300 320,300 320,240 212,240 212,110 148,110 148,240 40,240 40,300 148,300 148,432 215,432'],['180,420 298,420 298,360 125,360 125,300 298,300 298,125 62,125 62,180 240,180 240,240 62,240 62,420 210,420'],['180,410 315,410 315,125 263,125 263,300 207,300 207,125 153,125 153,300 97,300 97,125 45,125 45,410 210,410'],['180,420 300,420 300,345 105,345 105,195 300,195 300,115 60,115 60,420 210,420'],['180,420 346,430 346,243 290,243 232,270 318,350 318,400 248,400 180,325 112,400 42,400 42,350 128,270 42,190 42,132 112,132 180,215 248,132 318,132 318,190 232,270 212,252','232,270 318,350 318,400 248,400 180,325 112,400 42,400 42,350 128,270 42,190 42,132 112,132 180,215 248,132 318,132 318,190 232,270 212,252'],['180,420 225,398 232,330 318,300 318,444 130,444 130,362 205,287 205,160 155,160 155,266 76,345 76,444 42,444 42,112 318,112 318,300 318,322','318,300 318,444 130,444 130,362 205,287 205,160 155,160 155,266 76,345 76,444 42,444 42,112 318,112 318,300 318,322'],['180,420 110,390 80,362 75,290 48,290 48,442 312,442 312,352 100,352 100,316 262,316 262,245 203,245 203,290 157,290 157,245 100,245 100,188 312,188 312,128 48,128 48,290 48,314','48,290 48,442 312,442 312,352 100,352 100,316 262,316 262,245 203,245 203,290 157,290 157,245 100,245 100,188 312,188 312,128 48,128 48,290 48,314']],HINTPAY=15;
-const TARGET=[500,1200,500,700,500,700,500,700],target=()=>TARGET[dayN()%TARGET.length];
+// hint routes: one shape per puzzle, starting at the ball (two-loop puzzles draw it twice); each of the 4 hints shows another quarter
+const HINTS=['180,420 300,420 300,295 150,295 150,245 300,245 300,140 60,140 60,420 196,420','180,424 212,424 212,300 320,300 320,240 212,240 212,110 148,110 148,240 40,240 40,300 148,300 148,424 196,424','180,420 298,420 298,360 125,360 125,300 298,300 298,125 62,125 62,180 240,180 240,240 62,240 62,420 196,420','180,410 315,410 315,125 263,125 263,300 207,300 207,125 153,125 153,300 97,300 97,125 45,125 45,410 196,410','180,420 300,420 300,345 105,345 105,195 300,195 300,115 60,115 60,420 196,420','180,420 112,408 42,408 42,350 128,270 42,190 42,132 112,132 180,215 248,132 318,132 318,190 232,270 318,350 318,408 248,408 180,325 112,408 106,412','180,420 318,420 318,112 42,112 42,420 76,420 76,345 155,266 155,160 205,160 205,287 130,362 130,420 204,420','180,420 312,420 312,352 100,352 100,316 262,316 262,245 203,245 203,290 157,290 157,245 100,245 100,188 312,188 312,128 48,128 48,420 196,420'],HINTPAY=15;
+const TARGET=[1800,6000,3000,3500,2500,3500,2000,3500],target=()=>TARGET[dayN()%TARGET.length];
 function dailyDone(){
  const y=new Date(Date.now()-864e5),yd=y.getFullYear()*10000+(y.getMonth()+1)*100+y.getDate();
  save.dstreak=save.dlast===yd?(save.dstreak||0)+1:1;save.dlast=today();save.dpay=dailyBase(save.dstreak);save.best['snare-daily'+today()]=Math.max(save.best['snare-daily'+today()]||0,S.score);save.dcount=(save.dcount||0)+1;save.dbest=Math.max(save.dbest||0,save.dstreak);
@@ -198,7 +198,8 @@ const TWISTS=[['Armor day','Plain enemies are armored'],['Double rush','Faster e
 const dayN=()=>{const d=new Date();return Math.floor((d-d.getTimezoneOffset()*6e4)/864e5)},tw=()=>mode==='daily'?dayN()%TWISTS.length:-1;
 let hintOn=false;const loopNo=()=>PZ[pzl][1]-loops,hints=()=>save.hn[pzl]||0;
 function puzzleStart(i){if(i!==pzl)hintOn=false;mode='puzzle';pzl=i;start();loops=PZ[i][1];S.foes=PZ[i][2].split(' ').map(q=>{const[x,y]=q.split(',').map(parseFloat),t=q.slice(-1);return{x,y,px:t==='p'?x:undefined,ph:y,kind:t==='m'||t==='p'?'mine':t==='a'?'armor':'drift',hp:t==='a'?2:1,born:0,vx:0,vy:0}});}
-function puzzleLoop(){loops--;const won=!S.foes.some(f=>f.kind!=='mine');if(!won&&loops>0)return;
+function puzzleLoop(){loops--;const won=!S.foes.some(f=>f.kind!=='mine');if(!won&&loops>0){const d=S.off||0;for(const o of [...S.foes,...S.gems])o.y-=d;
+  S.y=Math.max(B.t,S.y-d);S.ty=Math.max(B.t,S.ty-d);S.off=0;S.go=false;return}
  state='over';overAt=performance.now();const pay=won&&!save.pz[pzl]?60:0;if(won)save.pz[pzl]=1;save.coins+=pay;store();
  setTimeout(()=>{if(state!=='over')return;show(`<h2>${won?'Solved!':loops<0?'They got away':'Out of loops'}</h2><p>${PZ[pzl][0]}</p>${pay?`<p class="gems">◆ +${pay}</p>`:''}${won&&pzl<PZ.length-1?`<button class="main" data-pz="${pzl+1}">Next puzzle</button>`:''}<button data-pz="${pzl}">${won?'Replay':'Try again'}</button><button data-v="puzzles">Puzzles</button><button data-a="menu">Menu</button>`)},450);
 }
@@ -243,11 +244,11 @@ function snare(loop){
  const y=S.tally;if(n){y.n+=n;y.arm+=got.filter(f=>f.kind==='armor').length;y.bomb+=got.filter(f=>f.kind==='bomb').length}y.gem+=gem.length;y.pw+=up.length;y.rel=(y.rel||0)+rel.length;save.st.relicsRun=Math.max(save.st.relicsRun||0,y.rel);save.st.upsRun=Math.max(save.st.upsRun||0,y.pw);
  
  S.pop={loop,l:.35,text:S.pop&&S.pop.l>.9&&S.pop.text.startsWith('Goal')?S.pop.text:rel.length?found:up.length?PERKS[up[0].k][0]:n?(n>1?n+'× chain  +':'+')+pts:''};
- if(mode!=='puzzle')save.st.streak=Math.max(save.st.streak||0,S.tally.q);check({n,pts,gem:gem.length,boss:got.some(f=>f.kind==='boss'),blast:n-inLoop});if(save.opt.popGem)gem.forEach(o=>S.floats.push({x:o.x,y:o.y,text:'+1',t:1,c:'#7ff6ff'}));const top=save.best[key()]||0;if(mode!=='puzzle'&&!S.beat&&top&&S.score>top){S.beat=true;if(save.opt.popBest)S.hi=3}beep(300+n*120,.22,'triangle',900+n*250);
+ if(mode!=='puzzle')save.st.streak=Math.max(save.st.streak||0,S.tally.q);check({n,pts,gem:gem.length,boss:got.some(f=>f.kind==='boss'),blast:n-inLoop});if(save.opt.popGem)gem.forEach(o=>S.floats.push({x:o.x,y:o.y,text:'+1',t:1,c:'#7ff6ff'}));const top=save.best[key()]||0;if(mode==='endless'&&!S.beat&&top&&S.score>top){S.beat=true;if(save.opt.popBest)S.hi=3}beep(300+n*120,.22,'triangle',900+n*250);
 }
 function step(){
  const hard=mode==='hard',r=S.rnd;S.t+=H;
- const Z=S.zone,D=S.h/ZM,rise=(56+Math.min(44,D*5)+Math.max(0,D-8.8)*2.5)*H;const pz=mode==='puzzle';if(!pz)S.h+=rise/4;else if(Math.hypot(S.tx-S.x,S.ty-S.y)>2)S.go=true;
+ const lift=mode==='daily'?3:0,Z=S.zone+lift,D=S.h/ZM+lift,rise=(56+Math.min(44,D*5)+Math.max(0,D-8.8)*2.5)*H;const pz=mode==='puzzle';if(!pz)S.h+=rise/4;else if(Math.hypot(S.tx-S.x,S.ty-S.y)>2)S.go=true;
  for(const o of [...S.trail,...S.foes,...S.gems,...S.ups,...S.rels])o.y+=pz?(S.go?38*H:0):rise;if(pz&&S.go)S.off=(S.off||0)+38*H;
  for(const o of S.rels){o.life-=H;o.x+=o.vx*H;o.y+=o.vy*H;if(o.vx&&(o.x<20||o.x>340))o.vx=o.x<20?Math.abs(o.vx):-Math.abs(o.vx);if(o.y>relicFloor()){o.y=relicFloor();o.vy=-Math.abs(o.vy)}if(o.y<B.t+60)o.vy=Math.abs(o.vy)}S.rels=S.rels.filter(o=>o.life>0);
  S.safe-=H;S.banner-=H;check();if(mode==='daily'&&save.dlast!==today()&&S.score>=target())dailyDone();
@@ -315,7 +316,7 @@ function die(){
  const st=save.st,news=[];st.runs++;st.height=Math.max(st.height,m);
 
  st.gems=(st.gems||0)+S.coins;news.push(...S.news);store();
- setTimeout(()=>{if(state!=='over')return;show(`<b class="big">${n}</b><p>Zone ${S.zone+1} · ${m} m climbed</p><div class="card sum"><div class="sumh">Points earned from</div>${[['loops','Looping enemies',c=>c+' looped · biggest catch '+S.big],['streak','Streak boost',()=>'longest streak '+S.bestq+' in a row'],['boss','Bosses',c=>c+' beaten'],['blast','Explosions',c=>c+' caught']].filter(([k])=>S.br[k]).map(([k,l,d])=>`<div class="pair"><span>${l}<small>${d(S.cnt[k])}</small></span><b>${S.br[k].toLocaleString()} pts</b></div>`).join('')||'<p>No points this run</p>'}<div class="pair tot"><span>Total</span><b>${n.toLocaleString()} pts</b></div></div><p class="gems">◆ +${S.coins}</p>${save.opt.popBest&&n>prev?'<p class="win">New high score!</p>':''}${S.news.filter(t=>save.opt[t[0]==='✓'?'popGoal':'popRelic']).map(t=>`<p class="win">${t}</p>`).join('')}<button class="main" data-a="go">Restart</button><button data-a="menu">Menu</button>`)},250);
+ setTimeout(()=>{if(state!=='over')return;show(`<b class="big">${n}</b><p>Zone ${S.zone+1} · ${m} m climbed</p><div class="card sum"><div class="sumh">Points earned from</div>${[['loops','Looping enemies',c=>c+' looped · biggest catch '+S.big],['streak','Streak boost',()=>'longest streak '+S.bestq+' in a row'],['boss','Bosses',c=>c+' beaten'],['blast','Explosions',c=>c+' caught']].filter(([k])=>S.br[k]).map(([k,l,d])=>`<div class="pair"><span>${l}<small>${d(S.cnt[k])}</small></span><b>${S.br[k].toLocaleString()} pts</b></div>`).join('')||'<p>No points this run</p>'}<div class="pair tot"><span>Total</span><b>${n.toLocaleString()} pts</b></div></div><p class="gems">◆ +${S.coins}</p>${save.opt.popBest&&mode==='endless'&&n>prev?'<p class="win">New high score!</p>':''}${S.news.filter(t=>save.opt[t[0]==='✓'?'popGoal':'popRelic']).map(t=>`<p class="win">${t}</p>`).join('')}<button class="main" data-a="go">Restart</button><button data-a="menu">Menu</button>`)},250);
 }
 function show(h){ui.className='';ui.innerHTML=h;ui.hidden=false;ui.scrollTop=0}
 function modeButtons(){
@@ -349,7 +350,7 @@ function view(v){hintOn=false;
  if(v==='help'){const row=(c,i,n,t)=>`<div class="line"><i style="color:${c}">${i}</i><span><b>${n}</b><br>${t}</span></div>`,card=(t,x)=>`<div class="card left"><div class="head">${t}</div>${x}</div>`,pts=(a,b)=>`<div class="pair"><span>${a}</span><b>${b}</b></div>`;
   h='<h2>How to play</h2>'
   +card('Controls','Drag anywhere to move. Circle enemies and touch your trail to close the loop. Do not bump into them.')
-  +card('Game modes',row('#35f0ff','▲','Endless','Climb as far as you can. Goals count here.')+row('#ffd447','★','Daily challenge','A new twist each day. Reach the target score to earn 60 gems, rising to 150 if you keep a daily streak. No relics drop.')+row('#b46bff','■','Puzzles','Catch everything within the loop limit. 60 gems each.'))
+  +card('Game modes',row('#35f0ff','▲','Endless','Climb as far as you can. Goals count here.')+row('#ffd447','★','Daily challenge','A new twist each day. Enemies start faster and thicker. Reach the target score to earn 60 gems, rising to 150 if you keep a daily streak. No relics drop.')+row('#b46bff','■','Puzzles','Catch everything within the loop limit. 60 gems each.'))
   +card('Staying alive',row('#ff3fa4','!','Hits','One hit ends the run. A shield absorbs one.')+row('#35f0ff','〜','Trail','Fades after a few seconds and has a maximum length.')+row('#ff3fa4','⬢','Divers','Fast pink hexagons that rush you if you stay still or linger near the top.'))
   +card('Scoring','<p style="margin:0 0 4px">Each enemy in a loop is worth 10 more than the one before.</p>'+pts('1 enemy','20')+pts('2 enemies','50')+pts('3 enemies','90')+pts('5 enemies','200')+pts('10 enemies','650')+pts('2nd quick catch in a row','+15%')+pts('3rd in a row','+30%')+pts('8th and later','+100%')+pts('Boss beaten','+300')+pts('Each explosion catch','+20')+'<p>A quick catch is within 3 seconds of your last one.</p>')
   +card('Enemies',[['#ff3fa4','●','Pink','Circles hunt, hexagons drift.',1],['#ff8a1f','⬢','Bomb','Loop it to blast neighbors.',1],['#ffe45c','▲','Cutter','Cuts your trail.',2],['#4d7cff','✹','Boss','Number is loops needed. Pays 100 gems.','3+'],['#5dffb0','◎','Armored','Needs two loops.',4],['#ff3030','◆','Mine','Looping it wastes the loop.',6],['#b46bff','●●','Splitter','Breaks into two when caught.',8],['#c9895a','➤','Stalker','Flashes, then dashes at you.',10]].map(([c,i,n,t,z])=>`<div class="foe"><i style="color:${c};${i.length>1?'font-size:9px':''}">${i}</i><span><b>${n}</b>${t}</span><em>Zone ${z}</em></div>`).join(''))
@@ -568,9 +569,8 @@ const smooth=s=>{const p=s.split(' ').map(q=>{const[x,y]=q.split(',').map(Number
    for(let t=0;t<=1;t+=.125)o.push({x:(1-t)*(1-t)*a.x+2*t*(1-t)*v.x+t*t*b.x,y:(1-t)*(1-t)*a.y+2*t*(1-t)*v.y+t*t*b.y})}
   o.push(p[p.length-1]);return o};
 function drawHint(){
-  const p=smooth(HINTS[pzl][loopNo()]).map(q=>({x:q.x,y:q.y+(S.off||0)}));
-  const len=p.slice(1).map((b,i)=>Math.hypot(b.x-p[i].x,b.y-p[i].y)),total=len.reduce((a,b)=>a+b),again=smooth(HINTS[pzl][HINTS[pzl].length-1]),shape=again.slice(1).reduce((s,b,i)=>s+Math.hypot(b.x-again[i].x,b.y-again[i].y),0),
-    show=total-shape+shape*hints()/4; // the first loop also shows the way from the ball to the shape
+  const p=smooth(HINTS[pzl]).map(q=>({x:q.x,y:q.y+(S.off||0)}));
+  const len=p.slice(1).map((b,i)=>Math.hypot(b.x-p[i].x,b.y-p[i].y)),show=len.reduce((a,b)=>a+b)*hints()/4;
   const at=d=>{let i=0;while(i<len.length-1&&d>len[i])d-=len[i++];const a=p[i],b=p[i+1],f=Math.min(1,d/len[i]);return{i,x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f}};
   const end=at(show),dot=at(performance.now()*.3%(show+90));
   g.save();g.strokeStyle=g.fillStyle='#ffd447';g.lineWidth=2.5;g.globalAlpha=.6;g.setLineDash([7,7]);
@@ -609,7 +609,7 @@ function music(){
 function loop(t){
  music();
  pb.hidden=state!=='play';const pzOn=state==='play'&&mode==='puzzle',n=pzOn?hints():0;ht.hidden=!n;hb.hidden=!pzOn||n>=4;
-  const set=(b,t)=>{if(b.textContent!==t)b.textContent=t};const hg=document.getElementById('hg');hg.hidden=!pzOn;set(hg,`Hint ${n} of 4\nYou have ◆ ${save.coins}`);set(ht,hintOn?'Hide hint':'Show hint');set(hb,(n?'More':'Hint')+' ◆ '+HINTPAY);
+  const set=(b,t)=>{if(b.textContent!==t)b.textContent=t};const hg=document.getElementById('hg');hg.hidden=!pzOn;set(hg,`${n>=4?'All hints used':`Hint ${n} of 4`}\nYou have ◆ ${save.coins}`);set(ht,hintOn?'Hide hint':'Show hint');set(hb,(n?'More':'Hint')+' ◆ '+HINTPAY);
  const dt=Math.min(.05,(t-last)/1000||0);last=t;
  if(state==='play'&&S.hold>0){S.hold-=dt;acc=0}else if(state==='play'&&sideways.matches){pause();acc=0}else if(state==='play'){acc+=dt;while(acc>=H&&state==='play'){step();acc-=H}}else acc=0;
  if(state!=='pause'&&state!=='pick'){for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt}parts=parts.filter(p=>p.l>0);if(S.pop)S.pop.l-=dt}
