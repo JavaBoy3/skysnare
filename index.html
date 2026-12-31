@@ -21,7 +21,7 @@ h2{margin:0;font-size:30px}.gems{color:#7ff6ff;border:1px solid #7ff6ff55;border
 .head{display:flex;justify-content:space-between;font-weight:700;font-size:14px;color:#ffd447;margin-bottom:8px}
 .slots{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font-size:11px}.slots i{display:block;font-style:normal;font-size:28px}
 .locked{color:#c3b6ea}.locked i{filter:grayscale(1);opacity:.25}
-#pb{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:12px;width:44px;height:44px;padding:0;font-size:14px;background:#ffffff14;border-color:#ffffff33}#pb[hidden]{display:none}#hints{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;display:flex;gap:6px}#hints button{width:auto;height:44px;padding:0 12px;font-size:13px;background:#ffd44722;border-color:#ffd447;color:#ffd447}#hints button[hidden]{display:none}
+#pb{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:12px;width:44px;height:44px;padding:0;font-size:14px;background:#ffffff14;border-color:#ffffff33}#pb[hidden]{display:none}#hints{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;display:flex;gap:6px}#hints button{width:auto;height:44px;padding:0 12px;font-size:13px;background:#ffd44722;border-color:#ffd447;color:#ffd447}#hints button[hidden],#hg[hidden]{display:none}#hg{position:absolute;top:50px;right:2px;white-space:nowrap;color:#7ff6ff;font-weight:700;font-size:14px}
 .left{text-align:left;font-size:14px;line-height:1.4}.left p{font-size:13px;margin:8px 0 0}
 .line{display:flex;gap:10px;margin-top:8px}.line i{font-style:normal;font-size:20px;width:24px;text-align:center}.line span{color:var(--dim)}.line b{color:var(--ink)}
 .pair{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #6b4cc044;padding:4px 0}
@@ -41,6 +41,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}.pair span{text-align:l
 .modal{position:fixed;inset:0;z-index:3;background:#0c0620e6;display:flex;align-items:center;justify-content:center}.modal .card{display:flex;flex-direction:column;align-items:center;gap:10px;background:#160a30;width:260px}.modal canvas{width:60px;height:56px}
 .perk{display:flex;flex-direction:column;gap:2px;margin-top:10px;padding:8px 10px;border-radius:10px;background:#8b4dff26;font-size:13px;line-height:1.3;color:#f4efff;text-align:center}.perk b{font-size:11px;color:#ffd447}.perk.on{background:#5dffb022}.perk.on b{color:#5dffb0}
 #ui[hidden]{display:none}
+#rot{display:none;position:fixed;inset:0;z-index:10;background:#0c0620;align-items:center;justify-content:center;text-align:center;font-weight:700;font-size:20px;padding:24px}@media (orientation:landscape) and (pointer:coarse){#rot{display:flex}}
 h1{margin:0;font-size:52px;line-height:.95;font-weight:800;font-style:italic;text-shadow:0 0 22px var(--p)}
 p{margin:2px;color:var(--dim)}
 b.big{font-size:64px;text-shadow:0 0 20px var(--c)}
@@ -67,7 +68,7 @@ button.main{background:var(--c);border-color:var(--c);color:#0c0620;font-size:21
 #ui.home{background:#0c062080}
 .sum{font-size:14px;padding:4px 14px;width:min(260px,100%)}.sum small{display:block;font-size:11px;color:var(--dim)}.sumh{font-weight:700;color:#7ff6ff;text-align:left;padding:4px 0}.sum .tot{border:0;font-weight:800;font-size:16px;padding-top:8px}
 </style></head><body>
-<canvas id="cv"></canvas><div id="ui"></div><button id="pb" aria-label="Pause" hidden>❚❚</button><div id="hints"><button id="ht" hidden></button><button id="hb" hidden></button></div>
+<canvas id="cv"></canvas><div id="rot">Turn your phone upright to play</div><div id="ui"></div><button id="pb" aria-label="Pause" hidden>❚❚</button><div id="hints"><button id="ht" hidden></button><button id="hb" hidden></button><span id="hg" hidden></span></div>
 <script>
 let g;const cv=document.getElementById('cv'),ui=document.getElementById('ui');
 g=cv.getContext('2d');
@@ -95,55 +96,55 @@ const ZM=200,TRAILS=[['Glow',0],['Dashed',30],['Rainbow',1500],['Twin',250],['Go
 const RELICS=['Moon Shard','Star Map','Tiny Comet','Night Lens','Silk Ribbon','Golden Thread','Kite String','Long Scarf','Sun Gear','Old Key','Brass Bell','Pocket Watch','Powder Keg','Firecracker','Lava Rock','Fire Opal'];
 const GOALS=[['c6','Catch 6 in one loop',35,c=>c.n>=6],
 ['l800g','Score 300 in one loop',40,c=>c.pts>=300],
-['q5','Make 5 quick catches in a row',40,c=>S.tally.q>=5],
+['q5','Make 5 quick catches in a row',40,c=>S.tally.q+1>=5&&S.last>0],
 ['s3000','Score 1,200 in one run',40,c=>S.score>=1200],
 ['by2500_3','Score 1,200 by zone 3',45,c=>S.score>=1200&&Math.floor(S.h/ZM)<3],
 ['z5','Reach zone 5',35,c=>Math.floor(S.h/ZM)>=4],
 ['pure800','Climb 800 m without a power-up',45,c=>S.h>=800&&!S.used],
-['all60','Catch 60 enemies in one run',35,c=>S.tally.n>=60],
+['all60','Catch 40 enemies in one run',35,c=>S.tally.n>=40],
 ['arm3','Destroy 3 armored enemies in one run',40,c=>S.tally.arm>=3],
-['rush30','Catch 30 before 400 m',40,c=>S.count>=30],
+['rush30','Catch 15 before 400 m',40,c=>S.count>=15],
 ['gem2_0','Collect 2 blue gems in one loop',40,c=>c.gem>=2&&c.n>=0],
 ['boss2','Defeat 2 bosses in one run',45,c=>S.tally.boss>=2],
 ['bc2','Catch a boss and 2 others in one loop',50,c=>c.boss&&c.n>=3],
 ['c10','Catch 10 in one loop',100,c=>c.n>=10],
 ['l1500g','Score 600 in one loop',120,c=>c.pts>=600],
-['q10','Make 10 quick catches in a row',110,c=>S.tally.q>=10],
+['q10','Make 10 quick catches in a row',110,c=>S.tally.q+1>=10&&S.last>0],
 ['s10000','Score 5,000 in one run',110,c=>S.score>=5000],
 ['by6000_4','Score 3,000 by zone 4',130,c=>S.score>=3000&&Math.floor(S.h/ZM)<4],
 ['z9','Reach zone 9',100,c=>Math.floor(S.h/ZM)>=8],
 ['pure1400','Climb 1,400 m without a power-up',130,c=>S.h>=1400&&!S.used],
-['all150','Catch 150 enemies in one run',100,c=>S.tally.n>=150],
+['all150','Catch 100 enemies in one run',100,c=>S.tally.n>=100],
 ['arm8','Destroy 8 armored enemies in one run',110,c=>S.tally.arm>=8],
-['rush40','Catch 40 before 400 m',120,c=>S.count>=40],
+['rush40','Catch 20 before 400 m',120,c=>S.count>=20],
 ['gem3_0','Collect 3 blue gems in one loop',120,c=>c.gem>=3&&c.n>=0],
 ['boss3','Defeat 3 bosses in one run',130,c=>S.tally.boss>=3],
 ['bc4','Catch a boss and 4 others in one loop',140,c=>c.boss&&c.n>=5],
 ['c13','Catch 13 in one loop',220,c=>c.n>=13],
 ['l2500g','Score 900 in one loop',265,c=>c.pts>=900],
-['q16','Make 16 quick catches in a row',240,c=>S.tally.q>=16],
+['q16','Make 16 quick catches in a row',240,c=>S.tally.q+1>=16&&S.last>0],
 ['s25000','Score 12,000 in one run',240,c=>S.score>=12000],
 ['by12000_5','Score 4,500 by zone 5',285,c=>S.score>=4500&&Math.floor(S.h/ZM)<5],
 ['z13','Reach zone 13',220,c=>Math.floor(S.h/ZM)>=12],
 ['pure2000','Climb 2,000 m without a power-up',285,c=>S.h>=2000&&!S.used],
-['all250','Catch 250 enemies in one run',220,c=>S.tally.n>=250],
+['all250','Catch 180 enemies in one run',220,c=>S.tally.n>=180],
 ['arm14','Destroy 14 armored enemies in one run',240,c=>S.tally.arm>=14],
-['rush50','Catch 50 before 400 m',265,c=>S.count>=50],
-['gem4_0','Collect 4 blue gems in one loop',265,c=>c.gem>=4&&c.n>=0],
-['boss5','Defeat 5 bosses in one run',285,c=>S.tally.boss>=5],
+['rush50','Catch 25 before 400 m',265,c=>S.count>=25],
+['gem4_0','Collect 25 blue gems in one run',265,c=>S.tally.gem>=25],
+['boss5','Defeat 4 bosses in one run',285,c=>S.tally.boss>=4],
 ['bc6','Catch a boss and 6 others in one loop',310,c=>c.boss&&c.n>=7],
-['c17','Catch 17 in one loop',600,c=>c.n>=17],
+['c17','Catch 16 in one loop',600,c=>c.n>=16],
 ['l4000g','Score 1,300 in one loop',720,c=>c.pts>=1300],
-['q25','Make 25 quick catches in a row',660,c=>S.tally.q>=25],
+['q25','Make 25 quick catches in a row',660,c=>S.tally.q+1>=25&&S.last>0],
 ['s60000','Score 25,000 in one run',660,c=>S.score>=25000],
 ['by30000_8','Score 10,000 by zone 8',780,c=>S.score>=10000&&Math.floor(S.h/ZM)<8],
 ['z18','Reach zone 18',600,c=>Math.floor(S.h/ZM)>=17],
 ['pure3000','Climb 3,000 m without a power-up',780,c=>S.h>=3000&&!S.used],
-['all350','Catch 350 enemies in one run',600,c=>S.tally.n>=350],
+['all350','Catch 300 enemies in one run',600,c=>S.tally.n>=300],
 ['arm20','Destroy 20 armored enemies in one run',660,c=>S.tally.arm>=20],
-['rush60','Catch 60 before 400 m',720,c=>S.count>=60],
-['gem4_5','Catch 5 enemies and 4 blue gems in one loop',720,c=>c.gem>=4&&c.n>=5],
-['boss8','Defeat 8 bosses in one run',780,c=>S.tally.boss>=8],
+['rush60','Catch 30 before 400 m',720,c=>S.count>=30],
+['gem4_5','Collect 45 blue gems in one run',720,c=>S.tally.gem>=45],
+['boss8','Defeat 6 bosses in one run',780,c=>S.tally.boss>=6],
 ['bc9','Catch a boss and 9 others in one loop',840,c=>c.boss&&c.n>=10]];
 const LEVELS=[['Easy',['c6', 'l800g', 'q5', 's3000', 'by2500_3', 'z5', 'pure800', 'all60', 'arm3', 'rush30', 'gem2_0', 'boss2', 'bc2']],['Medium',['c10', 'l1500g', 'q10', 's10000', 'by6000_4', 'z9', 'pure1400', 'all150', 'arm8', 'rush40', 'gem3_0', 'boss3', 'bc4']],['Hard',['c13', 'l2500g', 'q16', 's25000', 'by12000_5', 'z13', 'pure2000', 'all250', 'arm14', 'rush50', 'gem4_0', 'boss5', 'bc6']],['Expert',['c17', 'l4000g', 'q25', 's60000', 'by30000_8', 'z18', 'pure3000', 'all350', 'arm20', 'rush60', 'gem4_5', 'boss8', 'bc9']]];
 function check(c={}){if(mode!=='endless')return;for(const q of GOALS)if(q[3](c))goal(q[0])}
@@ -187,7 +188,7 @@ const PZ=[['Horseshoe',1,'180,170 260,220 260,320 180,370 100,320 100,220 180,27
 let pzl=0,loops=0;
 // score that completes each day's challenge, in the same order as TWISTS
 // hint routes: one full solution per loop; each hint bought shows another quarter of it
-const HINTS=[['180,420 300,420 300,297 150,297 150,243 300,243 300,140 60,140 60,420 200,420'],['180,420 212,432 212,300 320,300 320,240 212,240 212,110 148,110 148,240 40,240 40,300 148,300 148,432 205,432'],['180,420 298,420 298,360 125,360 125,300 298,300 298,126 62,126 62,180 240,180 240,240 62,240 62,420 200,420'],['180,405 312,405 312,135 265,135 265,300 205,300 205,135 155,135 155,300 95,300 95,135 48,135 48,405 200,405'],['180,420 300,420 300,345 105,345 105,195 300,195 300,115 60,115 60,420 200,420'],['180,420 180,315 105,395 55,395 55,360 135,270 55,180 55,145 105,145 180,225 255,145 305,145 305,180 225,270 305,360 305,395 255,395 180,315 168,303','195,331 225,270 305,360 305,395 255,395 180,350 105,395 55,395 55,360 135,270 55,180 55,145 105,145 180,225 255,145 305,145 305,180 225,270 215,260'],['180,420 305,408 305,125 55,125 55,408 80,408 80,345 155,268 155,162 205,162 205,285 130,362 130,408 315,408','125,130 180,215 235,130'],['80,238 150,248 150,292','280,238 210,248 210,292']],HINTPAY=15;
+const HINTS=[['180,420 300,420 300,297 150,297 150,243 300,243 300,140 60,140 60,420 200,420'],['180,420 212,432 212,300 320,300 320,240 212,240 212,110 148,110 148,240 40,240 40,300 148,300 148,432 205,432'],['180,420 298,420 298,360 125,360 125,300 298,300 298,126 62,126 62,180 240,180 240,240 62,240 62,420 200,420'],['180,405 312,405 312,135 265,135 265,300 205,300 205,135 155,135 155,300 95,300 95,135 48,135 48,405 200,405'],['180,420 300,420 300,345 105,345 105,195 300,195 300,115 60,115 60,420 200,420'],['180,420 180,315 105,395 55,395 55,360 135,270 55,180 55,145 105,145 180,225 255,145 305,145 305,180 225,270 305,360 305,395 255,395 180,315 168,303','195,331 225,270 305,360 305,395 255,395 180,350 105,395 55,395 55,360 135,270 55,180 55,145 105,145 180,225 255,145 305,145 305,180 225,270 215,260'],['180,440 330,440 330,300 298,300 298,135 62,135 62,405 80,405 80,345 155,268 155,162 205,162 205,285 130,362 130,405 298,405 298,300 298,285','298,314 298,405 130,405 130,362 205,285 205,162 155,162 155,268 80,345 80,405 62,405 62,135 298,135 298,300 298,325'],['180,432 20,432 20,270 62,270 62,140 298,140 298,180 103,180 103,250 135,250 135,290 103,290 103,358 298,358 298,398 62,398 62,270 62,255','62,284 62,398 298,398 298,140 62,140 62,180 257,180 257,250 225,250 225,290 257,290 257,358 62,358 35,358']],HINTPAY=15;
 const TARGET=[500,1200,500,700,500,700,500,700],target=()=>TARGET[dayN()%TARGET.length];
 function dailyDone(){
  const y=new Date(Date.now()-864e5),yd=y.getFullYear()*10000+(y.getMonth()+1)*100+y.getDate();
@@ -206,7 +207,7 @@ const key=()=>'snare-'+(mode==='daily'?'daily'+today():mode);
 function reset(){
  S={br:{},cnt:{},big:0,bestq:0,t:0,x:180,y:420,tx:180,ty:420,trail:[],foes:[],gems:[],score:0,coins:0,wait:.3,gwait:2,n:0,pop:null,zone:0,banner:0,h:0,ups:[],uwait:10,streak:0,last:-9,rels:[],rwait:12,nextBoss:2+(Math.random()*2|0),waves:[],still:0,high:0,ax:180,ay:420,floats:[],toasts:[],hold:0,beat:false,fx:{},tally:{q:0,n:0,arm:0,bomb:0,gem:0,pw:0},news:[],used:false,hurt:false,count:0,bossAt:0,max:1100,life:4,speed:520,snap:16,shield:0,safe:0,rnd:seeded(mode==='daily'?today():Math.random()*1e9|0)};parts=[];
 }
-function burst(x,y,c,n){for(let i=0,m=Math.round(n*[.7,.75,.85,.95][trailTier(BURSTS[save.burst||0][1])]);i<m;i++){const a=Math.random()*7,s=50+Math.random()*260;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:.3+Math.random()*.4,c,k:save.burst||0})}}
+function burst(x,y,c,n){for(let i=0,m=Math.round(n*[.7,.75,.85,.95][trailTier(BURSTS[save.burst||0][1])]);i<m;i++){const a=Math.random()*7,s=50+Math.random()*260;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:.3+Math.random()*.4,c,k:save.burst||0})}if(parts.length>220)parts.splice(0,parts.length-220)}
 // where segment ab meets segment cd, or null
 function cross(a,b,c,d){const rx=b.x-a.x,ry=b.y-a.y,sx=d.x-c.x,sy=d.y-c.y,q=rx*sy-ry*sx;if(!q)return null;const t=((c.x-a.x)*sy-(c.y-a.y)*sx)/q,u=((c.x-a.x)*ry-(c.y-a.y)*rx)/q;return t>=0&&t<=1&&u>=0&&u<=1?{x:a.x+t*rx,y:a.y+t*ry}:null}
 function inside(p,poly){let h=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a.y>p.y)!==(b.y>p.y)&&p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)h=!h}return h}
@@ -450,7 +451,7 @@ function preview(root){
   if(kind==='s')drawBall(30,28,+i,1.2);else if(kind==='w'){g.beginPath();g.rect(0,0,60,56);g.clip();g.scale(1/3,1/3);sky(+i,180,168,1.3,0)}else if(kind==='u'){for(let j=0;j<7;j++){const a=j*.9;bit(30+Math.cos(a)*(j?17:0),28+Math.sin(a)*(j?17:0),SKINS[save.skin][1],+i,Math.cos(a)*200+j,Math.sin(a)*200,.4)}}else drawTrail(Array.from({length:21},(_,j)=>({x:6+j*2.4,y:28+Math.sin(j/3.2)*11})),+i,1.2,SKINS[save.skin][1])}
  g=main;
 }
-function bit(x,y,c,k,vx,vy,l){const q=trailTier(BURSTS[k][1]),z=[.6,.65,.75,.8][q];g.save();g.translate(x,y);g.scale(z,z);g.translate(-x,-y);g.globalAlpha*=.8;if(q>=2){g.shadowColor=c;g.shadowBlur=4}shape(x,y,c,k,vx,vy,l);if(q===3){g.fillStyle='#fff';const w=Math.sin(l*30)*5;g.fillRect(x+w-1,y-w-1,2,2)}g.restore()}
+function bit(x,y,c,k,vx,vy,l){const q=trailTier(BURSTS[k][1]),z=[.6,.65,.75,.8][q];g.save();g.translate(x,y);g.scale(z,z);g.translate(-x,-y);g.globalAlpha*=.8;if(q>=2){const a=g.globalAlpha;g.globalAlpha=a*.22;g.translate(x,y);g.scale(1.7,1.7);g.translate(-x,-y);shape(x,y,c,k,vx,vy,l);g.translate(x,y);g.scale(1/1.7,1/1.7);g.translate(-x,-y);g.globalAlpha=a}shape(x,y,c,k,vx,vy,l);if(q===3){g.fillStyle='#fff';const w=Math.sin(l*30)*5;g.fillRect(x+w-1,y-w-1,2,2)}g.restore()}
 function shape(x,y,c,k,vx,vy,l){g.fillStyle=g.strokeStyle=c;g.lineWidth=1.5;g.beginPath();
  if(k===1){g.fillStyle=['#ff3fa4','#35f0ff','#ffe45c','#5dffb0'][Math.abs(vx|0)%4];g.save();g.translate(x,y);g.rotate(l*14);g.fillRect(-4,-2,8,4);g.restore()}
  else if(k===2){g.arc(x,y,4,0,7);g.stroke()}
@@ -571,6 +572,7 @@ function drawHint(){
   g.beginPath();g.moveTo(p[0].x,p[0].y);for(let i=1;i<=end.i;i++)g.lineTo(p[i].x,p[i].y);g.lineTo(end.x,end.y);g.stroke();
   g.setLineDash([]);g.globalAlpha=1;g.beginPath();g.arc(p[0].x,p[0].y,7,0,7);g.stroke();g.beginPath();g.arc(dot.x,dot.y,5,0,7);g.fill();g.restore();
 }
+const sideways=matchMedia('(orientation:landscape) and (pointer:coarse)');sideways.addEventListener('change',e=>{if(e.matches)pause()});
 const pb=document.getElementById('pb');
 function pauseScreen(){const o=save.opt,sw=(l,on,attr)=>`<button class="opt" ${attr}><span>${l}</span><i class="sw${on?' on':''}"></i></button>`;
  show('<h2>Paused</h2><button class="main" data-a="resume">Resume</button><div class="card">'+sw('Sound effects',save.sound,'data-t="sound"')+sw('Music',o.music,'data-o="music"')+sw('Bomb shockwave',o.wave,'data-o="wave"')+sw('Points earned',o.popScore,'data-o="popScore"')
@@ -602,9 +604,9 @@ function music(){
 function loop(t){
  music();
  pb.hidden=state!=='play';const pzOn=state==='play'&&mode==='puzzle',n=pzOn?hints():0;ht.hidden=!n;hb.hidden=!pzOn||n>=4;
-  const set=(b,t)=>{if(b.textContent!==t)b.textContent=t};set(ht,hintOn?'Hide hint':'Show hint');set(hb,(n?'More':'Hint')+' ◆ '+HINTPAY);
+  const set=(b,t)=>{if(b.textContent!==t)b.textContent=t};const hg=document.getElementById('hg');hg.hidden=!pzOn;set(hg,'You have ◆ '+save.coins);set(ht,hintOn?'Hide hint':'Show hint');set(hb,(n?'More':'Hint')+' ◆ '+HINTPAY);
  const dt=Math.min(.05,(t-last)/1000||0);last=t;
- if(state==='play'&&S.hold>0){S.hold-=dt;acc=0}else if(state==='play'){acc+=dt;while(acc>=H&&state==='play'){step();acc-=H}}else acc=0;
+ if(state==='play'&&S.hold>0){S.hold-=dt;acc=0}else if(state==='play'&&!sideways.matches){acc+=dt;while(acc>=H&&state==='play'){step();acc-=H}}else acc=0;
  if(state!=='pause'&&state!=='pick'){for(const p of parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=dt}parts=parts.filter(p=>p.l>0);if(S.pop)S.pop.l-=dt}
  draw();requestAnimationFrame(loop);
 }
