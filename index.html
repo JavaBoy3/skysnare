@@ -198,8 +198,8 @@ const TWISTS=[['Armor day','Plain enemies are armored'],['Double rush','Faster e
 const dayN=()=>{const d=new Date();return Math.floor((d-d.getTimezoneOffset()*6e4)/864e5)},tw=()=>mode==='daily'?dayN()%TWISTS.length:-1;
 let hintOn=false;const loopNo=()=>PZ[pzl][1]-loops,hints=()=>save.hn[pzl]||0;
 function puzzleStart(i){if(i!==pzl)hintOn=false;mode='puzzle';pzl=i;start();loops=PZ[i][1];S.foes=PZ[i][2].split(' ').map(q=>{const[x,y]=q.split(',').map(parseFloat),t=q.slice(-1);return{x,y,px:t==='p'?x:undefined,ph:y,kind:t==='m'||t==='p'?'mine':t==='a'?'armor':'drift',hp:t==='a'?2:1,born:0,vx:0,vy:0}});}
-function puzzleLoop(){loops--;const won=!S.foes.some(f=>f.kind!=='mine');// the view stays where it is and stops drifting, so there is room for the next loop
- if(!won&&loops>0){S.held=true;return}
+function puzzleLoop(){loops--;const won=!S.foes.some(f=>f.kind!=='mine');// the view stays where it is and keeps drifting
+ if(!won&&loops>0)return
  state='over';overAt=performance.now();const pay=won&&!save.pz[pzl]?60:0;if(won)save.pz[pzl]=1;save.coins+=pay;store();
  setTimeout(()=>{if(state!=='over')return;show(`<h2>${won?'Solved!':loops<0?'They got away':'Out of loops'}</h2><p>${PZ[pzl][0]}</p>${pay?`<p class="gems">◆ +${pay}</p>`:''}${won&&pzl<PZ.length-1?`<button class="main" data-pz="${pzl+1}">Next puzzle</button>`:''}<button data-pz="${pzl}">${won?'Replay':'Try again'}</button><button data-v="puzzles">Puzzles</button><button data-a="menu">Menu</button>`)},450);
 }
@@ -249,7 +249,7 @@ function snare(loop){
 function step(){
  const hard=mode==='hard',r=S.rnd;S.t+=H;
  const lift=mode==='daily'?3:0,Z=S.zone+lift,D=S.h/ZM+lift,rise=(56+Math.min(44,D*5)+Math.max(0,D-8.8)*2.5)*H;const pz=mode==='puzzle';if(!pz)S.h+=rise/4;else if(Math.hypot(S.tx-S.x,S.ty-S.y)>2)S.go=true;
- const drift=pz&&S.go&&!S.held?34*H:0;
+ const drift=pz&&S.go?34*H:0;
  for(const o of [...S.trail,...S.foes,...S.gems,...S.ups,...S.rels])o.y+=pz?drift:rise;if(pz)S.off=(S.off||0)+drift;
  for(const o of S.rels){o.life-=H;o.x+=o.vx*H;o.y+=o.vy*H;if(o.vx&&(o.x<20||o.x>340))o.vx=o.x<20?Math.abs(o.vx):-Math.abs(o.vx);if(o.y>relicFloor()){o.y=relicFloor();o.vy=-Math.abs(o.vy)}if(o.y<B.t+60)o.vy=Math.abs(o.vy)}S.rels=S.rels.filter(o=>o.life>0);
  S.safe-=H;S.banner-=H;check();if(mode==='daily'&&save.dlast!==today()&&S.score>=target())dailyDone();
