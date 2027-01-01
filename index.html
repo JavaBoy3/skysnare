@@ -201,7 +201,7 @@ function puzzleStart(i){if(i!==pzl)hintOn=false;mode='puzzle';pzl=i;start();loop
 function puzzleLoop(){loops--;const won=!S.foes.some(f=>f.kind!=='mine');if(!won&&loops>0){const d=S.off||0;for(const o of [...S.foes,...S.gems])o.y-=d;
   S.y=Math.max(B.t,S.y-d);S.ty=Math.max(B.t,S.ty-d);S.off=0;S.go=false;return}
  state='over';overAt=performance.now();const pay=won&&!save.pz[pzl]?60:0;if(won)save.pz[pzl]=1;save.coins+=pay;store();
- setTimeout(()=>{if(state!=='over')return;show(`<h2>${won?'Solved!':loops<0?'They got away':'Out of loops'}</h2><p>${PZ[pzl][0]}</p>${pay?`<p class="gems">◆ +${pay}</p>`:''}${won&&pzl<PZ.length-1?`<button class="main" data-pz="${pzl+1}">Next puzzle</button>`:''}<button data-pz="${pzl}">${won?'Replay':'Try again'}</button><button data-v="puzzles">Puzzles</button><button data-a="menu">Menu</button>`)},450);
+ setTimeout(()=>{if(state!=='over')return;show(`<h2>${won?'Solved!':loops<0?'They got away':'Out of loops'}</h2><p>${PZ[pzl][0]}</p>${pay?`<p class="gems">◆ +${pay}</p>`:''}${won&&pzl<PZ.length-1?`<button class="main" data-pz="${pzl+1}">Next puzzle</button>`:''}${won?'<button data-share="puzzle">Share</button>':''}<button data-pz="${pzl}">${won?'Replay':'Try again'}</button><button data-v="puzzles">Puzzles</button><button data-a="menu">Menu</button>`)},450);
 }
 const key=()=>'snare-'+(mode==='daily'?'daily'+today():mode);
 function reset(){
@@ -316,8 +316,31 @@ function die(){
  const st=save.st,news=[];st.runs++;st.height=Math.max(st.height,m);
 
  st.gems=(st.gems||0)+S.coins;news.push(...S.news);store();
- setTimeout(()=>{if(state!=='over')return;show(`<b class="big">${n}</b><p>Zone ${S.zone+1} · ${m} m climbed</p><div class="card sum"><div class="sumh">Points earned from</div>${[['loops','Looping enemies',c=>c+' looped · biggest catch '+S.big],['streak','Streak boost',()=>'longest streak '+S.bestq+' in a row'],['boss','Bosses',c=>c+' beaten'],['blast','Explosions',c=>c+' caught']].filter(([k])=>S.br[k]).map(([k,l,d])=>`<div class="pair"><span>${l}<small>${d(S.cnt[k])}</small></span><b>${S.br[k].toLocaleString()} pts</b></div>`).join('')||'<p>No points this run</p>'}<div class="pair tot"><span>Total</span><b>${n.toLocaleString()} pts</b></div></div><p class="gems">◆ +${S.coins}</p>${save.opt.popBest&&mode==='endless'&&n>prev?'<p class="win">New high score!</p>':''}${S.news.filter(t=>save.opt[t[0]==='✓'?'popGoal':'popRelic']).map(t=>`<p class="win">${t}</p>`).join('')}<button class="main" data-a="go">Restart</button><button data-a="menu">Menu</button>`)},250);
+ setTimeout(()=>{if(state!=='over')return;show(`<b class="big">${n}</b><p>Zone ${S.zone+1} · ${m} m climbed</p><div class="card sum"><div class="sumh">Points earned from</div>${[['loops','Looping enemies',c=>c+' looped · biggest catch '+S.big],['streak','Streak boost',()=>'longest streak '+S.bestq+' in a row'],['boss','Bosses',c=>c+' beaten'],['blast','Explosions',c=>c+' caught']].filter(([k])=>S.br[k]).map(([k,l,d])=>`<div class="pair"><span>${l}<small>${d(S.cnt[k])}</small></span><b>${S.br[k].toLocaleString()} pts</b></div>`).join('')||'<p>No points this run</p>'}<div class="pair tot"><span>Total</span><b>${n.toLocaleString()} pts</b></div></div><p class="gems">◆ +${S.coins}</p>${save.opt.popBest&&mode==='endless'&&n>prev?'<p class="win">New high score!</p>':''}${S.news.filter(t=>save.opt[t[0]==='✓'?'popGoal':'popRelic']).map(t=>`<p class="win">${t}</p>`).join('')}<button class="main" data-a="go">Restart</button>${n?'<button data-share="run">Share score</button>':''}<button data-a="menu">Menu</button>`)},250);
 }
+// sharing. Put the App Store link here once the app has one, e.g. https://apps.apple.com/app/id1234567890
+const STORE_URL='';
+// shown under Settings > Privacy and support
+const CONTACT_EMAIL='skysnare@gmail.com';
+const shareIcon=new Image();shareIcon.src='apple-touch-icon.png';
+function shareInfo(kind){const daily=mode==='daily',done=save.dlast===today(),pts=S.score.toLocaleString();
+  if(kind==='puzzle')return{top:'PUZZLE SOLVED',big:PZ[pzl][0],sub:'Can you solve it?',text:`I solved the ${PZ[pzl][0]} puzzle in Sky Snare. Can you?`};
+  if(daily){const t=TWISTS[dayN()%TWISTS.length][0];return{top:'DAILY · '+t.toUpperCase(),big:pts,sub:done?'Challenge complete':'Target '+target().toLocaleString(),text:`Sky Snare Daily (${t}): ${pts} points${done?' ✅':''}. Can you beat it?`}}
+  return{top:'ENDLESS',big:pts,sub:`Zone ${S.zone+1} · ${Math.floor(S.h)} m`,text:`I scored ${pts} in Sky Snare and reached zone ${S.zone+1}. Can you beat it?`}}
+// built in one go, because the share sheet only opens straight from a tap
+function shareCard(i){const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d'),bg=x.createLinearGradient(0,0,0,1350);
+  bg.addColorStop(0,'#0c0620');bg.addColorStop(1,'#2b1263');x.fillStyle=bg;x.fillRect(0,0,1080,1350);x.textAlign='center';
+  const line=(t,y,size,color)=>{x.font=`900 ${size}px system-ui,sans-serif`;x.fillStyle=color;x.fillText(t,540,y,980)};
+  if(shareIcon.complete&&shareIcon.naturalWidth){x.save();x.beginPath();x.roundRect?x.roundRect(390,130,300,300,66):x.rect(390,130,300,300);x.clip();x.drawImage(shareIcon,390,130,300,300);x.restore()}
+  line('SKY SNARE',570,110,'#7ff6ff');line(i.top,760,48,'#ffd447');line(i.big,960,i.big.length>9?100:190,'#fff');line(i.sub,1080,52,'#e8e0ff');line('Can you beat it?',1250,48,'#ff3fa4');
+  const bytes=atob(c.toDataURL('image/png').split(',')[1]),a=new Uint8Array(bytes.length);for(let k=0;k<a.length;k++)a[k]=bytes.charCodeAt(k);
+  return new File([a],'sky-snare.png',{type:'image/png'})}
+function shareResult(kind){const i=shareInfo(kind),text=i.text+(STORE_URL?' '+STORE_URL:''),plug=window.Capacitor?.Plugins?.Share;
+  const copy=()=>navigator.clipboard?.writeText(text).then(()=>label('Copied'),()=>{});
+  const label=t=>{const b=ui.querySelector('[data-share]');if(b)b.textContent=t};
+  const fail=e=>{if(e?.name!=='AbortError'&&!/cancel/i.test(e?.message||''))copy()};
+  let data={text};try{const files=[shareCard(i)];if(navigator.canShare?.({files}))data={text,files}}catch(e){}
+  if(navigator.share)navigator.share(data).catch(fail);else if(plug)plug.share({text}).catch(fail);else copy()}
 function show(h){ui.className='';ui.innerHTML=h;ui.hidden=false;ui.scrollTop=0}
 function modeButtons(){
  const done=save.dlast===today(),score=save.best['snare-daily'+today()]||0,solved=save.pz.filter(Boolean).length,
@@ -346,7 +369,9 @@ function view(v){hintOn=false;
  if(v==='settings'){const sw=(label,on,attr)=>`<button class="opt" ${attr}><span>${label}</span><i class="sw${on?' on':''}"></i></button>`,o=save.opt;
   h='<h2>Settings</h2><div class="card"><div class="head">Sound and controls</div>'+sw('Sound effects',save.sound,'data-t="sound"')+sw('Music',o.music,'data-o="music"')+sw('Bomb shockwave',o.wave,'data-o="wave"')
   +`<button class="opt" data-o="sens"><span>Drag speed</span><b>${o.sens<1.2?'Slow':o.sens>1.6?'Fast':'Normal'}</b></button></div><div class="card"><div class="head">Show during play</div>`
-  +[['score','Score'],['gems','Gems'],['bar','Progress bar'],['names','Power-up names']].map(([k,l])=>sw(l,o[k],`data-o="${k}"`)).join('')+'</div><div class="card"><div class="head">Pop-ups</div>'+[['popGoal','Goal completed'],['popBest','New high score'],['popRelic','Relic found'],['popScore','Points earned'],['popGem','Gems picked up']].map(([k,l])=>sw(l,o[k],`data-o="${k}"`)).join('')+'</div>'}
+  +[['score','Score'],['gems','Gems'],['bar','Progress bar'],['names','Power-up names']].map(([k,l])=>sw(l,o[k],`data-o="${k}"`)).join('')+'</div><div class="card"><div class="head">Pop-ups</div>'+[['popGoal','Goal completed'],['popBest','New high score'],['popRelic','Relic found'],['popScore','Points earned'],['popGem','Gems picked up']].map(([k,l])=>sw(l,o[k],`data-o="${k}"`)).join('')+'</div><button data-v="privacy">Privacy and support</button>'}
+ if(v==='privacy')h=`<h2>Privacy and support</h2><div class="card left"><p><b>Support</b></p><p>Questions or problems? Email <a href="mailto:${CONTACT_EMAIL}?subject=Sky%20Snare" style="color:var(--c)">${CONTACT_EMAIL}</a></p>
+<p><b>Privacy policy</b></p><p>Last updated: January 2027</p><p>Sky Snare does not collect, transmit or sell any personal information. It has no accounts, advertising, analytics or tracking.</p><p>Game progress and settings are stored only on your device. Deleting the app removes them. Your own device backups may include them.</p><p>If you choose to share a score, the message and picture are handed to the app you select, and that app’s privacy policy applies.</p><p>If you email us, we use your address and message only to reply. You can ask us to delete them.</p></div>`;
  if(v==='help'){const row=(c,i,n,t)=>`<div class="line"><i style="color:${c}">${i}</i><span><b>${n}</b><br>${t}</span></div>`,card=(t,x)=>`<div class="card left"><div class="head">${t}</div>${x}</div>`,pts=(a,b)=>`<div class="pair"><span>${a}</span><b>${b}</b></div>`;
   h='<h2>How to play</h2>'
   +card('Controls','Drag anywhere to move. Circle enemies and touch your trail to close the loop. Do not bump into them.')
@@ -375,6 +400,7 @@ function view(v){hintOn=false;
 const start=()=>{reset();state='play';ui.hidden=true;beep(440,.1,'square',880)};
 ui.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const{a,s,t,r,v,o,u,w,gt,pz,tab:to}=b.dataset;
+ if(b.dataset.share){shareResult(b.dataset.share);return}
  if(pz){puzzleStart(+pz);return}
  if(w){const i=+w;if(!save.ownedS.includes(i)){if(save.coins>=SKIES[i][1])ask('skies',i);return}save.sky=i;store();view('shop');return}
  if(gt){gtab=gt;view('goals');return}
