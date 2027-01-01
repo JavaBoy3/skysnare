@@ -198,14 +198,14 @@ const TWISTS=[['Armor day','Plain enemies are armored'],['Double rush','Faster e
 const dayN=()=>{const d=new Date();return Math.floor((d-d.getTimezoneOffset()*6e4)/864e5)},tw=()=>mode==='daily'?dayN()%TWISTS.length:-1;
 let hintOn=false;const loopNo=()=>PZ[pzl][1]-loops,hints=()=>save.hn[pzl]||0;
 function puzzleStart(i){if(i!==pzl)hintOn=false;mode='puzzle';pzl=i;start();loops=PZ[i][1];S.foes=PZ[i][2].split(' ').map(q=>{const[x,y]=q.split(',').map(parseFloat),t=q.slice(-1);return{x,y,px:t==='p'?x:undefined,ph:y,kind:t==='m'||t==='p'?'mine':t==='a'?'armor':'drift',hp:t==='a'?2:1,born:0,vx:0,vy:0}});}
-function puzzleLoop(){loops--;const won=!S.foes.some(f=>f.kind!=='mine');if(!won&&loops>0){const d=S.off||0;for(const o of [...S.foes,...S.gems])o.y-=d;
-  S.y=Math.max(B.t,S.y-d);S.ty=Math.max(B.t,S.ty-d);S.off=0;S.go=false;return}
+function puzzleLoop(){loops--;const won=!S.foes.some(f=>f.kind!=='mine');// the view stays where it is and stops drifting, so there is room for the next loop
+ if(!won&&loops>0){S.held=true;return}
  state='over';overAt=performance.now();const pay=won&&!save.pz[pzl]?60:0;if(won)save.pz[pzl]=1;save.coins+=pay;store();
- setTimeout(()=>{if(state!=='over')return;show(`<h2>${won?'Solved!':loops<0?'They got away':'Out of loops'}</h2><p>${PZ[pzl][0]}</p>${pay?`<p class="gems">◆ +${pay}</p>`:''}${won&&pzl<PZ.length-1?`<button class="main" data-pz="${pzl+1}">Next puzzle</button>`:''}${won?'<button data-share="puzzle">Share</button>':''}<button data-pz="${pzl}">${won?'Replay':'Try again'}</button><button data-v="puzzles">Puzzles</button><button data-a="menu">Menu</button>`)},450);
+ setTimeout(()=>{if(state!=='over')return;show(`<h2>${won?'Solved!':loops<0?'They got away':'Out of loops'}</h2><p>${PZ[pzl][0]}</p>${pay?`<p class="gems">◆ +${pay}</p>`:''}${won&&pzl<PZ.length-1?`<button class="main" data-pz="${pzl+1}">Next puzzle</button>`:''}<button data-pz="${pzl}">${won?'Replay':'Try again'}</button><button data-v="puzzles">Puzzles</button><button data-a="menu">Menu</button>`)},450);
 }
 const key=()=>'snare-'+(mode==='daily'?'daily'+today():mode);
 function reset(){
- S={br:{},cnt:{},big:0,bestq:0,t:0,x:180,y:420,tx:180,ty:420,trail:[],foes:[],gems:[],score:0,coins:0,wait:.3,gwait:2,n:0,pop:null,zone:0,banner:0,h:0,ups:[],uwait:10,streak:0,last:-9,rels:[],rwait:12,nextBoss:2+(Math.random()*2|0),waves:[],still:0,high:0,ax:180,ay:420,floats:[],toasts:[],hold:0,beat:false,fx:{},tally:{q:0,n:0,arm:0,bomb:0,gem:0,pw:0},news:[],used:false,hurt:false,count:0,bossAt:0,max:1100,life:4,speed:520,snap:16,shield:0,safe:0,rnd:seeded(mode==='daily'?today():Math.random()*1e9|0)};parts=[];
+ S={br:{},cnt:{},big:0,bestq:0,t:0,x:180,y:420,tx:180,ty:420,trail:[],foes:[],gems:[],score:0,coins:0,wait:.3,gwait:2,n:0,pop:null,zone:0,banner:0,h:0,ups:[],uwait:10,streak:0,last:-9,rels:[],rwait:12,nextBoss:2+(Math.random()*2|0),waves:[],still:0,high:0,ax:180,ay:420,floats:[],toasts:[],hold:0,beat:false,fx:{},tally:{q:0,n:0,arm:0,bomb:0,gem:0,pw:0},news:[],used:false,hurt:false,count:0,bossAt:0,max:1100,life:4,speed:520,snap:16,shield:0,safe:0,rnd:seeded(Math.random()*1e9|0)};parts=[];
 }
 function burst(x,y,c,n){for(let i=0,m=Math.round(n*[.7,.75,.85,.95][trailTier(BURSTS[save.burst||0][1])]);i<m;i++){const a=Math.random()*7,s=50+Math.random()*260;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:.3+Math.random()*.4,c,k:save.burst||0})}if(parts.length>220)parts.splice(0,parts.length-220)}
 // where segment ab meets segment cd, or null
@@ -249,7 +249,8 @@ function snare(loop){
 function step(){
  const hard=mode==='hard',r=S.rnd;S.t+=H;
  const lift=mode==='daily'?3:0,Z=S.zone+lift,D=S.h/ZM+lift,rise=(56+Math.min(44,D*5)+Math.max(0,D-8.8)*2.5)*H;const pz=mode==='puzzle';if(!pz)S.h+=rise/4;else if(Math.hypot(S.tx-S.x,S.ty-S.y)>2)S.go=true;
- for(const o of [...S.trail,...S.foes,...S.gems,...S.ups,...S.rels])o.y+=pz?(S.go?38*H:0):rise;if(pz&&S.go)S.off=(S.off||0)+38*H;
+ const drift=pz&&S.go&&!S.held?34*H:0;
+ for(const o of [...S.trail,...S.foes,...S.gems,...S.ups,...S.rels])o.y+=pz?drift:rise;if(pz)S.off=(S.off||0)+drift;
  for(const o of S.rels){o.life-=H;o.x+=o.vx*H;o.y+=o.vy*H;if(o.vx&&(o.x<20||o.x>340))o.vx=o.x<20?Math.abs(o.vx):-Math.abs(o.vx);if(o.y>relicFloor()){o.y=relicFloor();o.vy=-Math.abs(o.vy)}if(o.y<B.t+60)o.vy=Math.abs(o.vy)}S.rels=S.rels.filter(o=>o.life>0);
  S.safe-=H;S.banner-=H;check();if(mode==='daily'&&save.dlast!==today()&&S.score>=target())dailyDone();
  const z=Math.floor(S.h/ZM);if(z>S.zone){S.zone=z;S.banner=3;const bossNow=z>=S.nextBoss||(tw()===5&&!S.foes.some(f=>f.kind==='boss'));if(bossNow)S.nextBoss=z+2+(Math.random()*3|0);if(bossNow)beep(90,1.2,'sawtooth',40);if(bossNow)S.foes.push({x:180,y:130,kind:'boss',hp:2+(Math.random()*3|0)+(z/5|0),born:2,vx:0,vy:0,chase:true});beep(520,.5,'sine',1040)}
@@ -273,7 +274,7 @@ function step(){
  }
  let len=0;for(let i=S.trail.length-1;i>0;i--){len+=Math.hypot(S.trail[i].x-S.trail[i-1].x,S.trail[i].y-S.trail[i-1].y);if(len>S.max){S.trail.splice(0,i);break}}
  while(S.trail.length&&S.t-S.trail[0].t>S.life)S.trail.shift();
- if(mode==='puzzle'){for(const f of S.foes)if(f.px!==undefined)f.x=f.px+Math.sin(S.t*1.6+f.ph)*70;
+ if(mode==='puzzle'){for(const f of S.foes)if(f.px!==undefined)f.x=f.px+Math.sin(S.t*1.45+f.ph)*70;
   const left=S.foes.filter(f=>f.kind!=='mine');if(state==='play'&&left.length&&left.every(f=>f.y>B.b+20)){loops=0;puzzleLoop()}return}
  if(tw()===0)for(const f of S.foes)if(f.kind!=='armor'&&f.kind!=='boss'){f.kind='armor';f.hp=2;f.cut=false}
  S.wait-=H;
@@ -316,17 +317,16 @@ function die(){
  const st=save.st,news=[];st.runs++;st.height=Math.max(st.height,m);
 
  st.gems=(st.gems||0)+S.coins;news.push(...S.news);store();
- setTimeout(()=>{if(state!=='over')return;show(`<b class="big">${n}</b><p>Zone ${S.zone+1} · ${m} m climbed</p><div class="card sum"><div class="sumh">Points earned from</div>${[['loops','Looping enemies',c=>c+' looped · biggest catch '+S.big],['streak','Streak boost',()=>'longest streak '+S.bestq+' in a row'],['boss','Bosses',c=>c+' beaten'],['blast','Explosions',c=>c+' caught']].filter(([k])=>S.br[k]).map(([k,l,d])=>`<div class="pair"><span>${l}<small>${d(S.cnt[k])}</small></span><b>${S.br[k].toLocaleString()} pts</b></div>`).join('')||'<p>No points this run</p>'}<div class="pair tot"><span>Total</span><b>${n.toLocaleString()} pts</b></div></div><p class="gems">◆ +${S.coins}</p>${save.opt.popBest&&mode==='endless'&&n>prev?'<p class="win">New high score!</p>':''}${S.news.filter(t=>save.opt[t[0]==='✓'?'popGoal':'popRelic']).map(t=>`<p class="win">${t}</p>`).join('')}<button class="main" data-a="go">Restart</button>${n?'<button data-share="run">Share score</button>':''}<button data-a="menu">Menu</button>`)},250);
+ setTimeout(()=>{if(state!=='over')return;show(`<b class="big">${n}</b><p>Zone ${S.zone+1} · ${m} m climbed</p><div class="card sum"><div class="sumh">Points earned from</div>${[['loops','Looping enemies',c=>c+' looped · biggest catch '+S.big],['streak','Streak boost',()=>'longest streak '+S.bestq+' in a row'],['boss','Bosses',c=>c+' beaten'],['blast','Explosions',c=>c+' caught']].filter(([k])=>S.br[k]).map(([k,l,d])=>`<div class="pair"><span>${l}<small>${d(S.cnt[k])}</small></span><b>${S.br[k].toLocaleString()} pts</b></div>`).join('')||'<p>No points this run</p>'}<div class="pair tot"><span>Total</span><b>${n.toLocaleString()} pts</b></div></div><p class="gems">◆ +${S.coins}</p>${save.opt.popBest&&mode==='endless'&&n>prev?'<p class="win">New high score!</p>':''}${S.news.filter(t=>save.opt[t[0]==='✓'?'popGoal':'popRelic']).map(t=>`<p class="win">${t}</p>`).join('')}<button class="main" data-a="go">Restart</button>${n&&mode==='endless'?'<button data-share="run">Share score</button>':''}<button data-a="menu">Menu</button>`)},250);
 }
 // sharing. Put the App Store link here once the app has one, e.g. https://apps.apple.com/app/id1234567890
 const STORE_URL='';
 // shown under Settings > Privacy and support
 const CONTACT_EMAIL='skysnare@gmail.com';
 const shareIcon=new Image();shareIcon.src='apple-touch-icon.png';
-function shareInfo(kind){const daily=mode==='daily',done=save.dlast===today(),pts=S.score.toLocaleString();
-  if(kind==='puzzle')return{top:'PUZZLE SOLVED',big:PZ[pzl][0],sub:'Can you solve it?',text:`I solved the ${PZ[pzl][0]} puzzle in Sky Snare. Can you?`};
-  if(daily){const t=TWISTS[dayN()%TWISTS.length][0];return{top:'DAILY · '+t.toUpperCase(),big:pts,sub:done?'Challenge complete':'Target '+target().toLocaleString(),text:`Sky Snare Daily (${t}): ${pts} points${done?' ✅':''}. Can you beat it?`}}
-  return{top:'ENDLESS',big:pts,sub:`Zone ${S.zone+1} · ${Math.floor(S.h)} m`,text:`I scored ${pts} in Sky Snare and reached zone ${S.zone+1}. Can you beat it?`}}
+const shareInfo=()=>({top:'ENDLESS',big:S.score.toLocaleString(),sub:`Zone ${S.zone+1} · ${Math.floor(S.h)} m`});
+// the App Store link once there is one, otherwise the web app's own address (a wrapped app has no public address)
+const shareLink=()=>STORE_URL||(!window.Capacitor?.isNativePlatform?.()&&/^https?:$/.test(location.protocol)?location.origin+location.pathname.replace(/index\.html$/,''):'');
 // built in one go, because the share sheet only opens straight from a tap
 function shareCard(i){const c=document.createElement('canvas');c.width=1080;c.height=1350;const x=c.getContext('2d'),bg=x.createLinearGradient(0,0,0,1350);
   bg.addColorStop(0,'#0c0620');bg.addColorStop(1,'#2b1263');x.fillStyle=bg;x.fillRect(0,0,1080,1350);x.textAlign='center';
@@ -335,12 +335,12 @@ function shareCard(i){const c=document.createElement('canvas');c.width=1080;c.he
   line('SKY SNARE',570,110,'#7ff6ff');line(i.top,760,48,'#ffd447');line(i.big,960,i.big.length>9?100:190,'#fff');line(i.sub,1080,52,'#e8e0ff');line('Can you beat it?',1250,48,'#ff3fa4');
   const bytes=atob(c.toDataURL('image/png').split(',')[1]),a=new Uint8Array(bytes.length);for(let k=0;k<a.length;k++)a[k]=bytes.charCodeAt(k);
   return new File([a],'sky-snare.png',{type:'image/png'})}
-function shareResult(kind){const i=shareInfo(kind),text=i.text+(STORE_URL?' '+STORE_URL:''),plug=window.Capacitor?.Plugins?.Share;
-  const copy=()=>navigator.clipboard?.writeText(text).then(()=>label('Copied'),()=>{});
+function shareResult(){const url=shareLink(),plug=window.Capacitor?.Plugins?.Share,link=url?{url}:{};
   const label=t=>{const b=ui.querySelector('[data-share]');if(b)b.textContent=t};
+  const copy=()=>{if(url)navigator.clipboard?.writeText(url).then(()=>label('Link copied'),()=>{})};
   const fail=e=>{if(e?.name!=='AbortError'&&!/cancel/i.test(e?.message||''))copy()};
-  let data={text};try{const files=[shareCard(i)];if(navigator.canShare?.({files}))data={text,files}}catch(e){}
-  if(navigator.share)navigator.share(data).catch(fail);else if(plug)plug.share({text}).catch(fail);else copy()}
+  let data=link;try{const files=[shareCard(shareInfo())];if(navigator.canShare?.({...link,files}))data={...link,files}}catch(e){}
+  if(navigator.share&&(data.url||data.files))navigator.share(data).catch(fail);else if(plug&&url)plug.share(link).catch(fail);else copy()}
 function show(h){ui.className='';ui.innerHTML=h;ui.hidden=false;ui.scrollTop=0}
 function modeButtons(){
  const done=save.dlast===today(),score=save.best['snare-daily'+today()]||0,solved=save.pz.filter(Boolean).length,
@@ -400,7 +400,7 @@ function view(v){hintOn=false;
 const start=()=>{reset();state='play';ui.hidden=true;beep(440,.1,'square',880)};
 ui.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const{a,s,t,r,v,o,u,w,gt,pz,tab:to}=b.dataset;
- if(b.dataset.share){shareResult(b.dataset.share);return}
+ if(b.dataset.share){shareResult();return}
  if(pz){puzzleStart(+pz);return}
  if(w){const i=+w;if(!save.ownedS.includes(i)){if(save.coins>=SKIES[i][1])ask('skies',i);return}save.sky=i;store();view('shop');return}
  if(gt){gtab=gt;view('goals');return}
