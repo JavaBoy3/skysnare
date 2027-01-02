@@ -21,7 +21,7 @@ h2{margin:0;font-size:30px}.gems{color:#7ff6ff;border:1px solid #7ff6ff55;border
 .head{display:flex;justify-content:space-between;font-weight:700;font-size:14px;color:#ffd447;margin-bottom:8px}
 .slots{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font-size:11px}.slots i{display:block;font-style:normal;font-size:28px}
 .locked{color:#c3b6ea}.locked i{filter:grayscale(1);opacity:.25}
-#pb{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:12px;width:44px;height:44px;padding:0;font-size:14px;background:#ffffff14;border-color:#ffffff33}#pb[hidden]{display:none}#hints{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;display:flex;gap:6px}#hints button{width:auto;height:44px;padding:0 12px;font-size:13px;background:#ffd44722;border-color:#ffd447;color:#ffd447}#hints button[hidden],#hg[hidden]{display:none}#hg{position:absolute;top:50px;right:2px;white-space:pre;text-align:right;line-height:1.4;color:#7ff6ff;font-weight:700;font-size:14px}
+#pb{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:12px;width:44px;height:44px;padding:0;font-size:14px;background:#ffffff14;border-color:#ffffff33}#pb[hidden]{display:none}#rb{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:62px;width:44px;height:44px;padding:0;font-size:22px;line-height:1;background:#ffffff14;border-color:#ffffff33}#rb[hidden]{display:none}#hints{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;display:flex;gap:6px}#hints button{width:auto;height:44px;padding:0 12px;font-size:13px;background:#ffd44722;border-color:#ffd447;color:#ffd447}#hints button[hidden],#hg[hidden]{display:none}#hg{position:absolute;top:50px;right:2px;white-space:pre;text-align:right;line-height:1.4;color:#7ff6ff;font-weight:700;font-size:14px}
 .left{text-align:left;font-size:14px;line-height:1.4}.left p{font-size:13px;margin:8px 0 0}
 .line{display:flex;gap:10px;margin-top:8px}.line i{font-style:normal;font-size:20px;width:24px;text-align:center}.line span{color:var(--dim)}.line b{color:var(--ink)}
 .pair{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #6b4cc044;padding:4px 0}
@@ -67,7 +67,7 @@ button.main{background:var(--c);border-color:var(--c);color:#0c0620;font-size:21
 #ui.home{background:#0c062080}
 .sum{font-size:14px;padding:4px 14px;width:min(260px,100%)}.sum small{display:block;font-size:11px;color:var(--dim)}.sumh{font-weight:700;color:#7ff6ff;text-align:left;padding:4px 0}.sum .tot{border:0;font-weight:800;font-size:16px;padding-top:8px}
 </style></head><body>
-<canvas id="cv"></canvas><div id="ui"></div><button id="pb" aria-label="Pause" hidden>❚❚</button><div id="hints"><button id="ht" hidden></button><button id="hb" hidden></button><span id="hg" hidden></span></div>
+<canvas id="cv"></canvas><div id="ui"></div><button id="pb" aria-label="Pause" hidden>❚❚</button><button id="rb" aria-label="Restart puzzle" hidden>↻</button><div id="hints"><button id="ht" hidden></button><button id="hb" hidden></button><span id="hg" hidden></span></div>
 <script>
 let g;const cv=document.getElementById('cv'),ui=document.getElementById('ui');
 g=cv.getContext('2d');
@@ -132,8 +132,8 @@ const GOALS=[['c6','Catch 6 in one loop',35,c=>c.n>=6],
 ['gem4_0','Collect 25 blue gems in one run',265,c=>S.tally.gem>=25],
 ['boss5','Defeat 4 bosses in one run',285,c=>S.tally.boss>=4],
 ['bc6','Catch a boss and 6 others in one loop',310,c=>c.boss&&c.n>=7],
-['c17','Catch 16 in one loop',600,c=>c.n>=16],
-['l4000g','Score 1,300 in one loop',720,c=>c.pts>=1300],
+['c17','Catch 15 in one loop',600,c=>c.n>=15],
+['l4000g','Score 1,150 in one loop',720,c=>c.pts>=1150],
 ['q25','Make 25 quick catches in a row',660,c=>S.tally.q+1>=25&&S.last>0],
 ['s60000','Score 25,000 in one run',660,c=>S.score>=25000],
 ['by30000_8','Score 10,000 by zone 8',780,c=>S.score>=10000&&Math.floor(S.h/ZM)<8],
@@ -188,7 +188,7 @@ let pzl=0,loops=0;
 // score that completes each day's challenge, in the same order as TWISTS
 // hint routes: one shape per puzzle, starting at the ball (two-loop puzzles draw it twice); each of the 4 hints shows another quarter
 const HINTS=['180,420 300,420 300,295 150,295 150,245 300,245 300,140 60,140 60,420 196,420','180,424 212,424 212,300 320,300 320,240 212,240 212,110 148,110 148,240 40,240 40,300 148,300 148,424 196,424','180,420 298,420 298,360 125,360 125,300 298,300 298,125 62,125 62,180 240,180 240,240 62,240 62,420 196,420','180,410 315,410 315,125 263,125 263,300 207,300 207,125 153,125 153,300 97,300 97,125 45,125 45,410 196,410','180,420 300,420 300,345 105,345 105,195 300,195 300,115 60,115 60,420 196,420','180,420 112,408 42,408 42,350 128,270 42,190 42,132 112,132 180,215 248,132 318,132 318,190 232,270 318,350 318,408 248,408 180,325 112,408 106,412','180,420 318,420 318,112 42,112 42,420 76,420 76,345 155,266 155,160 205,160 205,287 130,362 130,420 204,420','180,420 312,420 312,352 100,352 100,316 262,316 262,245 203,245 203,290 157,290 157,245 100,245 100,188 312,188 312,128 48,128 48,420 196,420'],HINTPAY=15;
-const TARGET=[1800,6000,3000,3500,2500,3500,2000,3500],target=()=>TARGET[dayN()%TARGET.length];
+const TARGET=[1800,6000,3000,3000,2500,3500,2000,3500],target=()=>TARGET[dayN()%TARGET.length];
 function dailyDone(){
  const y=new Date(Date.now()-864e5),yd=y.getFullYear()*10000+(y.getMonth()+1)*100+y.getDate();
  save.dstreak=save.dlast===yd?(save.dstreak||0)+1:1;save.dlast=today();save.dpay=dailyBase(save.dstreak);save.best['snare-daily'+today()]=Math.max(save.best['snare-daily'+today()]||0,S.score);save.dcount=(save.dcount||0)+1;save.dbest=Math.max(save.dbest||0,save.dstreak);
@@ -607,9 +607,10 @@ const sideways=matchMedia('(orientation:landscape) and (pointer:coarse)');
 const pb=document.getElementById('pb');
 function pauseScreen(){const o=save.opt,sw=(l,on,attr)=>`<button class="opt" ${attr}><span>${l}</span><i class="sw${on?' on':''}"></i></button>`;
  show('<h2>Paused</h2><button class="main" data-a="resume">Resume</button><div class="card">'+sw('Sound effects',save.sound,'data-t="sound"')+sw('Music',o.music,'data-o="music"')+sw('Bomb shockwave',o.wave,'data-o="wave"')+sw('Points earned',o.popScore,'data-o="popScore"')
- +`<button class="opt" data-o="sens"><span>Drag speed</span><b>${o.sens<1.2?'Slow':o.sens>1.6?'Fast':'Normal'}</b></button></div><button data-a="go">Restart</button><button data-a="menu">Menu</button>`)}
+ +`<button class="opt" data-o="sens"><span>Drag speed</span><b>${o.sens<1.2?'Slow':o.sens>1.6?'Fast':'Normal'}</b></button></div>${mode==='puzzle'?'':'<button data-a="go">Restart</button>'}<button data-a="menu">Menu</button>`)}
 function pause(){if(state!=='play')return;state='pause';ptr=null;store();pauseScreen()}
 pb.addEventListener('click',pause);
+rb.addEventListener('click',()=>{if(state!=='play'||mode!=='puzzle')return;ptr=null;puzzleStart(pzl)});
 const hb=document.getElementById('hb');
 hb.addEventListener('pointerdown',e=>e.stopPropagation());
 // each purchase shows more of this loop's route; on the first loop it also restarts the puzzle
@@ -634,7 +635,7 @@ function music(){
 }
 function loop(t){
  music();
- pb.hidden=state!=='play';const pzOn=state==='play'&&mode==='puzzle',n=pzOn?hints():0;ht.hidden=!n;hb.hidden=!pzOn||n>=4;
+ pb.hidden=state!=='play';rb.hidden=state!=='play'||mode!=='puzzle';const pzOn=state==='play'&&mode==='puzzle',n=pzOn?hints():0;ht.hidden=!n;hb.hidden=!pzOn||n>=4;
   const set=(b,t)=>{if(b.textContent!==t)b.textContent=t};const hg=document.getElementById('hg');hg.hidden=!pzOn;set(hg,`${n>=4?'All hints used':`Hint ${n} of 4`}\nYou have ◆ ${save.coins}`);set(ht,hintOn?'Hide hint':'Show hint');set(hb,(n?'More':'Hint')+' ◆ '+HINTPAY);
  const dt=Math.min(.05,(t-last)/1000||0);last=t;
  if(state==='play'&&S.hold>0){S.hold-=dt;acc=0}else if(state==='play'&&sideways.matches){pause();acc=0}else if(state==='play'){acc+=dt;while(acc>=H&&state==='play'){step();acc-=H}}else acc=0;
